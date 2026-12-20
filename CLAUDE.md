@@ -12,7 +12,7 @@ Run what applies to your change:
     (cd packages/siddur_engine && flutter test)          # after any corpus change
     python3 tool/corpus/validate.py                      # must report 0 problems
     python3 tool/corpus/audit_translations.py "REGEX"    # each section you touched: must print "no gaps"
-    python3 tool/corpus/audit_tags.py                    # must list only the tallis/tefillin meditations
+    python3 tool/corpus/audit_tags.py                    # must report 0 for every siddur
 
 **In the Claude desktop app's sandbox** `flutter` isn't on the PATH and the
 user's `~/flutter` can't be seen. A Flutter 3.41.2 is installed there for
@@ -64,9 +64,9 @@ place you touch.
   `comment: "Amud translation"`, and "Amud translation" must be in the book's
   `sources.en`. Never put your wording under another version's name.
 - As of October 2026 thousands of corpus lines still have no English
-  (Ashkenaz about 1600, Chabad 700, Edot HaMizrach 2100, Koren 300, Sefard
-  3400). Birkat HaMazon is clean; keep it that way, and fix gaps in any
-  section you work in.
+  (Ashkenaz about 1600, Chabad 700, Edot HaMizrach 2100, Sefard 3400).
+  Birkat HaMazon is clean; keep it that way, and fix gaps in any section
+  you work in.
 
 ## Siddur text
 

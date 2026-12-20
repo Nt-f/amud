@@ -18,7 +18,6 @@ void main() {
     'Weekday Siddur Chabad': 'chabad',
     'Siddur Sefard': 'sefard',
     'Siddur Edot HaMizrach': 'edot_hamizrach',
-    'The Koren Shalem Siddur; Ashkenaz': 'koren',
   };
   // Shabbat Bereshit 5787 (a Shabbat), the Monday and Tuesday after.
   final shabbat = HDate(26, Months.tishrei, 5787).onOrAfter(6);

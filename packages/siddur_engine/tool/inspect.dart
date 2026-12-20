@@ -25,7 +25,6 @@ Future<void> main(List<String> args) async {
     'Weekday Siddur Chabad': 'chabad',
     'Siddur Sefard': 'sefard',
     'Siddur Edot HaMizrach': 'edot_hamizrach',
-    'The Koren Shalem Siddur; Ashkenaz': 'koren',
   };
   final file = File('../../assets/corpus/${slugs[book.title]}.json.gz');
   final corpus = slugs[book.title] == null || !file.existsSync()

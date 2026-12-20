@@ -12,6 +12,11 @@ void main() {
   test('Ashkenazi spelling', () {
     expect(ashkenaziSpelling('Sukkot IV (CH\'\'M)'), 'Sukkos IV (CH\'\'M)');
     expect(ashkenaziSpelling('Kabbalat Shabbat'), 'Kabbalas Shabbos');
+    // No tav to soften: the same in either spelling.
+    expect(ashkenaziSpelling('Shalom Rav at weekday Maariv'), 'Shalom Rav at weekday Maariv');
+    expect(ashkenaziSpelling('Selichot custom'), 'Selichos custom');
+    expect(ashkenaziSpelling('Minhag Polin'), 'Minhag Polin');
+    expect(ashkenaziSpelling('Minhag Lita'), 'Minhag Lita');
     expect(ashkenaziSpelling('Weekday Shacharit'), 'Weekday Shacharis');
     expect(ashkenaziSpelling('Al Naharot · Shir HaMaalot'), 'Al Naharos · Shir HaMaalos');
     expect(ashkenaziSpelling('For the conductor, on the Gittit'), 'For the conductor, on the Gittis');

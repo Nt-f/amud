@@ -766,6 +766,9 @@ const Map<String, (String, String)> _strings = {
   "Widgets, shortcuts & voice": ("ווידג׳טים, קיצורי דרך וקול", "וידזשעטס, שארטקאטס און שטימע"),
   "Yearly reminder": ("תזכורת שנתית", "יערלעכע דערמאנונג"),
   'Special occasion': ('אירוע מיוחד', 'ספעציעלע שמחה'),
+  'Selichot custom': ('מנהג הסליחות', 'מנהג פון סליחות'),
+  'Minhag Polin': ('מנהג פולין', 'מנהג פּוילן'),
+  'Minhag Lita': ('מנהג ליטא', 'מנהג ליטע'),
   'None': ('ללא', 'קיינע'),
   'Bris': ('ברית', 'ברית'),
   'Wedding / Sheva Berachos': ('חתונה / שבע ברכות', 'חתונה / שבע ברכות'),
@@ -808,6 +811,8 @@ const Map<String, (String, String)> _strings = {
   'Silence calls and notifications in the siddur, and restore them after': ('השתקת שיחות והתראות בסידור, והחזרתן אחר כך', 'שטיל מאכן רופן און מעלדונגען אינעם סידור, און צוריקשטעלן נאכדעם'),
   'Tefillin on Chol HaMoed': ('תפילין בחול המועד', 'תפילין חול המועד'),
   'Otherwise not worn on Chol HaMoed': ('אחרת אין מניחים בחול המועד', 'אנדערש לייגט מען נישט חול המועד'),
+  'Shalom Rav at weekday Maariv': ('שלום רב בערבית של חול', 'שלום רב ביי וואכעדיק מעריב'),
+  'Otherwise Sim Shalom, as at the other services': ('אחרת שים שלום, כמו בשאר התפילות', 'אנדערש שים שלום, ווי ביי די אנדערע תפילות'),
   // How a line is read (corpus annotations).
   'Chazzan': ('חזן', 'חזן'),
   'Cong.': ('קהל', 'עולם'),

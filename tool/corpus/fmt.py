@@ -14,7 +14,7 @@ import source
 
 
 def main(argv):
-    # book.json isn't a chunk file; a glob like corpus/siddur/koren/*.json
+    # book.json isn't a chunk file; a glob like corpus/siddur/sefard/*.json
     # names it too.
     paths = [p for p in argv if os.path.basename(p) != 'book.json'] or [p for n in source.nusachim() for p in source.files(n)]
     changed = 0

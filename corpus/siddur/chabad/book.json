@@ -6,6 +6,10 @@
       "Wikisource": {
         "license": "unknown",
         "source": "https://www.sefaria.org"
+      },
+      "The Metsudah Selichos: Hebrew text, Metsudah Publications, 1986": {
+        "license": "CC-BY",
+        "source": "https://www.sefaria.org/Selichot_Nusach_Lita_Linear"
       }
     },
     "en": {
@@ -15,12 +19,17 @@
       },
       "Amud translation": {
         "license": "CC0"
+      },
+      "The Metsudah Selichos, tr. Avrohom Davis, Metsudah Publications, 1986": {
+        "license": "CC-BY",
+        "source": "https://www.sefaria.org/Selichot_Nusach_Lita_Linear"
       }
     }
   },
   "sections": {
     "Shacharit": "שחרית",
     "Blessings": "ברכות",
-    "Mincha": "מנחה"
+    "Mincha": "מנחה",
+    "Selichot": "סליחות"
   }
 }

@@ -20,6 +20,7 @@ import '../../core/titles.dart';
 import '../update/update_service.dart';
 import '../alerts/alerts.dart';
 import '../integrations/reader_device.dart';
+import '../siddur/siddur_providers.dart' show defaultBookProvider;
 import 'nav_tabs_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -272,6 +273,13 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: context.tr('Otherwise not worn on Chol HaMoed'),
               value: s.minhagim.tefillinCholHamoed,
               onChanged: (v) => minhag((m) => m.copyWith(tefillinCholHamoed: v))),
+          // Only Siddur Sefard has both texts (Ashkenaz says Shalom Rav anyway).
+          if (ref.watch(defaultBookProvider).value == 'Siddur Sefard' || s.minhagim.shalomRavMaariv)
+            AdaptiveSwitchTile(
+                title: context.tr('Shalom Rav at weekday Maariv'),
+                subtitle: context.tr('Otherwise Sim Shalom, as at the other services'),
+                value: s.minhagim.shalomRavMaariv,
+                onChanged: (v) => minhag((m) => m.copyWith(shalomRavMaariv: v))),
           AdaptiveSwitchTile(title: context.tr('Mourner (aveil)'), value: s.minhagim.mourner, onChanged: (v) => minhag((m) => m.copyWith(mourner: v))),
         ]),
         section('appearance', Icons.palette_outlined, 'Appearance', [

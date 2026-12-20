@@ -1,0 +1,63 @@
+{
+  "_": "Custom product pages and the Hebrew listing's screenshots. Each screen: the file name, the capture link (its scene sets the siddur, language, zmanim opinion and moment; see lib/features/integrations/store_scenes.dart) and the caption. tool/store/capture_screens.sh captures a page, tool/store/compose_screenshots.swift captions it. Times are the Mac's local time. Text for App Store Connect is in custom-pages.md.",
+  "pages": {
+    "ashkenaz": [
+      {"name": "01-shacharis", "url": "amud:///pray/shacharit?scene=book:ashkenaz;at:2027-01-12T08:30", "head": ["Nusach Ashkenaz,", "line by line"], "sub": "Hebrew and English, or either alone"},
+      {"name": "02-home", "url": "amud:///?scene=book:ashkenaz;at:2027-01-12T08:30", "head": ["Only what's", "said today"], "sub": "Ya'aleh VeYavo, Hallel and Tachanun on their days"},
+      {"name": "03-mincha", "url": "amud:///pray/mincha?scene=book:ashkenaz;at:2027-01-12T15:00", "head": ["Straight to", "Shemoneh Esrei"], "sub": "A tap jumps to Tachanun, Aleinu and the rest"},
+      {"name": "04-koren", "url": "amud:///pray/shacharit?scene=book:koren;at:2027-01-12T08:30", "head": ["Two Ashkenaz", "siddurim"], "sub": "Choose the text and translation you daven from"},
+      {"name": "05-birkat", "url": "amud:///pray/birkat?scene=book:ashkenaz;at:2027-01-12T13:00", "head": ["Birchas Hamazon", "for every simcha"], "sub": "Bris, Sheva Brachos and Pidyon HaBen"},
+      {"name": "06-zmanim", "url": "amud:///zmanim?scene=book:ashkenaz;at:2027-01-12T08:30", "head": ["Zmanim for", "where you are"], "sub": "GRA, Magen Avraham or Baal HaTanya"}
+    ],
+    "sefard": [
+      {"name": "01-shacharis", "url": "amud:///pray/shacharit?scene=book:sefard;at:2027-01-12T08:30", "head": ["Nusach Sefard,", "line by line"], "sub": "Hebrew and English, or either alone"},
+      {"name": "02-home", "url": "amud:///?scene=book:sefard;at:2027-01-12T08:30", "head": ["Only what's", "said today"], "sub": "Ya'aleh VeYavo, Hallel and Tachanun on their days"},
+      {"name": "03-mincha", "url": "amud:///pray/mincha?scene=book:sefard;at:2027-01-12T15:00", "head": ["Straight to", "Shemoneh Esrei"], "sub": "A tap jumps to Tachanun, Aleinu and the rest"},
+      {"name": "04-birkat", "url": "amud:///pray/birkat?scene=book:sefard;at:2027-01-12T13:00", "head": ["Birchas Hamazon", "for every simcha"], "sub": "Bris, Sheva Brachos and Pidyon HaBen"},
+      {"name": "05-zmanim", "url": "amud:///zmanim?scene=book:sefard;at:2027-01-12T08:30", "head": ["Zmanim for", "where you are"], "sub": "GRA, Magen Avraham or Baal HaTanya"}
+    ],
+    "edot-hamizrach": [
+      {"name": "01-shacharit", "url": "amud:///pray/shacharit?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-12T08:30", "head": ["Nusach Edot", "HaMizrach"], "sub": "The Sephardic siddur, in Hebrew and English"},
+      {"name": "02-home", "url": "amud:///?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-12T08:30", "head": ["Only what's", "said today"], "sub": "Ya'ale VeYavo, Hallel and Tachanun on their days"},
+      {"name": "03-mincha", "url": "amud:///pray/mincha?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-12T15:00", "head": ["Straight to", "the Amidah"], "sub": "A tap jumps between the parts of Mincha"},
+      {"name": "04-birkat", "url": "amud:///pray/birkat?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-12T13:00", "head": ["Birkat HaMazon", "for every simcha"], "sub": "Brit, Sheva Berachot and Pidyon HaBen"},
+      {"name": "05-zmanim", "url": "amud:///zmanim?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-15T12:00", "head": ["Zmanim for", "where you are"], "sub": "With candle lighting for Shabbat"}
+    ],
+    "chabad": [
+      {"name": "01-mincha", "url": "amud:///pray/mincha?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T15:00", "head": ["Nusach Ari,", "line by line"], "sub": "The Chabad siddur, in Hebrew and English"},
+      {"name": "02-zmanim", "url": "amud:///zmanim?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T08:30", "head": ["Zmanim by the", "Baal HaTanya"], "sub": "For where you are, every day of the year"},
+      {"name": "03-home", "url": "amud:///?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T08:30", "head": ["Only what's", "said today"], "sub": "Ya'aleh VeYavo, Hallel and Tachanun on their days"},
+      {"name": "04-tehillim", "url": "amud:///torah/tehillim?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T08:30", "head": ["Tehillim by the", "day of the month"], "sub": "With your progress saved"},
+      {"name": "05-birkat", "url": "amud:///pray/birkat?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T13:00", "head": ["Birchas Hamazon", "for every simcha"], "sub": "Bris, Sheva Brachos and Pidyon HaBen"}
+    ],
+    "omer": [
+      {"name": "01-omer", "url": "amud:///pray/omer?scene=book:ashkenaz;at:2027-05-11T21:15", "head": ["Tonight's count,", "ready for you"], "sub": "The bracha, the count and the day's sefirah"},
+      {"name": "02-home", "url": "amud:///?scene=book:ashkenaz;at:2027-05-11T21:15", "head": ["Never miss", "a night"], "sub": "On your home screen, with a reminder at nightfall"},
+      {"name": "03-maariv", "url": "amud:///pray/maariv?scene=book:ashkenaz;at:2027-05-11T21:15", "head": ["Counted in", "its place"], "sub": "Sefiras HaOmer right in Maariv"},
+      {"name": "04-calendar", "url": "amud:///calendar?scene=book:ashkenaz;at:2027-05-11T21:15", "head": ["Every day of the", "Omer, marked"], "sub": "On a full Jewish calendar"}
+    ],
+    "bentcher": [
+      {"name": "01-birkat", "url": "amud:///pray/birkat?scene=book:ashkenaz;at:2027-01-12T13:00", "head": ["Birchas Hamazon,", "always with you"], "sub": "With zimun, and Al HaNissim on its days"},
+      {"name": "02-meein-shalosh", "url": "amud:///meein-shalosh?scene=book:ashkenaz;at:2027-01-12T13:00", "head": ["Me'ein Shalosh", "made for you"], "sub": "Tap what you ate and the bracha is put together"},
+      {"name": "03-siddur", "url": "amud:///siddur?scene=book:ashkenaz;at:2027-01-12T13:00", "head": ["Every bracha", "in one place"], "sub": "Brachos on food, Tefillas HaDerech and more"},
+      {"name": "04-birkat-edot", "url": "amud:///pray/birkat?scene=book:edot_hamizrach;spelling:israeli;at:2027-01-12T13:00", "head": ["In your", "own nusach"], "sub": "Ashkenaz, Sefard, Edot HaMizrach and Chabad"}
+    ],
+    "zmanim": [
+      {"name": "01-zmanim", "url": "amud:///zmanim?scene=book:ashkenaz;at:2027-01-15T12:00", "head": ["Every zman for", "where you are"], "sub": "With candle lighting on Friday"},
+      {"name": "02-calendar", "url": "amud:///calendar?scene=book:ashkenaz;at:2027-01-15T12:00", "head": ["Shabbos and", "Yom Tov times"], "sub": "On a full Jewish calendar"},
+      {"name": "03-chabad", "url": "amud:///zmanim?scene=book:chabad;opinion:baalHatanya;at:2027-01-12T08:30", "head": ["By your", "posek's opinion"], "sub": "GRA, Magen Avraham or Baal HaTanya"},
+      {"name": "04-home", "url": "amud:///?scene=book:ashkenaz;at:2027-01-15T12:00", "head": ["Today at", "a glance"], "sub": "The date, the parsha and what changes today"}
+    ],
+    "he": [
+      {"name": "01-home", "url": "amud:///?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הסידור שיודע", "איזה יום היום"], "sub": "מה משתנה היום, זמנים ולימוד במבט אחד"},
+      {"name": "02-pray_shacharit", "url": "amud:///pray/shacharit?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["כל הנוסחים", "בסידור אחד"], "sub": "אשכנז, ספרד, עדות המזרח, חב״ד וקורן"},
+      {"name": "03-torah_gemara_read", "url": "amud:///torah/read?b=Berakhot&u=2a&scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הדף כפי שנדפס", "בש״ס וילנא"], "sub": "גמרא, רש״י ותוספות"},
+      {"name": "04-zmanim", "url": "amud:///zmanim?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-15T12:00", "head": ["זמני היום", "במקום שלך"], "sub": "לפי הגר״א, המגן אברהם או בעל התניא"},
+      {"name": "05-siddur", "url": "amud:///siddur?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["כל תפילה", "בלחיצה אחת"], "sub": "ברכות, תפילת הדרך, קריאת שמע שעל המיטה"},
+      {"name": "06-learning", "url": "amud:///learning?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הלימוד היומי", "במקום אחד"], "sub": "דף יומי, משנה יומית, רמב״ם ועוד"},
+      {"name": "07-calendar", "url": "amud:///calendar?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-15T12:00", "head": ["לוח עברי", "מלא"], "sub": "חגים, פרשות ותאריכים עבריים"},
+      {"name": "08-torah_tehillim", "url": "amud:///torah/tehillim?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["תהילים לפי", "החודש או השבוע"], "sub": "שיר של יום, וההתקדמות נשמרת"},
+      {"name": "09-pray_birkat", "url": "amud:///pray/birkat?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T13:00", "head": ["ברכת המזון", "לכל שמחה"], "sub": "ברית, שבע ברכות ופדיון הבן"}
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import 'core/analytics.dart';
 import 'core/content.dart';
 import 'core/fonts.dart';
 import 'core/providers.dart';
+import 'core/review_prompt.dart';
 import 'core/settings.dart';
 import 'core/storage.dart';
 import 'core/sync/sync_service.dart';
@@ -30,6 +31,7 @@ Future<void> main(List<String> args) async {
   // Unknown (''), downloads aren't used: they may be older than this build.
   final build = kIsWeb ? null : contentBuild().catchError((_) => '');
   final storage = await Storage.open();
+  noteFirstUse(storage);
   // Content updates downloaded last time, before anything reads a text.
   Content.attach(storage, build: await build);
 

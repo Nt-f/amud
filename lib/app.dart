@@ -47,6 +47,7 @@ import 'features/gemara/gemara_reader_screen.dart';
 import 'features/torah/torah_screen.dart';
 import 'features/zmanim/zmanim_screen.dart';
 import 'features/integrations/ask_screen.dart';
+import 'features/integrations/store_scenes.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -73,7 +74,10 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
           [for (final id in ref.read(settingsProvider).navTabs) ?NavItem.of(id)?.branch].firstOrNull ?? 0),
       // First run: walk through the main options before anything else.
       redirect: (context, state) {
-        final done = ref.read(settingsProvider).setupDone;
+        // A store screenshot's scene (only in a capture build).
+        final scene = takeStoreScene(ref, state.uri);
+        if (scene != null) return scene;
+        final done = storeScenesEnabled || ref.read(settingsProvider).setupDone;
         final inSetup = state.matchedLocation == '/setup' || state.matchedLocation.startsWith('/settings/');
         // Tehillim moved from the Siddur tab to the Torah tab; old links still work.
         if (state.matchedLocation.startsWith('/siddur/tehillim')) {

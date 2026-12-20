@@ -448,7 +448,7 @@ class SiddurResolver {
   Applicability ruleApplicability(SectionRule rule, DayContext ctx) {
     if (rule.when == 'true') return Applicability.always;
     final ap = _eval(rule.condition, ctx);
-    return ap == Applicability.today && _ordinary(rule.when, ctx.service, ctx.il) ? Applicability.always : ap;
+    return ap == Applicability.today && _ordinary(rule.when, ctx.service, ctx.il, ctx.minhagim) ? Applicability.always : ap;
   }
 
   static const _fastDayOnly = RubricMatch('fastDay', ['Fast day'], ['תענית']);
@@ -837,7 +837,7 @@ class SiddurResolver {
       if (!(prayer ? options.showTranslation : options.notesTranslation)) t = null;
       if (h == null && t == null) return;
       var ap = rubric == null ? Applicability.always : _eval(rubric.condition, ctx);
-      if (ap == Applicability.today && _ordinary(rubric!.expression, ctx.service, ctx.il) && !_justSwitched(rubric.expression, ctx)) ap = Applicability.always;
+      if (ap == Applicability.today && _ordinary(rubric!.expression, ctx.service, ctx.il, ctx.minhagim) && !_justSwitched(rubric.expression, ctx)) ap = Applicability.always;
       // A circumstance the reader answered is no news to them: no "today" label.
       if (ap == Applicability.today && RegExp(r'\bif_').hasMatch(rubric!.expression)) ap = Applicability.always;
       // Nor is a line the corpus marks plain (the Daily Psalm).
@@ -927,7 +927,9 @@ class SiddurResolver {
     if (r.rubric == null) return Applicability.always;
     final ap = _eval(r.rubric!.condition, ctx);
     if (ap == Applicability.today && r.unmarked) return Applicability.always;
-    return ap == Applicability.today && _ordinary(r.rubric!.expression, ctx.service, ctx.il) && !_justSwitched(r.rubric!.expression, ctx)
+    // As for a whole line: a circumstance the reader answered isn't news.
+    if (ap == Applicability.today && RegExp(r'\bif_').hasMatch(r.rubric!.expression)) return Applicability.always;
+    return ap == Applicability.today && _ordinary(r.rubric!.expression, ctx.service, ctx.il, ctx.minhagim) && !_justSwitched(r.rubric!.expression, ctx)
         ? Applicability.always
         : ap;
   }
@@ -954,15 +956,21 @@ class SiddurResolver {
 
   /// A condition that holds on an ordinary weekday ("!tishaBav", "!(cholHamoed
   /// && noTefillinCholHamoed)", "minyan"): when it holds it isn't news, so
-  /// no "today" label. Judged by evaluating it on a plain weekday.
+  /// no "today" label. Judged by evaluating it on a plain weekday, with the
+  /// reader's own customs: Shalom Rav at Maariv isn't news to one who always
+  /// says it.
   static final _ordinaryCache = <String, bool>{};
-  static bool _ordinary(String expression, [Service service = Service.shacharit, bool il = false]) =>
-      _ordinaryCache.putIfAbsent('$service|$il|$expression', () {
+  static bool _ordinary(String expression,
+          [Service service = Service.shacharit, bool il = false, Minhagim minhagim = const Minhagim()]) =>
+      _ordinaryCache.putIfAbsent('$service|$il|${minhagim.shalomRavMaariv}|$expression', () {
         // The seasonal wording is ordinary in its season, summer or winter:
         // only its first 30 days are pointed out (see [_justSwitched]).
         if (_seasonal.hasMatch(expression)) return true;
         // 13 Cheshvan 5786: a Tuesday with no occasion at all.
-        final plain = DayContext(HDate(13, Months.cheshvan, 5786), il: il, service: service);
+        // Only standing customs count, not the day's circumstances (a bris,
+        // a house of mourning), which are news.
+        final plain = DayContext(HDate(13, Months.cheshvan, 5786),
+            il: il, service: service, minhagim: Minhagim(shalomRavMaariv: minhagim.shalomRavMaariv));
         return Condition.parse(expression).eval(plain.env);
       });
 

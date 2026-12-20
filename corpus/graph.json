@@ -110,18 +110,8 @@
           "insert": "hoshanot",
           "when": "cholHamoedSukkot",
           "only": [
-            "ashkenaz",
-            "koren"
+            "ashkenaz"
           ],
-          "en": "Hoshanot",
-          "he": "הושענות",
-          "whenBy": {
-            "koren": "cholHamoedSukkot && !hoshanaRaba"
-          }
-        },
-        {
-          "insert": "hoshanot.hoshana_raba",
-          "when": "hoshanaRaba",
           "en": "Hoshanot",
           "he": "הושענות"
         }

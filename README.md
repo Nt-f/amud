@@ -15,7 +15,7 @@ PWA). iOS builds are released unsigned, for sideloading.
 
 ## Features
 
-- **Siddur:** Ashkenaz, Sefard, Edot HaMizrach, Chabad and Koren siddurim from
+- **Siddur:** Ashkenaz, Sefard, Edot HaMizrach and Chabad siddurim from
   Sefaria, all bundled, with a choice of translations and "Text versions"
   per book. The text follows the day: Ya'aleh VeYavo, Hallel, Al HaNissim,
   Tachanun, the Omer and so on are shown or hidden by rules in

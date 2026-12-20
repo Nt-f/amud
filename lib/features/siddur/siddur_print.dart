@@ -13,6 +13,7 @@ import '../../core/settings.dart';
 import 'siddur_providers.dart';
 import 'today_plan.dart';
 import 'prayer_insights.dart';
+import 'reader_choices.dart';
 
 void openSiddurPrint(BuildContext context, HDate date) =>
     Navigator.of(context).push(
@@ -159,7 +160,7 @@ preparePrintSections({
               : svc,
           il: settings.location.il,
           minhagim: settings.minhagim,
-        ),
+        ).withChoices(choiceAnswers(settings.choices)),
         options: ResolveOptions(
           excluded: ExcludedDisplay.hide,
           showHebrew: hebrew,

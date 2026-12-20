@@ -5,6 +5,7 @@ import 'package:hebcal/hebcal.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../siddur/prayer_catalog.dart';
+import '../siddur/reader_choices.dart';
 import '../siddur/siddur_providers.dart';
 import 'prayer_links.dart';
 
@@ -31,7 +32,7 @@ Future<List<Map<String, Object?>>> buildWatchPrayers(
         service,
         il: settings.location.il,
         minhagim: settings.minhagim,
-      ),
+      ).withChoices(choiceAnswers(settings.choices)),
       options: const ResolveOptions(
         excluded: ExcludedDisplay.hide,
         showTranslation: false,

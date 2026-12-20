@@ -36,6 +36,10 @@ class Minhagim {
   /// Wears tefillin on Chol HaMoed (most don't).
   final bool tefillinCholHamoed;
 
+  /// Says Shalom Rav rather than Sim Shalom at Maariv: a custom among some
+  /// who daven Nusach Sefard (Ashkenaz says it anyway).
+  final bool shalomRavMaariv;
+
   /// A bris or a chatan in the congregation today (no Tachanun).
   final bool bris;
   final bool chatan;
@@ -49,6 +53,7 @@ class Minhagim {
     this.sefardi = false,
     this.houseOfMourning = false,
     this.tefillinCholHamoed = false,
+    this.shalomRavMaariv = false,
     this.bris = false,
     this.chatan = false,
   });
@@ -62,6 +67,7 @@ class Minhagim {
         'sefardi': sefardi,
         'houseOfMourning': houseOfMourning,
         'tefillinCholHamoed': tefillinCholHamoed,
+        'shalomRavMaariv': shalomRavMaariv,
         'bris': bris,
         'chatan': chatan,
       };
@@ -75,6 +81,7 @@ class Minhagim {
         sefardi: j['sefardi'] == true,
         houseOfMourning: j['houseOfMourning'] == true,
         tefillinCholHamoed: j['tefillinCholHamoed'] == true,
+        shalomRavMaariv: j['shalomRavMaariv'] == true,
         bris: j['bris'] == true,
         chatan: j['chatan'] == true,
       );
@@ -88,6 +95,7 @@ class Minhagim {
     bool? sefardi,
     bool? houseOfMourning,
     bool? tefillinCholHamoed,
+    bool? shalomRavMaariv,
     bool? bris,
     bool? chatan,
   }) =>
@@ -100,6 +108,7 @@ class Minhagim {
         sefardi: sefardi ?? this.sefardi,
         houseOfMourning: houseOfMourning ?? this.houseOfMourning,
         tefillinCholHamoed: tefillinCholHamoed ?? this.tefillinCholHamoed,
+        shalomRavMaariv: shalomRavMaariv ?? this.shalomRavMaariv,
         bris: bris ?? this.bris,
         chatan: chatan ?? this.chatan,
       );
@@ -259,6 +268,7 @@ class DayContext {
     'erevPesach': 'Erev Pesach',
     'houseOfMourning': 'Davening in a shiva house',
     'noTefillinCholHamoed': 'Custom of not wearing tefillin on Chol HaMoed',
+    'shalomRavMaariv': 'Custom of saying Shalom Rav rather than Sim Shalom at Maariv (some in Nusach Sefard)',
     'yomTovDay': 'Which day of a Yom Tov (1 or 2; 0 if not Yom Tov)',
     'firstDayRoshHashana': '1 Tishrei',
     'secondDayRoshHashana': '2 Tishrei',
@@ -514,6 +524,7 @@ class _Builder {
     set('yomTovDay', yomTov ? (prevYomTov ? 2 : 1) : 0);
     set('houseOfMourning', m.houseOfMourning);
     set('noTefillinCholHamoed', !m.tefillinCholHamoed);
+    set('shalomRavMaariv', m.shalomRavMaariv);
     // Birkat Kohanim: the kohanim's own in Israel at every Shacharit and
     // Musaf (and Mincha of a fast), in the diaspora only at Musaf of a
     // weekday Yom Tov; otherwise the chazzan says it in the repetition. Not

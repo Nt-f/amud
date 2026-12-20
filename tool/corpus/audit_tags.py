@@ -36,7 +36,7 @@ def vowelled(p):
 
 def main():
     everywhere = len(sys.argv) > 1 and sys.argv[1] == 'all'
-    for book in ('ashkenaz', 'sefard', 'chabad', 'edot_hamizrach', 'koren'):
+    for book in ('ashkenaz', 'sefard', 'chabad', 'edot_hamizrach'):
         asset = json.load(gzip.open(f'assets/corpus/{book}.json.gz'))
         sections = [s for k in ('shacharit.weekday', 'mincha.weekday', 'maariv.weekday') for s in asset['services'][k]['sections']]
         found = collections.Counter()

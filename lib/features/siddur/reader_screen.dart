@@ -699,7 +699,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
       if (it is SegmentItem && readerChoices[it.select] != null) {
         final choice = readerChoices[it.select]!;
         final picked = s.choices[choice.id] ?? choice.defaultKey;
-        rows.add((c) => _ChoiceRow(
+        rows.add((c) => ChoiceRow(
             choice: choice,
             picked: picked,
             onPick: (k) => ref.read(settingsProvider.notifier).update((x) => x.copyWith(choices: {...x.choices, choice.id: k}))));
@@ -1683,16 +1683,33 @@ class _ChazarahHeader extends StatelessWidget {
   }
 }
 
-/// A selector the corpus asks for (`select`): whose table one ate at.
-class _ChoiceRow extends StatelessWidget {
+/// A selector the corpus asks for (`select`): whose table one ate at, or
+/// a custom picked before the section (a dropdown).
+class ChoiceRow extends StatelessWidget {
   final ReaderChoice choice;
   final String picked;
   final ValueChanged<String> onPick;
-  const _ChoiceRow({required this.choice, required this.picked, required this.onPick});
+  const ChoiceRow({super.key, required this.choice, required this.picked, required this.onPick});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (choice.dropdown) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: DropdownMenu<String>(
+            initialSelection: picked,
+            requestFocusOnTap: false,
+            label: choice.title == null ? null : Text(context.tr(choice.title!)),
+            onSelected: (k) {
+              if (k != null) onPick(k);
+            },
+            dropdownMenuEntries: [for (final o in choice.options) DropdownMenuEntry(value: o.$1, label: context.tr(o.$2))],
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(children: [

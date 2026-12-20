@@ -18,7 +18,6 @@ const books = {
   'Weekday Siddur Chabad': 'chabad',
   'Siddur Sefard': 'sefard',
   'Siddur Edot HaMizrach': 'edot_hamizrach',
-  'The Koren Shalem Siddur; Ashkenaz': 'koren',
 };
 
 void main() {
@@ -80,9 +79,9 @@ void main() {
         expect(root.leaves.length, corpus.leaves.length);
       });
 
-      List<SegmentItem> said(String section, HDate day, {Minhagim m = const Minhagim()}) => [
+      List<SegmentItem> said(String section, HDate day, {Minhagim m = const Minhagim(), Map<String, bool> choices = const {}}) => [
             for (final i in resolver.resolve(root.find(section)!, versions,
-                (s) => DayContext.forService(day, s, il: false, minhagim: m),
+                (s) => DayContext.forService(day, s, il: false, minhagim: m).withChoices(choices),
                 options: const ResolveOptions(excluded: ExcludedDisplay.hide)))
               if (i is SegmentItem && !i.excluded) i
           ];
@@ -112,6 +111,33 @@ void main() {
           expect(count(tenDays, 'המלך הקדוש'), 1);
           expect(count(tenDays, 'בספר חיים'), 1);
         });
+        test('Maariv: Sim Shalom, or Shalom Rav for those whose custom it is, without a "today" label', () {
+          List<SegmentItem> peace(Minhagim m) => [
+                for (final i in said('Weekday Maariv/Amidah', plain, m: m))
+                  if (i.kind == SegmentKind.prayer && i.node.id.endsWith('/Peace')) i
+              ];
+          String text(List<SegmentItem> items) => [
+                for (final i in items) ...[for (final r in i.he?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html],
+              ].join(' ').replaceAll('־', ' ').replaceAll(RegExp(r'[^א-ת ]'), '');
+          final sim = text(peace(const Minhagim()));
+          final rav = peace(const Minhagim(shalomRavMaariv: true));
+          expect(sim, contains('שים שלום'));
+          expect(sim, isNot(contains('שלום רב')));
+          expect(text(rav), contains('שלום רב על ישראל'));
+          expect(text(rav), isNot(contains('שים שלום')));
+          expect(text(rav), contains('המברך את עמו ישראל בשלום'));
+          String english(List<SegmentItem> items) => [for (final i in items) ...[for (final r in i.tr?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html]].join(' ');
+          expect('Bestow abundant peace'.allMatches(english(rav)).length, 1);
+          expect(english(rav), isNot(contains('Grant peace')));
+          expect('Grant peace'.allMatches(english(peace(const Minhagim()))).length, 1);
+          expect(rav.every((i) => i.he!.runs.every((r) => r.marker || r.applicability == Applicability.always)), isTrue);
+          // Shacharit keeps Sim Shalom either way.
+          final shacharit = [
+            for (final i in said('Weekday Shacharit/Amidah', plain, m: const Minhagim(shalomRavMaariv: true)))
+              if (i.kind == SegmentKind.prayer && i.node.id.endsWith('/Peace')) i
+          ];
+          expect(text(shacharit), contains('שים שלום'));
+        });
         test('the prayer for a sick person is offered, not said every day', () {
           final sick = said('Weekday Shacharit/Amidah', plain).where((i) =>
               i.he != null && i.he!.runs.any((r) => r.html.replaceAll(RegExp(r'[^א-ת ]'), '').contains('שתשלח מהרה רפואה')));
@@ -124,20 +150,14 @@ void main() {
           expect(tachanun(roshChodesh), isFalse);
         });
       }
-      if (slug == 'koren') {
-        test('the Shema is said without a minyan', () {
-          final alone = said('Weekdays', plain, m: const Minhagim(withMinyan: false));
-          expect(alone.any((i) => i.node.id == 'Weekdays/Blessings of the Shema'), isTrue);
-        });
-      }
 
       /// The sections inserted into [section] on [day], in order, as
       /// (anchor-relative) indexes of the first item from each path.
       int firstAt(List<RenderItem> items, String path) => items.indexWhere((i) =>
           (i is SegmentItem && (i.node.id == path || i.node.id.startsWith('$path/'))) ||
           (i is InsertedSectionItem && i.node.id == path));
-      List<RenderItem> service(String section, HDate day) => resolver.resolve(
-          root.find(section)!, versions, (s) => DayContext.forService(day, s, il: false),
+      List<RenderItem> service(String section, HDate day, {Map<String, bool> choices = const {}}) => resolver.resolve(
+          root.find(section)!, versions, (s) => DayContext.forService(day, s, il: false).withChoices(choices),
           options: const ResolveOptions(excluded: ExcludedDisplay.hide));
       final cholHamoedSukkot = HDate(18, Months.tishrei, 5786);
       final fast = HDate(10, Months.tevet, 5786);
@@ -151,6 +171,31 @@ void main() {
           expect(tachanun('Shacharit/Tachnun', HDate(10, Months.kislev, 5787)), isFalse);
           expect(tachanun('Shacharit/Tachnun', HDate(26, Months.tishrei, 5787)), isFalse);
           expect(tachanun('Shacharit/Tachnun', HDate(5, Months.cheshvan, 5787)), isTrue);
+        });
+        test('Fast of Gedaliah: Selichot by Minhag Lita after the Amidah, with no custom picker', () {
+          final gedaliah = HDate(3, Months.tishrei, 5787);
+          String text(List<RenderItem> items) => [
+                for (final i in items)
+                  if (i is SegmentItem && !i.excluded) ...[for (final r in i.he?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html],
+              ].join(' ').replaceAll(RegExp(r'[^א-ת ]'), '').replaceAll(RegExp(' +'), ' ');
+          final items = service('Shacharit', gedaliah);
+          final at = firstAt(items, 'Selichot/Fast of Gedaliah');
+          expect(at, greaterThan(firstAt(items, 'Shacharit/The Amidah')));
+          expect(at, lessThan(firstAt(items, 'Shacharit/Tachnun')));
+          expect([for (final i in items) if (i is SegmentItem && i.select != null) i], isEmpty);
+          final t = text(items);
+          for (final w in ['לך אדני הצדקה', 'אם אפס רבע הקן', 'מיכה עבדך אמר לפניך', 'רחמנא דעני לעניי']) {
+            expect(t, contains(w));
+          }
+          expect(t, isNot(contains('בית קדשנו ותפארתנו')), reason: 'Polin’s selichah');
+          expect(firstAt(service('Shacharit', HDate(5, Months.cheshvan, 5787)), 'Selichot/Fast of Gedaliah'), -1);
+        });
+        test("Tachnun's vidui and Thirteen Attributes: not after Gedaliah's Selichot, which end with them", () {
+          bool vidui(HDate d) => said('Shacharit/Tachnun', d).any((i) =>
+              i.he?.segment.html.replaceAll(RegExp(r'[^א-ת ]'), '').contains('אשמנו') ?? false);
+          expect(vidui(HDate(3, Months.tishrei, 5787)), isFalse);
+          expect(vidui(HDate(22, Months.cheshvan, 5787)), isTrue);
+          expect(vidui(HDate(10, Months.tevet, 5787)), isTrue, reason: 'Chabad has no Selichot on 10 Tevet');
         });
       }
       if (slug == 'sefard') {
@@ -346,6 +391,111 @@ void main() {
           expect(musaf >= 0 && hoshanot > musaf, isTrue);
           expect(firstAt(items, 'Festivals/Rosh Chodesh/Musaf Amidah for Rosh Chodesh'), -1);
         });
+        test('fast-day Selichot by Minhag Polin or Minhag Lita', () {
+          const polin = {'if_selichotPolin': true, 'if_selichotLita': false};
+          const lita = {'if_selichotPolin': false, 'if_selichotLita': true};
+          String he(List<SegmentItem> items) => [
+                for (final i in items) ...[for (final r in i.he?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html],
+              ].join(' ').replaceAll(RegExp(r'[^א-ת ]'), '').replaceAll(RegExp(' +'), ' ');
+          String en(List<SegmentItem> items) => [for (final i in items) ...[for (final r in i.tr?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html]].join(' ');
+          int count(String text, String words) => words.allMatches(text).length;
+          for (final (leaf, day) in [
+            ('Festivals/Selichot/Ten of Tevet', fast),
+            ('Festivals/Selichot/Fast of Esther', HDate(13, Months.adarI, 5786)),
+            ('Festivals/Selichot/Seventeen of Tamuz', HDate(17, Months.tamuz, 5786)),
+          ]) {
+            final p = said(leaf, day, choices: polin), l = said(leaf, day, choices: lita);
+            expect(p, isNotEmpty, reason: leaf);
+            // Lita's own lines.
+            for (final w in ['אל תזכר לנו עונות ראשונים', 'מיכה עבדך', 'דניאל איש חמודות', 'עזרא הסופר אמר לפניך']) {
+              expect(count(he(p), w), 0, reason: '$leaf: $w');
+              expect(count(he(l), w), 1, reason: '$leaf: $w');
+            }
+            expect(count(en(l), 'Micah, Your servant'), 1, reason: leaf);
+            expect(count(en(p), 'Micah, Your servant'), 0, reason: leaf);
+            // סלח נא before the first selichah, and in Lita again before the second.
+            expect(count(he(p), 'סלח נא לעון העם הזה'), 1, reason: leaf);
+            expect(count(he(l), 'סלח נא לעון העם הזה'), 2, reason: leaf);
+            // The same verses, in each custom's order, once each.
+            for (final t in [he(p), he(l)]) {
+              for (final w in ['השב שבותנו', 'המצא לנו', 'אמרינו האזינה', 'כי לך יהוה הוחלנו']) {
+                expect(count(t, w), 1, reason: '$leaf: $w');
+              }
+            }
+            expect(he(p).indexOf('השב שבותנו'), lessThan(he(p).indexOf('המצא לנו')));
+            expect(he(l).indexOf('המצא לנו'), lessThan(he(l).indexOf('השב שבותנו')));
+            expect(he(p).indexOf('אמרינו האזינה'), lessThan(he(p).indexOf('אל תשליכנו')));
+            expect(he(l).indexOf('אמרינו האזינה'), greaterThan(he(l).indexOf('עשה עמנו אות')));
+            for (final t in [en(p), en(l)]) {
+              expect(count(t, 'Give ear to our words'), 1, reason: leaf);
+              expect(count(t, 'Circumcise our hearts'), 1, reason: leaf);
+            }
+            // No "today" or custom labels on a picked custom's lines.
+            expect([...p, ...l].every((i) => i.he!.runs.every((r) => r.marker || r.applicability == Applicability.always)), isTrue,
+                reason: leaf);
+          }
+          // 10 Tevet's verses differ too. (For Esther and 17 Tammuz no open source
+          // has Lita's verses yet, so both customs show the same ones there.)
+          final p = said('Festivals/Selichot/Ten of Tevet', fast, choices: polin);
+          final l = said('Festivals/Selichot/Ten of Tevet', fast, choices: lita);
+          expect(count(he(p), 'כי עם יהוה החסד'), 1);
+          expect(count(he(l), 'כי עם יהוה החסד'), 0);
+          expect(count(he(l), 'כי הנה אויביך'), 2);
+          expect(count(he(p), 'באו גוים בנחלתך'), 1);
+          expect(count(he(l), 'באו גוים בנחלתך'), 0);
+          expect(count(en(l), 'Judge of the earth'), 1);
+
+          // Gedaliah: each custom's own selichot, from לך ה' הצדקה to רחמנא.
+          final gedaliah = HDate(3, Months.tishrei, 5787);
+          final gp = said('Festivals/Selichot/Fast of Gedalia', gedaliah, choices: polin);
+          final gl = said('Festivals/Selichot/Fast of Gedalia', gedaliah, choices: lita);
+          for (final t in [he(gp), he(gl)]) {
+            expect(t, startsWith('מנהג הסליחות לך אדני הצדקה'));
+            expect(t, endsWith('השתא בעגלא ובזמן קריב'));
+            expect(count(t, 'אשרי יושבי ביתך'), 0, reason: 'Ashrei is the service’s, not the Selichot’s');
+            expect(count(t, 'אז טרם נמתחו'), 1);
+            expect(count(t, 'אמנת מאז'), 1);
+          }
+          for (final (w, inPolin) in [
+            ('בית קדשנו ותפארתנו', true), ('אז בהר מור', true), ('טס כנשר מבקש נפשם', true),
+            ('אם אפס רבע הקן', false), ('יקרו רעיך', false), ('יעזב רשע נתיבו', false), ('מיכה עבדך', false),
+          ]) {
+            expect(count(he(gp), w), inPolin ? 1 : 0, reason: 'Polin: $w');
+            expect(count(he(gl), w), inPolin ? 0 : 1, reason: 'Lita: $w');
+          }
+          expect(count(he(gl), 'סלח נא לעון העם הזה'), greaterThan(count(he(gp), 'סלח נא לעון העם הזה')));
+          expect(count(en(gp), 'He swooped like an eagle'), 1);
+          expect(count(en(gl), 'He swooped like an eagle'), 0);
+          expect(count(en(gl), 'I beseech you, man, abandon!'), 5);
+          expect([...gp, ...gl].every((i) => i.he!.runs.every((r) => r.marker || r.applicability == Applicability.always)), isTrue);
+        });
+        test('Shacharit on 10 Tevet: the Selichot custom picker at the top of Selichot, its pick followed', () {
+          String text(List<RenderItem> items) => [
+                for (final i in items)
+                  if (i is SegmentItem && !i.excluded) ...[for (final r in i.he?.runs ?? const <ResolvedRun>[]) if (!r.marker) r.html],
+              ].join(' ').replaceAll(RegExp(r'[^א-ת ]'), '').replaceAll(RegExp(' +'), ' ');
+          List<SegmentItem> selects(List<RenderItem> items) => [for (final i in items) if (i is SegmentItem && i.select == 'selichot') i];
+          final polin = service('Weekday/Shacharit', fast, choices: const {'if_selichotPolin': true, 'if_selichotLita': false});
+          final lita = service('Weekday/Shacharit', fast, choices: const {'if_selichotPolin': false, 'if_selichotLita': true});
+          expect(selects(polin), hasLength(1));
+          expect(selects(lita), hasLength(1));
+          // The picker comes first in Selichot.
+          final at = polin.indexOf(selects(polin).single);
+          expect(polin.skip(at + 1).whereType<SegmentItem>().first.node.id, startsWith('Festivals/Selichot/Ten of Tevet'));
+          expect(text(polin), contains('כי עם יהוה החסד'));
+          expect(text(polin), isNot(contains('מיכה עבדך אמר לפניך')));
+          expect(text(lita), isNot(contains('כי עם יהוה החסד')));
+          expect(text(lita), contains('מיכה עבדך אמר לפניך'));
+          // An ordinary Tuesday has no Selichot, and no picker.
+          expect(selects(service('Weekday/Shacharit', plain)), isEmpty);
+        });
+        test("Tachanun's Vidui and 13 Middot: not after a fast day's Selichot, which end with them", () {
+          bool vidui(HDate d) => firstAt(service('Weekday/Shacharit', d), 'Weekday/Shacharit/Post Amidah/Vidui and 13 Middot') >= 0;
+          expect(vidui(HDate(22, Months.cheshvan, 5787)), isTrue, reason: 'an ordinary Monday');
+          for (final d in [HDate(3, Months.tishrei, 5787), HDate(10, Months.tevet, 5787), HDate(17, Months.tamuz, 5786)]) {
+            expect(vidui(d), isFalse, reason: '$d');
+          }
+        });
         test('service graph: Selichot after the Amidah on a fast day', () {
           final items = service('Weekday/Shacharit', fast);
           final selichot = firstAt(items, 'Festivals/Selichot/Ten of Tevet');
@@ -376,7 +526,6 @@ void main() {
           'ashkenaz': 'Weekday/Shacharit/Concluding Prayers/Song of the Day',
           'chabad': 'Shacharit/Song of the Day',
           'edot_hamizrach': 'Weekday Shacharit/Song of the Day',
-          'koren': 'Weekdays/The Daily Psalm',
           'sefard': 'Weekday Shacharit/Song of the Day',
         };
         // Sunday 11 Cheshvan 5786 through Friday.

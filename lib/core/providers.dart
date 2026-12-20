@@ -61,7 +61,6 @@ const corpusFiles = {
   'Weekday Siddur Chabad': 'assets/corpus/chabad.json.gz',
   'Siddur Sefard': 'assets/corpus/sefard.json.gz',
   'Siddur Edot HaMizrach': 'assets/corpus/edot_hamizrach.json.gz',
-  'The Koren Shalem Siddur; Ashkenaz': 'assets/corpus/koren.json.gz',
 };
 
 final corpusProvider = FutureProvider.family<Corpus?, String>((ref, bookTitle) async {
@@ -98,10 +97,14 @@ final resolverProvider = FutureProvider.family<SiddurResolver, String>((ref, boo
       .withCorpus(corpus);
 });
 
+/// How far a store screenshot's scene moved the clock (see store_scenes.dart);
+/// zero in every other build.
+Duration storeClockOffset = Duration.zero;
+
 /// Ticks every 30 seconds (and immediately) so countdowns stay fresh.
 final nowProvider = StreamProvider<DateTime>((ref) async* {
-  yield DateTime.now();
-  yield* Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now());
+  yield DateTime.now().add(storeClockOffset);
+  yield* Stream.periodic(const Duration(seconds: 30), (_) => DateTime.now().add(storeClockOffset));
 });
 
 final locationProvider = Provider<Location>((ref) => ref.watch(settingsProvider.select((s) => s.location)).toLocation());

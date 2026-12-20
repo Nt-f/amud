@@ -55,6 +55,22 @@ void main() {
     );
   });
 
+  test('Selichot are listed on the fasts that have them, not on Tisha B\'Av or a plain day', () {
+    bool selichot(HDate d) {
+      final c = DayContext(d, il: false);
+      return summarizeDay(c, c, c).any((x) => x.en == 'Selichot at Shacharit');
+    }
+
+    expect(selichot(HDate(10, Months.tevet, 5787)), isTrue);
+    expect(selichot(HDate(3, Months.tishrei, 5787)), isTrue);
+    expect(selichot(HDate(17, Months.tamuz, 5787)), isTrue);
+    expect(selichot(HDate(19, Months.tevet, 5787)), isFalse);
+    expect(selichot(HDate(9, Months.av, 5787)), isFalse);
+    final c = DayContext(HDate(10, Months.tevet, 5787), il: false);
+    final change = summarizeDay(c, c, c).firstWhere((x) => x.en == 'Selichot at Shacharit');
+    expect(explainDayChange(change, c, c, c), contains('Shacharit'));
+  });
+
   test('custom omissions and unknown rules have truthful explanations', () {
     final day = DayContext(
       HDate(5, Months.cheshvan, 5786),

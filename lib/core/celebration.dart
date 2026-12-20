@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'review_prompt.dart';
+
 /// A short burst of color over the screen when learning is finished:
 /// confetti for the day's portion (a yomi), fireworks for a whole perek.
 /// Drawn on the overlay, so it never blocks the page; taps pass through.
@@ -9,6 +11,7 @@ import 'package:flutter/material.dart';
 enum Celebration { confetti, fireworks }
 
 void celebrate(BuildContext context, Celebration kind) {
+  afterFinishedLearning(context);
   if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;

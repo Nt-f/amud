@@ -55,6 +55,7 @@ dependencies:
   # video_player's player on Linux and Windows (packages/fvp/VENDORED.md).
   fvp:
     path: packages/fvp
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:

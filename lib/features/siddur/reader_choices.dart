@@ -10,7 +10,11 @@ class ReaderChoice {
 
   /// Options as (key, English label, the `if_…` conditions it makes true).
   final List<(String, String, List<String>)> options;
-  const ReaderChoice(this.id, this.options, {this.title});
+
+  /// Drawn as a dropdown rather than a row of chips: a custom picked once
+  /// before starting the section.
+  final bool dropdown;
+  const ReaderChoice(this.id, this.options, {this.title, this.dropdown = false});
 
   String get defaultKey => options.first.$1;
 
@@ -33,6 +37,16 @@ const readerChoices = {
       ('pidyon', 'Pidyon HaBen', ['if_festiveMeal', 'if_pidyonHaben']),
     ],
     title: 'Special occasion',
+  ),
+  // Ashkenaz Selichot: the verses between the piyutim differ.
+  'selichot': ReaderChoice(
+    'selichot',
+    [
+      ('polin', 'Minhag Polin', ['if_selichotPolin']),
+      ('lita', 'Minhag Lita', ['if_selichotLita']),
+    ],
+    title: 'Selichot custom',
+    dropdown: true,
   ),
 };
 

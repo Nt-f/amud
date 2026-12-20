@@ -10,6 +10,9 @@ String explainDayChange(
   DayContext night,
 ) {
   final name = change.en;
+  if (name.contains('Selichot')) {
+    return 'Today is ${day.labels.join(', ')}. Its Selichot are said in Shacharit, after the Amidah and before Tachanun.';
+  }
   if (name.contains('Ya\'aleh')) {
     return day['roshChodesh']
         ? 'Today is Rosh Chodesh, so Ya’aleh VeYavo is added.'

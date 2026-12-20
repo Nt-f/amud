@@ -4,26 +4,37 @@ Paste each field into App Store Connect. Character counts are under Apple's limi
 
 ## Name (30)
 
-Amud: Siddur & Zmanim
+Amud: Siddur, Zmanim, Daf Yomi
 
 ## Subtitle (30)
 
-The siddur that knows the day
+Jewish prayer, Tehillim, Luach
 
-## Promotional text (170)
+## Promotional text (170; changes without a new version, not searched)
+
+Until Chanukah ends (December 12, 2026):
+
+Chanukah starts Friday night, December 4. Amud adds Al HaNissim and Hallel on the right days and shows candle lighting for where you are, Friday's early lighting too.
+
+After:
 
 The Gemara page view now sets each amud line for line as the Vilna Shas prints it. Search finds a daf, a perek or a prayer by its words.
 
 ## Keywords (100 bytes, comma-separated, no spaces after commas)
 
-siddur,tefillah,davening,zmanim,luach,jewish,hebrew,daf yomi,tehillim,shabbos,nusach,sefard,chabad
+tefillah,nusach,ashkenaz,sefard,sephardic,chabad,shabbat,shabbos,bentcher,omer,calendar,zmanim
+
+(94 bytes.) Apple combines these with the name and subtitle, so their words
+aren't repeated here, except "zmanim". A custom product page can only be
+given keywords from this field (custom-pages.md), and the Zmanim page needs
+it.
 
 ## Description (4000)
 
 Amud is a free, offline siddur that follows the day. Ya'aleh VeYavo, Hallel, Al HaNissim, Tachanun and the Omer show only when they're said, so you daven from the page without flipping or guessing.
 
 SIDDUR
-• Ashkenaz, Sefard, Edot HaMizrach, Chabad and Koren, all included and all offline
+• Ashkenaz, Sefard, Edot HaMizrach and Chabad, all included and all offline
 • Hebrew and English side by side, line by line, or alone
 • A bar of the key points in Shacharis, Mincha and Maariv: Shema, Shemoneh Esrei, Hallel, the Torah reading
 • "Why today?" explains every addition and omission, and lets you preview any date
@@ -51,7 +62,7 @@ YOUR HOME SCREEN
 • English, Hebrew and Yiddish interface
 
 PRIVATE AND OFFLINE
-Every siddur text and font ships with the app. Your location is used on the device to work out zmanim and is never sent anywhere. Torah books are a one-time download from Sefaria and then work offline.
+Every siddur text and font ships with the app. Your exact location stays on the device, where it works out zmanim, and is never sent. Torah books are a one-time download from Sefaria and then work offline.
 
 Texts come from Sefaria; the calendar and zmanim from a full port of Hebcal.
 

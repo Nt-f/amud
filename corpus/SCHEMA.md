@@ -1,7 +1,7 @@
 # Amud's siddur text
 
-Amud's five main siddurim (Ashkenaz, Sefard, Edot HaMizrach, Chabad and
-Koren) are its own text. They began as Sefaria versions, were tagged by
+Amud's four main siddurim (Ashkenaz, Sefard, Edot HaMizrach and Chabad)
+are its own text. They began as Sefaria versions, were tagged by
 hand and by model, and are now edited here directly: the words, the
 formatting, the tags and the notes. Each segment says what it is (prayer,
 instruction, note…), when it is said, who says it and how, and which unit
@@ -63,8 +63,8 @@ with a `heading` segment inside a leaf:
 - The book order is the service order: a leaf printed in the wrong place
   (Avinu Malkeinu after Aleinu) is said in the wrong place.
 
-Sefaria's weekday services for Sefard, Edot HaMizrach, Chabad and Koren
-were long leaves of this kind. To split one, regroup its segments with a
+Sefaria's weekday services for Sefard, Edot HaMizrach and Chabad were
+long leaves of this kind. To split one, regroup its segments with a
 script over `source.py` (never retype text), give each new leaf its
 `title`, `node` and `when`, move the English with the Hebrew it
 `translates`, drop the heading segments the titles replace, add the
@@ -194,7 +194,7 @@ Split a segment into parts when it mixes things that need different tags:
 | `voice` | `silent` \| `undertone` \| `aloud` | How it's said, when it matters (the silent Amidah is `silent`; Baruch shem kevod in the Shema is `undertone`; the chazzan's Kaddish is `aloud`). |
 | `align` | `start` \| `center` \| `end` \| `justify` | How the reader sets the line (the segment takes its first part's): flush to the start (right for Hebrew), centered, flush to the end, or justified. Leave it out to let the reader decide by what the line is (the Shema and Kedushah are centered already); set it only where the siddur prints it differently. Instructions centre over a centered prayer by themselves. |
 | `fold` | text | English title. Consecutive segments whose first part has the same `fold` collapse into one tappable row with that title (the zimun, Al Naharot); tap to open. Set it on the first part of each segment in the run. `foldHe` is the Hebrew title. |
-| `select` | choice id | Draws a selector above this line for a choice the reader makes (`table`: whose table one ate at; `occasion`: bris, wedding, pidyon haben). The picked option answers the `if_…` conditions that follow, so tag the lines it governs with them. Choices are defined in `lib/features/siddur/reader_choices.dart`; the line itself should be an always-shown instruction. |
+| `select` | choice id | Draws a selector above this line for a choice the reader makes (`table`: whose table one ate at; `occasion`: bris, wedding, pidyon haben; `selichot`: Minhag Polin or Minhag Lita, a dropdown at the top of the fast-day Selichot). The picked option answers the `if_…` conditions that follow, so tag the lines it governs with them. Choices are defined in `lib/features/siddur/reader_choices.dart`; the line itself should be an always-shown instruction. |
 | `amidah` | `silent` \| `repetition` | Inside an Amidah: said only in the silent prayer or only in the chazzan's repetition (Kedushah, Modim d'Rabbanan, Birkat Kohanim…). |
 | `minyan` | `true` | Requires a minyan (Kaddish, Barchu, Kedushah, repetition, Torah reading, Birkat Kohanim…). |
 | `gestures` | list, see below | What to do while saying it. |
@@ -328,11 +328,11 @@ unit leaves it out. These replace the hand-written `inserts` in
 A service with a `unit` (weekday Shacharit, Mincha and Maariv) is also
 built into each siddur's asset as `services`: its own sections in order
 (the unit is a section path, `{path, except}` leaving some out, or
-`{from, to}` for a run of sibling sections, as in Koren's "Weekdays") with
+`{from, to}` for a run of sibling sections) with
 its placed inserts. The app's Today plan lists weekday services from these;
 a section holding a placement is opened into its parts so the plan is in
 the order things are said. `whenBy` gives a step a different condition in
-some nusachim (Koren's Hoshana Raba has its own Hoshanot).
+some nusachim.
 
 To add a day's addition: add the unit's path per siddur to `units.json`,
 add an insert step in the right place in `graph.json`, rebuild, and add an

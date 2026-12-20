@@ -612,8 +612,9 @@
     {
       "path": "Weekday/Shacharit/Post Amidah/Vidui and 13 Middot",
       "title": "וידוי וי\"ג מידות",
+      "comment": "Not on a public fast: its Selichot, said just before, end with the vidui and the Thirteen Attributes.",
       "node": "tachanun.vidui",
-      "when": "tachanunShacharit && (il || monThu)",
+      "when": "tachanunShacharit && (il || monThu) && !publicFast",
       "service": "shacharit",
       "he": {
         "version": "The Metsudah siddur, 1981",

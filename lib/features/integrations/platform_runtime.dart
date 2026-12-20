@@ -20,6 +20,7 @@ import 'desktop_tray.dart';
 import 'prayer_links.dart';
 import 'shortcut_preferences.dart';
 import 'omer_badge.dart';
+import 'store_scenes.dart';
 import 'travel_location.dart';
 import 'watch_prayers.dart';
 import 'widget_snapshot.dart';
@@ -125,7 +126,10 @@ class _PlatformRuntimeState extends ConsumerState<PlatformRuntime>
   }
 
   void _openLink(Uri uri) {
-    final route = routeFromLink(uri);
+    // A store screenshot's scene goes to any screen (only in a capture build).
+    final route = storeScenesEnabled && uri.queryParameters.containsKey('scene')
+        ? Uri(path: '/${uri.host}${uri.path}'.replaceFirst('//', '/'), query: uri.query).toString()
+        : routeFromLink(uri);
     if (route != null) _navigate(route);
   }
 

@@ -134,6 +134,10 @@ Future<void> main(List<String> args) async {
   stdout.writeln('Wrote ${manifestBooks.length} books to ${out.path}');
 }
 
+/// Siddurim left out of the app: the Koren Shalem Siddur (CC-BY-NC, removed
+/// 2026-12-20).
+const _excluded = {'The Koren Shalem Siddur; Ashkenaz'};
+
 Future<List<String>> _discoverSiddurim(HttpClient client) async {
   final toc = await _getJson(client, '/api/index/') as List;
   final found = <String>[];
@@ -144,7 +148,7 @@ Future<List<String>> _discoverSiddurim(HttpClient client) async {
       }
     } else if (n['title'] is String && path.length >= 2 && path[path.length - 2] == 'Liturgy' &&
         path.last == 'Siddur') {
-      found.add(n['title'] as String);
+      if (!_excluded.contains(n['title'])) found.add(n['title'] as String);
     }
   }
   for (final c in toc) {

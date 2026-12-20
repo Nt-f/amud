@@ -5,7 +5,7 @@ Amud's siddur text is `corpus/siddur/<nusach>/` (format and editing guide:
 
     python3 tool/corpus/fmt.py              # canonical layout, after editing
     python3 tool/corpus/validate.py         # problems and warnings, every siddur
-    python3 tool/corpus/validate.py koren   # or just some
+    python3 tool/corpus/validate.py sefard   # or just some
     python3 tool/corpus/build_assets.py     # → assets/corpus/<nusach>.json.gz
 
 - `editor/server.py`: the visual editor (below).

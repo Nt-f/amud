@@ -22,6 +22,21 @@ screens=(
   "08-torah_tehillim|amud://torah/tehillim"
   "09-pray_birkat|amud://pray/birkat"
 )
+# capture_screens.sh DEVICE DISPLAY OUTDIR --page PAGE: a custom product
+# page's screens (or "he", the Hebrew listing's) from store/app-store/pages.json.
+# Their links carry a scene (siddur, language, moment), which only a build
+# made with --dart-define=AMUD_STORE_SCENES=true reads:
+#   flutter build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+#   xcrun simctl install DEVICE build/ios/iphonesimulator/Runner.app
+if [ "$1" = "--page" ]; then
+  page=$2; shift 2
+  here="$(cd "$(dirname "$0")/../.." && pwd)"
+  screens=()
+  while IFS= read -r l; do screens+=("$l"); done < <(/usr/bin/python3 -c '
+import json, sys
+for s in json.load(open(sys.argv[1]))["pages"][sys.argv[2]]: print(s["name"] + "|" + s["url"])
+' "$here/store/app-store/pages.json" "$page")
+fi
 for s in "${screens[@]}"; do
   name=${s%%|*} url=${s#*|}
   if [ $# -gt 0 ] && [[ ! " $* " == *" $name "* ]]; then continue; fi
@@ -29,7 +44,7 @@ for s in "${screens[@]}"; do
   sleep 1
   # The route widgets and App Intents leave for the app, read at launch:
   # unlike openurl, it opens without iOS's "Open in Amud?" prompt.
-  xcrun simctl spawn "$dev" defaults write "$prefs" amudPendingRoute "$url"
+  xcrun simctl spawn "$dev" defaults write "$prefs" amudPendingRoute -string "$url"
   xcrun simctl launch "$dev" page.amud >/dev/null
   # a debug build starts slowly: the launch animation ends around 30 s
   sleep 45

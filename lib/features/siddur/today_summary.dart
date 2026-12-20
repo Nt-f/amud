@@ -42,6 +42,10 @@ List<LiturgyChange> summarizeDay(DayContext shacharit, DayContext mincha, DayCon
   add(d['aseretYemeiTeshuva'], ChangeKind.add, 'Aseret Yemei Teshuva inserts', 'זכרנו, המלך הקדוש', 'Zochreinu, Mi Chamocha, HaMelech HaKadosh, HaMelech HaMishpat, Uchtov, BeSefer Chaim');
   add(d['avinuMalkeinu'], ChangeKind.add, 'Avinu Malkeinu', 'אבינו מלכנו');
   add(d['publicFast'], ChangeKind.add, 'Aneinu (fast day)', 'עננו');
+  // The fasts the siddurim have Selichot for, said in Shacharit after the
+  // Amidah (corpus/graph.json); Tisha B'Av has Kinot instead.
+  add(d['tzomGedaliah'] || d['asaraBTevet'] || d['taanitEsther'] || d['tzomTammuz'] || d['behab'], ChangeKind.add,
+      'Selichot at Shacharit', 'סליחות בשחרית');
   add(d['roshChodesh'] || d['cholHamoed'] || d['yomTov'] || d['shabbat'], ChangeKind.add, 'Musaf', 'מוסף');
   add(d['torahReading'] && !d['shabbat'], ChangeKind.info, 'Torah reading', 'קריאת התורה');
   final customOmission = d.minhagim.houseOfMourning || d.minhagim.bris || d.minhagim.chatan;
@@ -103,7 +107,7 @@ class TodayInSiddurCard extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(
             context.tr('Tap to open {service}', {
-              'service': context.term(switch (currentServiceKey(ref.watch(todaySnapshotProvider))) {
+              'service': context.tr(switch (currentServiceKey(ref.watch(todaySnapshotProvider))) {
                 'shacharit' => 'Shacharit',
                 'mincha' => 'Mincha',
                 _ => 'Maariv',

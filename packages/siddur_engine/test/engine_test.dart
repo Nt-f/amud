@@ -203,12 +203,6 @@ void main() {
       expect(today(hoshanot, HDate(19, Months.tishrei, 5787)), ['Fifth Day of Sukkot']);
       expect(today(hoshanot, HDate(21, Months.tishrei, 5787)), ["Hosha'ana Rabba"]);
       expect(today(hoshanot, HDate(23, Months.tishrei, 5787)), isEmpty);
-      final koren = await lib.index((await lib.manifest()).book('The Koren Shalem Siddur; Ashkenaz')!);
-      final festivals = koren.find('Festivals')!;
-      List<String> korenToday(HDate hd) => today(festivals, hd).where((t) => t.startsWith('Hoshanot')).toList();
-      expect(korenToday(HDate(21, Months.tishrei, 5787)), ['Hoshanot', 'Hoshanot for Hoshana Raba']);
-      expect(korenToday(HDate(15, Months.tishrei, 5787)), ['Hoshanot', "Hoshanot for Shabbat Hol HaMo'ed"]);
-      expect(korenToday(HDate(18, Months.tishrei, 5787)), ['Hoshanot']);
     });
 
     test('prayer text and notes languages are independent', () async {

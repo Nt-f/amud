@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'review_prompt.dart';
+
 /// A short burst of fireworks over the whole screen, for finishing
 /// something worth marking (an aliyah). Skipped when the device asks for
 /// less motion.
 void showFireworks(BuildContext context) {
+  afterFinishedLearning(context);
   if (MediaQuery.disableAnimationsOf(context)) return;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;

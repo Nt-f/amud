@@ -24,20 +24,20 @@ String searchFold(String s) => s.replaceAll(_marks, '').replaceAll(_apostrophes,
 String searchKey(String s) => searchFold(s).split(' ').map(_keyWord).join(' ');
 
 /// Consonant classes: b/v/w and ב (and ו starting a word); ch/kh/k/c/q/h
-/// and ח כ ק ה; s/t/th and ס ש(ׂ) ת ט; tz/ts/z and צ ז; p/f/ph and פ.
-/// Vowels, y, א, ע and vowel letters (י, a ו inside a word, a final ה) go.
-String _keyWord(String w) {
-  if (w.isEmpty) return w;
-  final hebrew = RegExp('[א-ת]').hasMatch(w);
-  var s = hebrew ? _hebrewKey(w) : _latinKey(w);
-  // Double letters (Shabbos / Shabos, Sukkot / Sukot).
-  s = s.replaceAllMapped(RegExp(r'(.)\1+'), (m) => m[1]!);
-  return s;
-}
+/// and ח כ ק ה; tz/ts/z and צ ז; p/f/ph and פ; t/th and ת ט; s and ס; sh
+/// and ש. Vowels, y, א, ע and vowel letters (י, a ו inside a word, a final
+/// ה) go. Some classes match each other (see [_same]): t and s (Shabbat /
+/// Shabbos), and ש, which may be a sin, s as well as sh (Sim / שים).
+String _keyWord(String w) => w.isEmpty ? w : _dedupe(_isHebrew.hasMatch(w) ? _hebrewKey(w) : _latinKey(w));
+
+final _isHebrew = RegExp('[א-ת]');
+
+/// Double letters (Shabbos / Shabos, Sukkot / Sukot).
+String _dedupe(String s) => s.replaceAllMapped(RegExp(r'(.)\1+'), (m) => m[1]!);
 
 String _latinKey(String w) => w
     // A final h after a vowel is silent: Tefillah, Chanukah, Torah.
-    .replaceAll(RegExp(r'([aeiou])h$'), r'$1')
+    .replaceAllMapped(RegExp(r'([aeiou])h$'), (m) => m[1]!)
     .replaceAll('sch', 'š')
     .replaceAll('sh', 'š')
     .replaceAll('tz', 'z')
@@ -48,12 +48,12 @@ String _latinKey(String w) => w
     .replaceAll('ph', 'p')
     .replaceAll('th', 't')
     .replaceAll(RegExp('[kqc]'), 'h')
-    .replaceAll('s', 't')
     .replaceAll('f', 'p')
     .replaceAll(RegExp('[vw]'), 'b')
     .replaceAll(RegExp('[aeiouy]'), '');
 
-String _hebrewKey(String w) {
+/// With [vav], a ו inside the word is a consonant (דוד, מצוה).
+String _hebrewKey(String w, {bool vav = false}) {
   final out = StringBuffer();
   for (var i = 0; i < w.length; i++) {
     final c = w[i];
@@ -61,14 +61,16 @@ String _hebrewKey(String w) {
     out.write(switch (c) {
       'ב' => 'b',
       // A consonant only at the start of a word or doubled.
-      'ו' => i == 0 || (i + 1 < w.length && w[i + 1] == 'ו') ? 'b' : '',
+      'ו' => vav || i == 0 || (i + 1 < w.length && w[i + 1] == 'ו') ? 'b' : '',
       'ג' => 'g',
       'ד' => 'd',
       'ה' => last ? '' : 'h',
       'ח' || 'כ' || 'ך' || 'ק' => 'h',
       'ז' || 'צ' || 'ץ' => 'z',
-      'ט' || 'ת' || 'ס' => 't',
-      'ש' => 'š',
+      'ט' || 'ת' => 't',
+      'ס' => 's',
+      // Shin or sin: unpointed, either.
+      'ש' => 'ŝ',
       'ל' => 'l',
       'מ' || 'ם' => 'm',
       'נ' || 'ן' => 'n',
@@ -81,6 +83,56 @@ String _hebrewKey(String w) {
   return out.toString();
 }
 
+/// Every key a word may have: its own, and for a Hebrew word also with a ו
+/// inside it read as a consonant (דוד, מצוה) and without a prefix letter
+/// (לדוד, בטבת, ובשבת).
+List<String> _keyVariants(String w) {
+  if (w.isEmpty) return const [];
+  final out = <String>{};
+  if (_isHebrew.hasMatch(w)) {
+    void forms(String f, {bool loose = false}) {
+      for (final k in [
+        _dedupe(_hebrewKey(f)),
+        if (f.length > 2 && f.substring(1, f.length - 1).contains('ו')) _dedupe(_hebrewKey(f, vav: true)),
+      ]) {
+        // Without its prefix, a word must still say something (not "שמים"
+        // standing for "Shema").
+        if (k.isNotEmpty && (!loose || k.length >= 3)) out.add(k);
+      }
+    }
+
+    forms(w);
+    if (w.length >= 4 && 'ובכלמהש'.contains(w[0])) forms(w.substring(1), loose: true);
+    if (w.length >= 5 && w[0] == 'ו' && 'בכלמהש'.contains(w[1])) forms(w.substring(2), loose: true);
+  } else {
+    final k = _keyWord(w);
+    if (k.isNotEmpty) out.add(k);
+  }
+  return out.toList();
+}
+
+/// An indexed word ending in a vowel (Asara, עשרה) is also found in the
+/// construct, with a t or s added (Aseres, עשרת): as a whole word only, or
+/// "shema" would find שמות.
+List<String> _constructKeys(String w, List<String> keys) =>
+    RegExp(r'([aeiou]h?|ה)$').hasMatch(w) ? [for (final k in keys) if (k.length >= 2) '${k}t'] : const [];
+
+/// Whether consonant [a] and [b] may be the same sound, the [i]th of their
+/// words. An Ashkenazi s for a tav comes after the first letter (Shabbos,
+/// Aseres); a word starting with t is a tav (Torah, Teves).
+bool _same(String a, String b, int i) => a == b || _alike.contains('$a$b') || i > 0 && (a == 's' && b == 't' || a == 't' && b == 's');
+const _alike = {'sŝ', 'ŝs', 'šŝ', 'ŝš'};
+
+/// Whether typed key [k] is [x] or, when [prefix] and three consonants or
+/// more, starts it.
+bool _keyMatch(String k, String x, {bool prefix = true}) {
+  if (!prefix || k.length < 3 ? x.length != k.length : x.length < k.length) return false;
+  for (var i = 0; i < k.length; i++) {
+    if (!_same(k[i], x[i], i)) return false;
+  }
+  return true;
+}
+
 /// Kept for callers that only need Latin transliterations matched.
 String searchSkeleton(String s) => searchKey(s);
 
@@ -91,45 +143,79 @@ class SearchTarget {
   final List<String> _words;
   final List<String> _keys;
 
+  /// Keys matched only as whole words (see [_constructKeys]).
+  final List<String> _whole;
+
   factory SearchTarget(Iterable<String?> texts) {
     final folded = [
       for (final t in texts)
         if (t != null && t.isNotEmpty) searchFold(t),
     ].where((f) => f.isNotEmpty).toList();
     final words = [for (final f in folded) ...f.split(' ')];
-    return SearchTarget._(folded, folded.join(' | '), words, [for (final w in words) _keyWord(w)]);
+    final keys = <String>{};
+    final whole = <String>{};
+    for (final w in words) {
+      final k = _keyVariants(w);
+      keys.addAll(k);
+      whole.addAll(_constructKeys(w, k));
+    }
+    // Two words of a title typed as one: "tishabav" for Tisha B'Av.
+    for (final f in folded) {
+      final ws = f.split(' ');
+      if (ws.length > 12) continue;
+      for (var i = 1; i < ws.length; i++) {
+        keys.addAll(_keyVariants('${ws[i - 1]}${ws[i]}'));
+      }
+    }
+    return SearchTarget._(folded, folded.join(' | '), words, keys.toList(), whole.toList());
   }
 
-  SearchTarget._(this.folded, this._all, this._words, this._keys);
+  SearchTarget._(this.folded, this._all, this._words, this._keys, this._whole);
 }
 
-/// Whether [a] and [b] are at most one edit apart (a letter added, dropped,
-/// changed or two swapped).
-bool _oneEdit(String a, String b) {
-  if (a == b) return true;
-  if ((a.length - b.length).abs() > 1) return false;
-  var i = 0;
-  while (i < a.length && i < b.length && a[i] == b[i]) {
-    i++;
+/// How many edits apart [a] and [b] are (a letter added, dropped, changed
+/// or two swapped), counting no further than [max] + 1.
+int _edits(String a, String b, int max) {
+  if ((a.length - b.length).abs() > max) return max + 1;
+  var prev2 = <int>[];
+  var prev = [for (var j = 0; j <= b.length; j++) j];
+  for (var i = 1; i <= a.length; i++) {
+    final cur = [i, ...List.filled(b.length, 0)];
+    var best = cur[0];
+    for (var j = 1; j <= b.length; j++) {
+      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      var d = [prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost].reduce((x, y) => x < y ? x : y);
+      if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] && prev2[j - 2] + 1 < d) d = prev2[j - 2] + 1;
+      cur[j] = d;
+      if (d < best) best = d;
+    }
+    if (best > max) return max + 1;
+    prev2 = prev;
+    prev = cur;
   }
-  if (a.length == b.length) {
-    if (a.substring(i + 1) == b.substring(i + 1)) return true;
-    return i + 1 < a.length && a[i] == b[i + 1] && a[i + 1] == b[i] && a.substring(i + 2) == b.substring(i + 2);
-  }
-  final (long, short) = a.length > b.length ? (a, b) : (b, a);
-  return long.substring(i + 1) == short.substring(i);
+  return prev[b.length];
 }
 
 /// What the user typed, prepared for matching.
 class SearchQuery {
   final String raw;
   final List<String> _words;
-  final List<String> _k;
+  final List<List<String>> _k;
   final List<RegExp> _starts;
 
   factory SearchQuery(String raw) {
-    final words = searchFold(raw).split(' ').where((w) => w.isNotEmpty).toList();
-    return SearchQuery._(raw, words, [for (final w in words) _keyWord(w)],
+    final typed = searchFold(raw).split(' ').where((w) => w.isNotEmpty).toList();
+    // A prefix letter typed apart joins the next word: "b teves", "ל דוד".
+    final words = <String>[];
+    for (var i = 0; i < typed.length; i++) {
+      final w = typed[i];
+      if (i + 1 < typed.length && w.length == 1 && RegExp('[bdhklmsuvובכלמהש]').hasMatch(w)) {
+        typed[i + 1] = '$w${typed[i + 1]}';
+        continue;
+      }
+      words.add(w);
+    }
+    return SearchQuery._(raw, words, [for (final w in words) _keyVariants(w)],
         [for (final w in words) RegExp('(?:^|[ |])${RegExp.escape(w)}')]);
   }
 
@@ -167,14 +253,17 @@ class SearchQuery {
     // to go on: then the whole word must match.
     final k = _k[i];
     // ("al" → "l", for על, has to be a whole word.)
-    if ((k.length >= 2 || w.length >= 2 && k.isNotEmpty) && t._keys.any((x) => k.length < 3 ? x == k : x.startsWith(k))) return 3;
-    // A typo, in a word long enough to be sure what was meant. (Not in
-    // the consonant keys: one letter there joins unrelated words, like
-    // "bentching" and "blessing".)
+    final enough = k.isNotEmpty && (k.first.length >= 2 || w.length >= 2);
+    if (enough && k.any((q) => t._keys.any((x) => _keyMatch(q, x)) || t._whole.any((x) => _keyMatch(q, x, prefix: false)))) return 3;
+    // A typo, in a word long enough to be sure what was meant: one in five
+    // letters or more, two in nine or more ("tehillim" isn't "tefillin"). (Not in the consonant keys:
+    // one letter there joins unrelated words, like "bentching" and
+    // "blessing".)
     if (w.length >= 5) {
+      final max = w.length >= 9 ? 2 : 1;
       for (final x in t._words) {
         if (x.length < 4) continue;
-        if (_oneEdit(w, x) || (x.length > w.length && _oneEdit(w, x.substring(0, w.length)))) return 4;
+        if (_edits(w, x, max) <= max || (x.length > w.length && _edits(w, x.substring(0, w.length), max) <= max)) return 4;
       }
     }
     return null;

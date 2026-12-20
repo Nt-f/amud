@@ -19,6 +19,8 @@ import 'package:amud/features/integrations/seasonal_windows.dart';
 import 'package:amud/features/siddur/book_kind.dart';
 import 'package:amud/features/siddur/leining_block.dart';
 import 'package:amud/features/siddur/meein_shalosh_screen.dart';
+import 'package:amud/features/siddur/reader_choices.dart';
+import 'package:amud/features/siddur/reader_screen.dart';
 import 'package:amud/features/torah/shnayim_mikra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -465,4 +467,33 @@ void main() {
       await t.pump(const Duration(seconds: 20));
     });
   });
+
+  for (final width in [320.0, 360.0]) {
+    for (final lang in UiLanguage.values) {
+      testWidgets('the Selichot custom at ${width}dp, 1.3× text, ${lang.name}: a whole dropdown, and picking from it', (t) async {
+        t.view.physicalSize = Size(width, 700);
+        t.view.devicePixelRatio = 1;
+        t.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        String? picked;
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(const AppSettings(), Brightness.light),
+          builder: (context, w) => AppText(lang: lang, ashkenazi: true, child: w!),
+          home: Scaffold(body: ChoiceRow(choice: readerChoices['selichot']!, picked: 'polin', onPick: (k) => picked = k)),
+        ));
+        expect(t.takeException(), isNull);
+        final menu = t.getRect(find.byType(DropdownMenu<String>));
+        expect(menu.left, greaterThanOrEqualTo(0));
+        expect(menu.right, lessThanOrEqualTo(width));
+        await t.tap(find.byType(DropdownMenu<String>));
+        await t.pumpAndSettle();
+        final lita = switch (lang) { UiLanguage.en => 'Minhag Lita', UiLanguage.he => 'מנהג ליטא', UiLanguage.yi => 'מנהג ליטע' };
+        await t.tap(find.text(lita).last);
+        await t.pumpAndSettle();
+        expect(picked, 'lita');
+        expect(t.takeException(), isNull);
+      });
+    }
+  }
 }

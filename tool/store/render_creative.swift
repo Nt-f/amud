@@ -5,6 +5,12 @@
 // assets/fonts/Fraunces-Amud.ttf. The screenshot is an iPhone 18 Pro capture
 // (1206×2622) and BEZEL Apple's "iPhone 18 Pro - Black - Portrait.png" (Apple
 // Design Resources), used as is. "guides" draws the safe areas instead.
+//
+// "he" renders the Hebrew listing's search results image instead
+// (search-results-he-3840x2560.png): Hebrew text on the right, the phone on
+// the left, from a Hebrew-interface capture (store/app-store/raw/iphone-6.3/he/01-home.png),
+// set in Frank Ruhl Libre from assets/fonts. The header has only the mark
+// and wordmark, so both listings use the same one.
 import AppKit
 import CoreText
 import ImageIO
@@ -13,7 +19,10 @@ import UniformTypeIdentifiers
 let args = CommandLine.arguments
 let fontDir = args[1], shotPath = args[2], outDir = args[3]
 let bezelPath = args[4]
-let guides = args.count > 5 && args[5] == "guides"
+let guides = args.dropFirst(5).contains("guides")
+let hebrew = args.dropFirst(5).contains("he")
+let repoFonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+  .deletingLastPathComponent().appendingPathComponent("assets/fonts").path
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
   CGColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
@@ -21,8 +30,8 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
 }
 let navy = rgb(0x172a5c), cream = rgb(0xf8f3ea), fan = rgb(0xa9c0ee), fanDeep = rgb(0x6f8cc0)
 
-func font(_ file: String, _ size: CGFloat, _ axes: [String: Double]) -> CTFont {
-  let url = URL(fileURLWithPath: "\(fontDir)/\(file)") as CFURL
+func font(_ file: String, _ size: CGFloat, _ axes: [String: Double], dir: String = fontDir) -> CTFont {
+  let url = URL(fileURLWithPath: "\(dir)/\(file)") as CFURL
   let desc = (CTFontManagerCreateFontDescriptorsFromURL(url) as! [CTFontDescriptor])[0]
   var vars: [NSNumber: NSNumber] = [:]
   for (tag, v) in axes {
@@ -194,7 +203,7 @@ func drawGuide(_ ctx: CGContext, _ r: CGRect) {
 // MARK: product page header, 3840 x 1646. Art safe area (Apple's template):
 // x 1099–2736, y 494–1150, centered.
 
-do {
+if !hebrew { do {
   let w: CGFloat = 3840, h: CGFloat = 1646
   let ctx = makeContext(Int(w), Int(h))
   background(ctx, w: w, h: h, horizon: 1230, cx: w / 2, scale: 1)
@@ -205,25 +214,31 @@ do {
   draw(ctx, word, x: (w - width(word)) / 2, baseline: 1080)
   drawGuide(ctx, safe)
   save(ctx, guides ? "header-guides.png" : "header-3840x1646.png")
-}
+} }
 
 // MARK: search results, 3840 x 2560. Art safe area: x 840–3000, y 766–1790.
 
 do {
   let w: CGFloat = 3840, h: CGFloat = 2560
   let ctx = makeContext(Int(w), Int(h))
-  background(ctx, w: w, h: h, horizon: 1650, cx: 2560, scale: 1.25)
+  // Hebrew reads from the right: the whole layout mirrors
+  background(ctx, w: w, h: h, horizon: 1650, cx: hebrew ? w - 2560 : 2560, scale: 1.25)
   let safe = CGRect(x: 840, y: 766, width: 2160, height: 1024)
 
-  // headline, left
+  // headline, left (right in Hebrew, set flush right)
   let x: CGFloat = 860
-  let head = ["The siddur that", "knows the day"].map { line($0, display(168), cream, kern: -4.4) }
-  draw(ctx, head[0], x: x, baseline: 1160)
-  draw(ctx, head[1], x: x, baseline: 1160 + 196)
-  let sub = ["Only what’s said today, in your nusach.", "Zmanim and daily learning beside it."]
-    .map { line($0, body(62, 400), rgb(0xd6def0)) }
-  draw(ctx, sub[0], x: x + 6, baseline: 1500)
-  draw(ctx, sub[1], x: x + 6, baseline: 1500 + 86)
+  let head = hebrew
+    ? ["הסידור שיודע", "איזה יום היום"].map { line($0, font("FrankRuhlLibre.ttf", 176, ["wght": 700], dir: repoFonts), cream) }
+    : ["The siddur that", "knows the day"].map { line($0, display(168), cream, kern: -4.4) }
+  let sub = (hebrew
+    ? ["רק מה שאומרים היום, בנוסח שלך.", "ולצידו זמני היום והלימוד היומי."]
+    : ["Only what’s said today, in your nusach.", "Zmanim and daily learning beside it."])
+    .map { line($0, hebrew ? font("FrankRuhlLibre.ttf", 70, ["wght": 450], dir: repoFonts) : body(62, 400), rgb(0xd6def0)) }
+  func at(_ l: CTLine, _ left: CGFloat) -> CGFloat { hebrew ? w - left - width(l) : left }
+  draw(ctx, head[0], x: at(head[0], x), baseline: 1160)
+  draw(ctx, head[1], x: at(head[1], x), baseline: 1160 + 196)
+  draw(ctx, sub[0], x: at(sub[0], x + 6), baseline: 1500)
+  draw(ctx, sub[1], x: at(sub[1], x + 6), baseline: 1500 + 86)
 
   // phone, right: the capture in Apple's bezel, as is (no shadow), its
   // corners clipped to the bezel's opening
@@ -232,7 +247,8 @@ do {
   let opening = CGRect(x: 72, y: 69, width: 1206, height: 2622)  // the bezel's screen, from the top
   precondition(shot.width == Int(opening.width) && shot.height == Int(opening.height), "an iPhone 18 Pro capture")
   let scale: CGFloat = 0.68
-  let frame = CGRect(x: 2110, y: 330, width: CGFloat(bezel.width) * scale, height: CGFloat(bezel.height) * scale)
+  let phoneW = CGFloat(bezel.width) * scale
+  let frame = CGRect(x: hebrew ? w - 2110 - phoneW : 2110, y: 330, width: phoneW, height: CGFloat(bezel.height) * scale)
   ctx.saveGState()
   // the context is flipped; draw the images upright
   ctx.translateBy(x: 0, y: frame.maxY + frame.minY); ctx.scaleBy(x: 1, y: -1)
@@ -244,5 +260,6 @@ do {
   ctx.restoreGState()
 
   drawGuide(ctx, safe)
-  save(ctx, guides ? "search-guides.png" : "search-results-3840x2560.png")
+  save(ctx, guides ? (hebrew ? "search-guides-he.png" : "search-guides.png")
+                   : (hebrew ? "search-results-he-3840x2560.png" : "search-results-3840x2560.png"))
 }

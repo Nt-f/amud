@@ -11,6 +11,13 @@
 // image. CAPTURES holds simulator screenshots named as in `captions` below
 // (store/app-store/raw/<device>/); FONTDIR holds Google Fonts' Fraunces.ttf
 // and DMSans.ttf variable fonts.
+//
+// With PAGES (store/app-store/pages.json) and PAGE (a custom product page,
+// or "he" for the Hebrew listing), the captions come from that page instead:
+//
+//   swift tool/store/compose_screenshots.swift iphone BEZEL FONTDIR CAPTURES OUTDIR store/app-store/pages.json chabad
+//
+// Hebrew captions are set in Frank Ruhl Libre from assets/fonts.
 import AppKit
 import CoreText
 import ImageIO
@@ -28,9 +35,9 @@ let devices: [String: Device] = [
   "duo-outer": Device(canvas: CGSize(width: 1398, height: 2034), screen: CGRect(x: 88, y: 80, width: 1398, height: 2034)),
   "duo-inner": Device(canvas: CGSize(width: 2007, height: 2853), screen: CGRect(x: 120, y: 120, width: 2007, height: 2853)),
 ]
-let captions: [(String, [String], String)] = [
+var captions: [(String, [String], String)] = [
   ("01-home", ["The siddur that knows", "what day it is"], "Today’s changes, zmanim and learning at a glance"),
-  ("02-pray_shacharit", ["Hebrew and English,", "line by line"], "Ashkenaz, Sefard, Edot HaMizrach, Chabad and Koren"),
+  ("02-pray_shacharit", ["Hebrew and English,", "line by line"], "Ashkenaz, Sefard, Edot HaMizrach and Chabad"),
   ("03-torah_gemara_read", ["The daf, as the", "Vilna Shas prints it"], "Gemara, Rashi and Tosafos, with English"),
   ("04-zmanim", ["Zmanim for", "where you are"], "GRA, Magen Avraham or Baal HaTanya"),
   ("05-siddur", ["Every tefillah,", "one tap away"], "Brachos, Tefillas HaDerech, Krias Shema al HaMitah"),
@@ -40,14 +47,24 @@ let captions: [(String, [String], String)] = [
   ("09-pray_birkat", ["Birchas Hamazon for", "every simcha"], "Bris, Sheva Brachos and Pidyon HaBen"),
 ]
 
+if args.count > 7 {
+  let json = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: args[6]))) as! [String: Any]
+  let screens = (json["pages"] as! [String: Any])[args[7]] as! [[String: Any]]
+  captions = screens.map { ($0["name"] as! String, $0["head"] as! [String], $0["sub"] as! String) }
+}
+/// Assets/fonts in this checkout, for Hebrew captions.
+let repoFonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+  .deletingLastPathComponent().appendingPathComponent("assets/fonts").path
+func isHebrew(_ s: String) -> Bool { s.unicodeScalars.contains { (0x0590...0x05FF).contains($0.value) } }
+
 func rgb(_ hex: UInt32) -> CGColor {
   CGColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
           blue: CGFloat(hex & 0xff) / 255, alpha: 1)
 }
 let ink = rgb(0x172a5c), paper = rgb(0xf8f3ea), fan = rgb(0xa9c0ee)
 
-func font(_ file: String, _ size: CGFloat, _ axes: [String: Double]) -> CTFont {
-  let url = URL(fileURLWithPath: "\(fontDir)/\(file)") as CFURL
+func font(_ file: String, _ size: CGFloat, _ axes: [String: Double], dir: String = fontDir) -> CTFont {
+  let url = URL(fileURLWithPath: "\(dir)/\(file)") as CFURL
   let desc = (CTFontManagerCreateFontDescriptorsFromURL(url) as! [CTFontDescriptor])[0]
   var vars: [NSNumber: NSNumber] = [:]
   for (tag, v) in axes { vars[NSNumber(value: tag.unicodeScalars.reduce(UInt32(0)) { ($0 << 8) | $1.value })] = NSNumber(value: v) }
@@ -113,11 +130,16 @@ for (name, head, sub) in captions {
     return l
   }
   let headSize = 104 * u, subSize = 38 * u
-  let display = { (s: CGFloat) in font("Fraunces.ttf", s, ["opsz": 72, "wght": 600, "SOFT": 0, "WONK": 0]) }
-  let body = { (s: CGFloat) in font("DMSans.ttf", s, ["opsz": 14, "wght": 450]) }
+  let hebrew = isHebrew(head.joined() + sub)
+  let display = { (s: CGFloat) in hebrew
+    ? font("FrankRuhlLibre.ttf", s, ["wght": 700], dir: repoFonts)
+    : font("Fraunces.ttf", s, ["opsz": 72, "wght": 600, "SOFT": 0, "WONK": 0]) }
+  let body = { (s: CGFloat) in hebrew
+    ? font("FrankRuhlLibre.ttf", s * 1.1, ["wght": 450], dir: repoFonts)
+    : font("DMSans.ttf", s, ["opsz": 14, "wght": 450]) }
   var y = H - 150 * u  // baseline of the first line, measured from the bottom (CG's origin)
   for s in head {
-    let l = fitted(s, display, headSize, paper, kern: -0.02)
+    let l = fitted(s, display, headSize, paper, kern: hebrew ? 0 : -0.02)
     ctx.textPosition = CGPoint(x: (W - width(l)) / 2, y: y); CTLineDraw(l, ctx)
     y -= headSize * 1.12
   }

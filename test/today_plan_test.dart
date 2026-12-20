@@ -133,12 +133,10 @@ void main() {
   test('Hoshana Raba opens its own Hoshanot', () {
     final s = svc(plan(HDate(21, Months.tishrei, 5787)), 'shacharit');
     expect(titles(s), contains("Hosha'ana Rabba"));
-    final koren = svc(plan(HDate(21, Months.tishrei, 5787), book: 'The Koren Shalem Siddur; Ashkenaz'), 'shacharit');
-    expect(titles(koren), contains('Hoshanot for Hoshana Raba'));
   });
 
   test('Rosh Chodesh in every siddur: Hallel and Musaf', () {
-    for (final b in ['Siddur Ashkenaz', 'Siddur Sefard', 'Siddur Edot HaMizrach', 'Weekday Siddur Chabad', 'The Koren Shalem Siddur; Ashkenaz']) {
+    for (final b in ['Siddur Ashkenaz', 'Siddur Sefard', 'Siddur Edot HaMizrach', 'Weekday Siddur Chabad']) {
       // 1 Cheshvan 5787 is a Monday.
       final s = svc(plan(HDate(1, Months.cheshvan, 5787), book: b), 'shacharit');
       expect(titles(s).where((t) => RegExp('hallel', caseSensitive: false).hasMatch(t)), isNotEmpty, reason: b);
@@ -171,12 +169,5 @@ void main() {
     final candles = [for (final e in m.entries) if (RegExp('chanukah', caseSensitive: false).hasMatch(e.node.id)) e];
     expect(candles, hasLength(1));
     expect(titles(m).indexOf(candles.single.node.en), titles(m).indexOf('Amidah') + 1);
-  });
-
-  test('Koren: weekday Shacharit ends at the Daily Psalm; Hoshana Raba has its own Hoshanot', () {
-    final s = svc(plan(HDate(13, Months.cheshvan, 5786), book: 'The Koren Shalem Siddur; Ashkenaz'), 'shacharit');
-    expect(titles(s).last, 'The Daily Psalm');
-    final hr = svc(plan(HDate(21, Months.tishrei, 5787), book: 'The Koren Shalem Siddur; Ashkenaz'), 'shacharit');
-    expect(titles(hr), isNot(contains('Hoshanot')));
   });
 }

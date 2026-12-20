@@ -82,6 +82,57 @@ void main() {
     expect(score('yizkr', ['Yizkor']), 3, reason: 'only a vowel missing');
   });
 
+  test('two typos in a long word', () {
+    expect(score('yishtabahc', ['Yishtabach']), isNotNull);
+    expect(score('shacharti', ['Shacharit']), isNotNull);
+  });
+
+  test('a final h is silent against the Hebrew too', () {
+    expect(score('kiddush levanah', ['קידוש לבנה']), 3);
+    expect(score('megillah', ['מגילה']), 3);
+  });
+
+  test('ש may be a sin, ו a consonant', () {
+    expect(score('sim sholom', ['שים שלום']), 3);
+    expect(score('yisroel', ['ישראל']), 3);
+    expect(score('mitzvah', ['מצוה']), 3);
+    expect(score('dovid', ['דוד']), 3);
+    expect(score('teves', ['שבת']), isNull, reason: 'a sin is an s, never a t');
+  });
+
+  test('Ashkenazi construct, prefixes and words run together', () {
+    const asara = ["Selichot for Asara B'Tevet", 'סליחות לעשרה בטבת'];
+    expect(score('aseres bteves', asara), 3);
+    expect(score('asara b teves', asara), 3);
+    expect(score('aseres bteves', ['עשרה בטבת']), 3);
+    expect(score('silchah', asara), 3);
+    expect(score('slichos', asara), 3);
+    expect(score('ledovid', ['לדוד']), 3);
+    expect(score('tishabav', ["Tisha B'Av"]), 3);
+  });
+
+  test('loose spellings people type', () {
+    expect(score('marriv', ["Ma'ariv"]), isNotNull);
+    expect(score('sim sholam', ['Sim Shalom']), 3);
+    expect(score('sholim rav', ['Shalom Rav']), 3);
+    expect(score('nusuch', ['Nusach Sefard']), 3);
+    expect(score('psukey dzimra', ["Pesukei D'Zimra"]), 3);
+    expect(score('rosh hashono', ['Rosh Hashanah']), 3);
+  });
+
+  test('loose matching stays loose only where it should', () {
+    expect(score('maariv', ['Mincha']), isNull);
+    expect(score('slichos', ['Shacharit']), isNull);
+    expect(score('mussaf', ['Mishnah']), isNull);
+    expect(score('shema', ['השמים']), isNull);
+    expect(score('bentching', ['Blessing']), isNull);
+    expect(score('shema', ['שמות']), isNull);
+    expect(score('ashrei', ['שירת הים']), isNull);
+    expect(score('amida', ['Middot']), isNull);
+    expect(score('tehillim', ['Tefillin']), isNull);
+    expect(score('aseres', ['Torah']), isNull, reason: 'an s for a tav never starts a word');
+  });
+
   test('a section has the other names it is known by', () {
     expect(prayerNamesFor('Tzafun', 'צפון').names, contains('Afikoman'));
     expect(score('afikoman', ['Tzafun', 'צפון', ...prayerNamesFor('Tzafun', 'צפון').names]), 0);
