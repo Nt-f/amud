@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy policy · Amud</title>
-<meta name="description" content="Amud's privacy policy. The siddur, zmanim, reminders and voice features run on your device. No account, no ads, and nothing you enter leaves the device.">
+<meta name="description" content="Amud's privacy policy. The siddur, zmanim, reminders and voice features run on your device. No account, no ads, and nothing you enter leaves the device unless you choose to send it.">
 <link rel="canonical" href="https://amud.page/privacy/">
+<link rel="alternate" hreflang="en" href="https://amud.page/privacy/">
+<link rel="alternate" hreflang="he" href="https://amud.page/he/privacy/">
 <meta name="theme-color" content="#172a5c">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" href="/app/favicon.png">
@@ -52,6 +54,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.65
 a { color: var(--accent); }
 main { max-width: 720px; margin: 0 auto; padding: 40px 16px 72px; }
 .back { font-size: 15px; text-decoration: none; }
+.top { display: flex; justify-content: space-between; gap: 16px; }
 h1, h2 { font-family: var(--display); font-weight: 600; color: var(--heading); line-height: 1.2; }
 h1 { font-size: 40px; margin: 24px 0 4px; }
 h2 { font-size: 23px; margin: 40px 0 8px; }
@@ -67,16 +70,17 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
 </head>
 <body>
 <main>
-<a class="back" href="/">← Amud</a>
+<div class="top"><a class="back" href="/">← Amud</a><a class="back" href="/he/privacy/" lang="he" hreflang="he">עברית</a></div>
 <h1>Privacy policy</h1>
-<p class="date">Effective October 5, 2026</p>
+<p class="date">Effective December 20, 2026</p>
 
 <div class="summary">
   <p>Amud is a free siddur, zmanim and learning app. It works on your device: the
   prayers, the calendar and zmanim, your reminders and the voice features are all
-  computed there. There is no account, no advertising, and nothing you enter in the
-  app is sent anywhere. The one thing it sends by default is anonymous usage
-  statistics, which you can turn off.</p>
+  computed there. There is no account and no advertising. Nothing you enter in the
+  app leaves your device unless you choose to send it, as when you report a mistake
+  in the text. The one thing it sends by default is anonymous usage statistics,
+  which you can turn off.</p>
 </div>
 
 <h2>What stays on your device</h2>
@@ -91,7 +95,8 @@ footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line);
   <li><strong>Voice.</strong> Speech recognition runs on the device with a downloaded
   speech model. Audio from the microphone is never recorded to a file or sent
   anywhere.</li>
-  <li><strong>Searches</strong> and anything else you type.</li>
+  <li><strong>Searches</strong> and anything else you type, except a report you
+  choose to send.</li>
 </ul>
 <p>Uninstalling Amud, or clearing its data in your device's settings, deletes all of it.</p>
 
@@ -122,13 +127,52 @@ usage</strong>, or during first-run setup, and then nothing more is sent.</p>
   Amud only sees aggregate reports.</dd>
 </dl>
 
+<h2>Reports of mistakes in the text</h2>
+<p>When you select text in the reader, tap <strong>Report</strong> and send the form,
+Amud sends Amud's server:</p>
+<ul>
+  <li>the text you selected, the type of problem, and what you wrote about it and
+  the correction you suggest, if any;</li>
+  <li>where the text is: the section and lines of the siddur, the page you read it
+  on, and the date it was shown for;</li>
+  <li>the app's version;</li>
+  <li>a random ID made on your device when you first send a report, and the same
+  on every report from that device. It isn't derived from anything, isn't linked to
+  your name, to sync or to usage statistics, and lets us spot repeated reports and
+  spam.</li>
+</ul>
+<p>Your IP address isn't stored with a report. Reports are kept so we can correct
+the text and track what was fixed. To have a report removed, write to us with its
+date and the text it was about.</p>
+<p>A copy of Amud built without Amud's server (such as one you build yourself)
+opens GitHub in your browser instead, with the report filled in for you to review
+and submit. Issues on GitHub are public and appear under your GitHub account.</p>
+
+<h2>Sync between devices</h2>
+<p>Sync is off unless you turn it on in <strong>Settings → Advanced → Sync between
+devices</strong>. When it's on, your settings are encrypted on your device with a key
+that never leaves your devices, and stored on Amud's server as a mailbox your paired
+devices read. The server sees only a random mailbox ID, a hash of a password your
+devices made, the encrypted data, and the IP address of each request. It can't read
+your settings. A mailbox no device has used for 180 days is deleted, and turning
+sync off lets you delete it right away. You can also point the app at a server of
+your own.</p>
+
 <h2>When Amud connects to the internet</h2>
 <p>The siddur, zmanim, calendar and Tehillim are built into the app and work offline.
 Amud goes online only for the following, and sends nothing about you beyond what any
 web request carries (such as your IP address):</p>
 <ul>
-  <li><strong>Torah texts</strong> you choose to download in the Torah tab, and Shnayim
-  Mikra, from <a href="https://www.sefaria.org/">Sefaria</a>.</li>
+  <li><strong>Text updates</strong>: corrections to the siddur and the other texts,
+  checked for in the background from Amud's server (text.amud.page) at most every few
+  hours.</li>
+  <li><strong>Torah texts</strong> you choose to download in the Torah tab, Shnayim
+  Mikra, and the Gemara, Mishnah or Kitzur unit you open, from
+  <a href="https://www.sefaria.org/">Sefaria</a>. The word-by-word Gemara and the
+  printed page come from Amud's server.</li>
+  <li><strong>Video shiurim</strong>, from Amud's server (video.amud.page): a list of
+  which days have a video when you open the Gemara or Kitzur, and the video itself
+  only when you press play.</li>
   <li><strong>The speech model</strong> for voice features, downloaded once from Hugging Face when you turn them on.</li>
   <li><strong>Extra fonts</strong> you choose to download, from Google Fonts' repository on GitHub.</li>
   <li><strong>Home-screen cards</strong> you add yourself, which may load data from the addresses they were written for.</li>

@@ -3,9 +3,12 @@
 `web-dist/` is the **precompiled** site, made by `tool/build_web.sh` (not
 kept in git):
 
-- `/` is the static landing page, from `landing/` (`index.html`, `og.png`,
-  `robots.txt`, `sitemap.xml`, and a `sw.js` that retires the service worker
-  of the app's old home at the root).
+- `/` is the static landing page, from `landing/` (`index.html`, its styles
+  in `site.css`, `og.png`, `robots.txt`, `sitemap.xml`, and a `sw.js` that
+  retires the service worker of the app's old home at the root). `/he/` is
+  the same page in Hebrew, and `/privacy/` and `/he/privacy/` the privacy
+  policy in each language. A change to one language's page goes into the
+  other too.
 - `/app/` is the web app (PWA). It's fully self-contained: all Sefaria
   texts, rules, fonts and the renderers are bundled. Nothing is loaded
   from Sefaria or Google's CDN at runtime.
@@ -183,5 +186,6 @@ the release notes' bullets as "What's new". Setup, once:
 The first bundle of a new app must be uploaded by hand in Play Console;
 the API only accepts uploads once the app exists there.
 
-Play Console needs the privacy policy URL, `https://amud.page/privacy`
-(`landing/privacy.html`), which the app links to under Settings → About.
+Play Console needs the privacy policy URL, `https://amud.page/privacy/`
+(`landing/privacy/index.html`), which the app links to under Settings → About
+(Hebrew and Yiddish readers get `landing/he/privacy/`).

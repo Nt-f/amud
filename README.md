@@ -1,170 +1,159 @@
 # Amud
 
-An offline, interactive siddur. It uses Sefaria texts, a full Hebcal port for
-the calendar and zmanim, and has reminders and a customizable home screen.
-It runs on Android, Windows, macOS, Linux and the web (as an installable
-PWA). iOS builds are released unsigned, for sideloading.
+A free siddur that knows what day it is. Amud shows each day's davening the
+way it's said: Ya'aleh VeYavo, Hallel, Tachanun and the Omer appear in their
+place, and what isn't said today is hidden. Zmanim, a Jewish calendar,
+Tehillim and daily learning come with it. It works offline, with no account
+and no ads, in English, Hebrew or Yiddish.
 
-- **Website:** https://amud.page (the web app is at https://amud.page/app/)
-- **Apps:** [latest release](https://github.com/Nt-f/amud/releases/latest):
-  `amud-android.apk`, `amud-windows.zip`, `amud-macos.zip`,
-  `amud-linux-x64.tar.gz`, `amud-ios-unsigned.ipa`, and `amud-web.zip` (the
-  built site). The apps check for new releases. Android downloads and
-  installs them in the app; Windows and Linux open the download (Settings →
-  App updates).
+**Get it:** [amud.page](https://amud.page) ([בעברית](https://amud.page/he/))
+· [web app](https://amud.page/app/)
+· [App Store](https://apps.apple.com/us/app/amud-your-siddur-your-nusuch/id6825167853)
+· [Google Play](https://play.google.com/store/apps/details?id=page.amud)
+· [Windows, Mac, Linux and APK](https://github.com/Nt-f/amud/releases/latest)
 
-## Features
+---
 
-- **Siddur:** Ashkenaz, Sefard, Edot HaMizrach and Chabad siddurim from
-  Sefaria, all bundled, with a choice of translations and "Text versions"
-  per book. The text follows the day: Ya'aleh VeYavo, Hallel, Al HaNissim,
-  Tachanun, the Omer and so on are shown or hidden by rules in
-  `assets/rules/rules.json`, which you can add to under Settings → Custom siddur rules.
-- **Jump through the davening:** opening Shacharis, Mincha or Maariv (from
-  Home, the Siddur tab or a siddur's contents) shows a bar of its key points,
-  such as Shema, Shemoneh Esrei, Hallel and the Torah reading, and of what's
-  added today from elsewhere in the siddur, like Musaf or the day's Hoshana.
-- **Why today?** Open the date guide from Home or the reader to see why
-  additions and omissions apply. Inspect a prayer's conditions, including
-  custom rules, and preview another date without changing the reader's date.
-- **Explain this line:** Select words in the reader and choose *Explain this
-  line* for the bundled translation, a small offline vocabulary glossary,
-  curated context where available, biblical references, and text sources.
-- **Prepare for tomorrow:** Open tomorrow's guide from Home, or add its
-  dashboard card. It shows special additions, omissions, and changes in
-  seasonal wording, with links to the bundled prayers.
-- **Print a siddur:** Use the print button in the Siddur tab or date guide.
-  Choose any date, services, and Hebrew and/or translation, then preview,
-  print, or save a PDF. Text follows the same calendar and customs as the
-  reader; evening services belong to the next Hebrew date. PDFs include
-  source credits. Festival services use the available bundled texts; days
-  requiring a machzor are marked as incomplete.
-- **Holidays & Seasons:** Hoshanos, Lulav, Selichos, Chanukah candles,
-  Hakafos and other holiday prayers in one place, gathered from the bundled
-  siddurim (your nusach first), with today's marked.
-- **Reading:** Hebrew and translation side by side, interleaved or alone.
-  There are about 40 bundled Hebrew fonts, and an optional Ashkenazi
-  spelling for English text (Shabbos, Shacharis). Double-tap the text for **focus
-  mode**, which hides the top and bottom bars.
-- **Home:** a dashboard of cards you can rearrange and resize (*Edit
-  dashboard* is below the cards). Cards include:
-  - the Hebrew date and parsha
-  - Sefirat HaOmer, shown only while it's being counted
-  - what changes in davening today
-  - quick prayers (davening, after meals, Tefillat HaDerech, bedtime Shema)
-  - daily learning
-  - finding a minyan (GoDaven)
-  - candle lighting
-  - the next zman, a month calendar, and a list of zmanim
-  - upcoming days
-  - notes, and your own cards written in JavaScript, which can fetch data
-    from the web (guide: [`skills/js-card/SKILL.md`](skills/js-card/SKILL.md),
-    also usable as an AI agent skill)
-- **Zmanim and calendar:** GRA, Magen Avraham or Baal HaTanya opinions,
-  custom zmanim, and a Jewish calendar (a Home card) with holidays and parshiyos.
-- **Torah:** texts downloaded from Sefaria on request (not bundled) and kept
-  for offline learning. Halacha has the Kitzur Shulchan Aruch, with today's
-  Kitzur Yomi highlighted; Chumash, Gemara and the other categories are still
-  in progress.
-- **Shiurim:** kezayis, revi'is, amah, techum Shabbos and the other common
-  shiurim by each posek (Rav Chaim Na'eh by default, with Rav Moshe Feinstein,
-  the Chazon Ish and others beside him), a converter between every Gemara
-  unit and metric or imperial, and the source of every figure. Offline; open
-  it from the Torah tab, or add it to the navigation bar.
-- **Tehillim:** the day's portion by month or by week, Shir shel Yom, and your progress saved.
-- **Reminders:** notifications before any zman, such as candle lighting or
-  the latest Shema.
-- **Languages:** English, Hebrew and Yiddish interface. Prayer titles can
-  be shown in English, Hebrew or both, apart from the interface language.
-- **Offline:** every siddur text and font ships with the app (Torah tab
-  books are a one-time download). The web app caches itself on the first visit.
+## What it does
 
-## Development
+### Davening
 
-Requires Flutter 3.41 (the version CI uses is in `.github/workflows/build.yml`).
+- **Four nusachim:** Ashkenaz, Sefard, Edot HaMizrach and Chabad, each with a
+  choice of Hebrew versions and translations.
+- **The day's text, worked out for you.** Additions and omissions follow the
+  date, your location and your minhagim. You can add your own rules under
+  Settings → Custom siddur rules.
+- **Jump bar.** Each service opens with its key points (Shema, Shemoneh Esrei,
+  Hallel, the Torah reading) and what's added today, like Musaf or the day's
+  Hoshana.
+- **Why today?** The date guide explains each addition and omission. It can
+  also show another date without changing the reader's.
+- **Explain this line.** Select words in the reader to see the translation,
+  a short glossary, sources and verse references.
+- **Holidays and seasons:** Hoshanos, Selichos, Chanukah candles, Hakafos and
+  the rest, gathered in one place.
+- **Print a siddur** for any date: choose the services and languages, then
+  print it or save it as a PDF.
+
+### The day
+
+- **Zmanim** by the GRA, Magen Avraham or Baal HaTanya, shown along a
+  timeline, with reminders before any zman. You can add your own.
+- **A Jewish calendar** with holidays, the parsha, candle lighting, havdalah
+  and the Omer, for Israel or chutz la'aretz.
+- **Home screen cards** you can arrange and resize: what's next to daven,
+  the date, zmanim, quick prayers, daily learning, a nearby minyan, and
+  cards you write yourself in JavaScript
+  ([guide](skills/js-card/SKILL.md)).
+- **Phone widgets:** Today, Next zman, Shabbat, Omer and holidays, and daily
+  learning. They work on Android and on the iPhone home and Lock Screens.
+
+### Learning
+
+- **Tehillim** by the month or the week, with Shir shel Yom and your place
+  saved.
+- **Torah texts** from Sefaria, downloaded once and kept offline. This
+  includes the Kitzur Shulchan Aruch with today's Kitzur Yomi.
+- **Shiurim:** kezayis, revi'is, amah and the other measures, by each posek,
+  with a converter and the source of each figure.
+
+### Reading
+
+- Hebrew and English side by side, interleaved, or either one alone.
+- About 40 Hebrew fonts built in and more to download, with or without
+  nikud and trop.
+- Ashkenazi spellings (Shabbos, Shacharis) if you prefer them.
+- Double-tap for focus mode.
+
+---
+
+## Working on Amud
+
+### Run it
+
+You need Flutter 3.41 (CI's exact version is `FLUTTER_VERSION` in
+`.github/workflows/build.yml`).
 
     flutter pub get
-    flutter run -d linux        # or: -d chrome; Android needs a flavor:
-    flutter run --flavor github # the GitHub APK, which updates itself
-    flutter run --flavor play   # the Google Play build (no updater)
+    flutter run -d linux           # or -d chrome
+    flutter run --flavor github    # Android: the GitHub APK, which updates itself
+    flutter run --flavor play      # Android: the Google Play build
     flutter analyze
     flutter test
 
-Layout:
+### Where things are
 
-| Path | What |
+| Path | What's there |
 | --- | --- |
-| `lib/core/` | settings, theme, routing helpers, localization (`l10n.dart`: `tr()` for translations, `term()` for Ashkenazi spellings) |
-| `lib/features/` | one folder per screen or area: `home` (dashboard and card registry), `siddur`, `torah` (downloadable texts), `zmanim`, `calendar`, `tehillim`, `alerts`, `setup` (first-run walkthrough, "What's new" and the launch animation), `update`, and others |
-| `packages/hebcal/` | Dart port of Hebcal: dates, holidays, zmanim, learning schedules |
-| `packages/siddur_engine/` | parses Sefaria siddurim and applies the day's rules |
-| `corpus/siddur/` | Amud's own text of its five main siddurim, edited by hand (`corpus/SCHEMA.md`), built into `assets/corpus/` by `tool/corpus/build_assets.py` |
-| `assets/sefaria/` | other bundled texts and alternative versions, from `dart run tool/sefaria_sync.dart` |
-| `assets/rules/rules.json` | which sections and inserts are said on which days |
-| `assets/brand/` | the Amud logo as SVG |
-| `landing/` | the static landing page at amud.page's root (the app is under `/app/`) |
-| `tool/` | web build, service worker generator, Sefaria and Tehillim sync, `make_icons.py` (every platform's app icon from the logo; needs ImageMagick with librsvg) |
+| `lib/core/` | Settings, theme, routing and translations (`l10n.dart`) |
+| `lib/features/` | One folder per screen or area: `home`, `siddur`, `zmanim`, `calendar`, `tehillim`, `torah`, `alerts`, `setup` and more |
+| `corpus/siddur/` | The text of the four siddurim, edited by hand ([format](corpus/SCHEMA.md)) |
+| `assets/corpus/` | The same text built for the app. Don't edit it: `tool/corpus/build_assets.py` writes it. |
+| `packages/siddur_engine/` | Works out a day's service from the corpus and the rules |
+| `packages/hebcal/` | A Dart port of Hebcal: dates, holidays, zmanim and learning schedules |
+| `assets/rules/rules.json` | Which sections and additions are said on which days |
+| `assets/sefaria/` | Other bundled texts and versions (`dart run tool/sefaria_sync.dart`) |
+| `android/`, `apple/`, `ios/`, `macos/` | Native code: widgets, shortcuts and device features ([INTEGRATIONS.md](INTEGRATIONS.md)) |
+| `landing/` | The website at amud.page, in English and Hebrew (`landing/he/`) |
+| `tool/` | Build scripts and the corpus tools |
 
-### Adding a feature announcement
+### Before you send a change
 
-When you add something users should know about, add a `Feature` to
-`features` in `lib/features/setup/whats_new.dart` with the next `id`. New
-users see it in the setup walkthrough. People who already finished setup get
-a one-time "What's new" card on Home.
+- **Translate every new interface string.** Hebrew and Yiddish go in
+  `_strings` in `lib/core/l10n.dart`. Any transliterated word also goes in
+  the Ashkenazi spelling map (`_ashkenazi`), with a test.
+- **Edit prayer text in `corpus/siddur/`**, never in `assets/corpus/`. Use
+  `tool/corpus/edit.py`, then run `fmt.py`, `validate.py` and
+  `build_assets.py`, then the engine's tests. Every Hebrew line needs its
+  English.
+- **Check the layout on a narrow phone**, 360 and 320dp wide with text at
+  1.3×. `test/narrow_layout_test.dart` has examples.
 
-## Analytics
+The full checklist is in [CLAUDE.md](CLAUDE.md). It's written for AI
+assistants, but the rules are the same for people.
 
-Anonymous usage analytics go to one Google Analytics 4 property (Firebase
-project `amud-7a475`, `lib/core/analytics.dart`). Android, iOS, macOS and
-the web use Firebase Analytics. Windows and Linux send to the same
-property's web data stream with the GA4 Measurement Protocol.
+### Announcing a feature
 
-Events say what was used and read (screens, sections and text versions,
-simanim, psalms, searches, settings) but nothing links them to a person:
-there's no user id or user properties, no advertising id, and the app gets
-a new anonymous id each time it starts (a session cookie on the web).
-Active users are counted by check-ins instead of an id: each install sends
-`active_day` once a day and `active_month` once a calendar month, so MAU is
-the count of `active_month` events for a month (GA's own "users" figure
-counts app starts). Users can turn it off under Settings → Advanced → Share anonymous usage.
-It's off in debug builds unless you pass `--dart-define=ANALYTICS_DEBUG=true`.
+Add a `Feature` to `features` in `lib/features/setup/whats_new.dart`, with
+the next `id`. New users see it during setup; everyone else gets a one-time
+"What's new" card on Home.
 
-`lib/firebase_options.dart` is generated by `flutterfire configure
---platforms=android,ios,macos,web`. For Windows and Linux, create a
-Measurement Protocol API secret on the web data stream and build with
-`--dart-define=GA_API_SECRET=<secret>`; without it they send nothing.
+---
 
 ## Releasing
 
-**Apps:** write the release notes in `release-notes/<version>.md` (the app
-shows them before and after updating), then either run **Actions → Publish**
-on master (it tags pubspec.yaml's version and asks which Google Play track)
-or push a version tag yourself, for example:
+1. Write the release notes in `release-notes/<version>.md`. The app shows
+   them before and after updating.
+2. Run **Actions → Publish** on master, or push a tag yourself:
 
-    git tag v0.4.0 && git push origin v0.4.0
+       git tag v0.15.0 && git push origin v0.15.0
 
-GitHub Actions runs the tests, builds every platform (Android, Windows,
-Linux, macOS, unsigned iOS and the web site) and publishes them as a GitHub
-Release, which the in-app updater picks up, then uploads the Play bundle to
-Google Play and the iOS build to TestFlight (see [DEPLOY.md](DEPLOY.md) for
-the Play secret). Android signing needs these repository secrets:
+GitHub Actions then runs the tests, builds every platform and publishes a
+GitHub Release (the in-app updater reads it). It also uploads to Google
+Play and TestFlight.
 
-- `SIDDUR_KEYSTORE_BASE64`
-- `SIDDUR_KEYSTORE_PASSWORD`
-- `SIDDUR_KEY_ALIAS`
-- `SIDDUR_KEY_PASSWORD`
+Android signing needs four repository secrets: `SIDDUR_KEYSTORE_BASE64`,
+`SIDDUR_KEYSTORE_PASSWORD`, `SIDDUR_KEY_ALIAS` and `SIDDUR_KEY_PASSWORD`.
+They must hold the same key as `android/key.properties` (not committed), or
+Android won't install one build over another.
 
-They must hold the same key as local builds (`android/key.properties`, not
-committed). Otherwise Android won't install one build over the other.
+## More documentation
 
-**Web:** see [DEPLOY.md](DEPLOY.md).
+| File | About |
+| --- | --- |
+| [DEPLOY.md](DEPLOY.md) | The website and web app, and the Google Play setup |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Widgets, shortcuts, links and other device features |
+| [VOICE.md](VOICE.md) | Offline voice navigation (turned off for now) |
+| [ANALYTICS.md](ANALYTICS.md) | Anonymous usage statistics and how to build with them |
+| [network.md](network.md) | Every domain the app talks to, and when |
+| [corpus/SCHEMA.md](corpus/SCHEMA.md) | The siddur text format |
 
-## Licenses
+## License
 
 Amud is free software under the GNU General Public License, version 3
-(GPL-3.0); see [LICENSE](LICENSE).
+([LICENSE](LICENSE)).
 
-Texts are from [Sefaria](https://www.sefaria.org). Each version keeps its own
-license, which is listed in `assets/sefaria/manifest.json` and shown in the
-app (Settings → Licenses & sources). Hebcal is GPL-2.0-or-later. Font licenses are
-in `assets/fonts/`.
+The texts come from [Sefaria](https://www.sefaria.org), and each version
+keeps its own license. The licenses are listed in
+`assets/sefaria/manifest.json` and in the app under Settings → Licenses &
+sources. Hebcal is GPL-2.0-or-later. Font licenses are in `assets/fonts/`.
