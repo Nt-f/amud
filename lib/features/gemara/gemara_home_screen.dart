@@ -19,6 +19,7 @@ import 'gemara_user.dart';
 import '../integrations/prayer_links.dart' show shareTorahLink;
 import '../torah/torah_screen.dart' show kitzurTarget;
 import 'study_book.dart';
+import '../../core/glass.dart';
 
 /// The study reader's address: a unit of a book, optionally at a passage,
 /// with a day's portion ([from]–[to], 0-based passages) marked.
@@ -146,7 +147,8 @@ class _StudyHomeScreenState extends ConsumerState<StudyHomeScreen> {
     final shown = _seder == null ? seders.keys.toList() : [_seder!];
     final heading = bavli ? context.tr('Gemara') : context.tr('Mishnah');
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(heading),
         // On a narrow phone the link, then Go to a page, wait in a menu.
         actions: fitBarActions(context, heading, spare: bavli ? const [1, 0] : const [0], [
@@ -158,7 +160,7 @@ class _StudyHomeScreenState extends ConsumerState<StudyHomeScreen> {
           BarTool(tooltip: context.tr('Text settings'), icon: const Icon(Icons.text_fields), onPressed: () => showGemaraSettings(context, kind: kind)),
         ]),
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
         StudyDownloadPanel(books: books, label: bavli ? context.tr('Download all of Shas') : context.tr('Download all of the Mishnah')),
         // Side by side where each fits on one line, otherwise one above the
         // other, so a narrow phone never cuts the place short.
@@ -245,7 +247,7 @@ class _StudyHomeScreenState extends ConsumerState<StudyHomeScreen> {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
         ),
-      ]),
+      ])),
     );
   }
 
@@ -465,7 +467,7 @@ class StudyBookScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = studyBook(book);
-    if (b == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(context.tr('No such page.'))));
+    if (b == null) return Scaffold(appBar: GlassAppBar(), body: Center(child: Text(context.tr('No such page.'))));
     final theme = Theme.of(context);
     final marks = ref.watch(gemaraMarksProvider);
     final en = context.uiLanguage == UiLanguage.en;
@@ -477,14 +479,15 @@ class StudyBookScreen extends ConsumerWidget {
         ? context.tr('{done} of {n} dafim', {'done': done, 'n': total})
         : context.tr('{done} of {n} perakim', {'done': done, 'n': total});
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(b.name(context)),
           Text(progressLabel, style: theme.textTheme.bodySmall),
         ]),
         actions: [_CopyLink('/torah/${b.kind == StudyKind.bavli ? 'gemara' : 'mishnah'}/${Uri.encodeComponent(b.id)}')],
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
         ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: done / total, minHeight: 5)),
         const SizedBox(height: 10),
         StudyDownloadPanel(books: [b], label: context.tr('Download {book}', {'book': b.name(context)})),
@@ -509,7 +512,7 @@ class StudyBookScreen extends ConsumerWidget {
               onPressed: () => deleteBook(ref, b.id),
             ),
           ),
-      ]),
+      ])),
     );
   }
 

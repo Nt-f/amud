@@ -78,6 +78,7 @@ final cardRegistryProvider = Provider<CardRegistry>((ref) => throw Unimplemented
 
 const defaultDashboard = [
   CardConfig(id: 'd1', type: 'hebrewDate', span: 2),
+  CardConfig(id: 'd13', type: 'nextUp', span: 2),
   CardConfig(id: 'd5', type: 'omer', span: 2),
   CardConfig(id: 'd12', type: 'levanaWindow', span: 2, settings: {'onlyWhenOpen': true}),
   CardConfig(id: 'd4', type: 'todayInSiddur', span: 2),
@@ -92,7 +93,19 @@ const defaultDashboard = [
 ];
 
 /// Bumped when saved dashboards should adopt a new arrangement.
-const _dashboardVersion = 4;
+const _dashboardVersion = 5;
+
+/// v5: "Next up", the prayer for this time of day, right under the date.
+List<CardConfig> _migrateV5(List<CardConfig> l) {
+  if (l.any((c) => c.type == 'nextUp')) return l;
+  final ids = {for (final c in l) c.id};
+  var id = 'd13';
+  for (var n = 1; ids.contains(id); n++) {
+    id = 'n$n';
+  }
+  final date = l.indexWhere((c) => c.type == 'hebrewDate');
+  return [...l]..insert(date + 1, CardConfig(id: id, type: 'nextUp', span: 2));
+}
 
 /// v4: the Kiddush Levana window sits under Sefirat HaOmer, shown only
 /// while the window is open.
@@ -117,6 +130,7 @@ List<CardConfig> _migrateV4(List<CardConfig> l) {
 List<CardConfig> _migrate(List<CardConfig> l, int from) {
   l = _migrateBefore4(l, from);
   if (from < 4) l = _migrateV4(l);
+  if (from < 5) l = _migrateV5(l);
   return l;
 }
 

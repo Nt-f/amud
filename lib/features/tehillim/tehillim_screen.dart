@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import 'tehillim_data.dart';
 import 'tehillim_progress.dart';
 import 'tehillim_reader.dart';
+import '../../core/glass.dart';
 
 /// Sefer Tehillim: today's portions, all chapters, selections for special
 /// needs, Psalm 119 by name, and search.
@@ -22,7 +23,7 @@ class TehillimScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 5,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: GlassAppBar(
           title: Text(context.tr('Tehillim')),
           actions: [
             IconButton(tooltip: context.tr('Text settings'), icon: const Icon(Icons.text_fields), onPressed: () => showTehillimSettings(context)),

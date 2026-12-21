@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../gemara/gemara_home_screen.dart';
+import '../../core/glass.dart';
 
 final _learnDateProvider = StateProvider<PlainDate?>((ref) => null);
 
@@ -37,7 +38,7 @@ class LearningScreen extends ConsumerWidget {
       return (ia < 0 ? 999 : ia).compareTo(ib < 0 ? 999 : ib);
     });
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Daily learning'))),
+      appBar: GlassAppBar(title: Text(context.tr('Daily learning'))),
       body: ListView(children: [
         Row(children: [
           IconButton(onPressed: () => ref.read(_learnDateProvider.notifier).state = date.addDays(-1), icon: const Icon(Icons.chevron_left)),

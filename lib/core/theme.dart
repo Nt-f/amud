@@ -2,6 +2,8 @@ import 'package:cupertino_native_better/cupertino_native_better.dart' show Platf
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'settings.dart';
 
@@ -82,12 +84,63 @@ bool get isCupertinoPlatform =>
 
 /// iOS 26 and later, where the native controls (tab bar, alerts) are drawn
 /// by UIKit in Liquid Glass.
-bool get isLiquidGlass => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && PlatformVersion.isIOS26OrLater;
+bool get isLiquidGlass => debugLiquidGlass ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && PlatformVersion.isIOS26OrLater);
 
-ThemeData buildTheme(AppSettings s, Brightness brightness) {
+/// Tests set this to lay pages out as on iOS 26.
+@visibleForTesting
+bool? debugLiquidGlass;
+
+/// Android, where the interface leans on Material 3 Expressive: rounder
+/// cards and sheets, the newer slider and progress indicators.
+bool get isMaterialPlatform => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+/// The phone's own accent colour (Android 12 and later's wallpaper
+/// colours), for the "From my wallpaper" theme; null where there's none.
+final wallpaperColorProvider = FutureProvider<int?>((ref) async {
+  if (!isMaterialPlatform) return null;
+  try {
+    return await const MethodChannel('amud/integrations').invokeMethod<int>('wallpaperColor');
+  } catch (_) {
+    return null;
+  }
+});
+
+/// The seed colour of [s]'s theme; [wallpaper] is the phone's own accent
+/// where it has one.
+Color themeSeed(AppSettings s, {int? wallpaper}) => Color(switch (s.palette) {
+      AppPalette.custom => s.seedColor,
+      AppPalette.wallpaper => wallpaper ?? AppPalette.amud.seed!,
+      final p => p.seed!,
+    });
+
+ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
   final dark = brightness == Brightness.dark;
-  final w = s.warmth.clamp(0.0, 1.0);
-  final seeded = ColorScheme.fromSeed(seedColor: Color(s.seedColor), brightness: brightness);
+  final black = dark && s.trueBlack;
+  final w = black ? 0.0 : s.warmth.clamp(0.0, 1.0);
+  var seeded = ColorScheme.fromSeed(seedColor: themeSeed(s, wallpaper: wallpaper), brightness: brightness);
+  // The theme's own page colour, its containers a step toward it.
+  if (s.palette.page case final (int, int) page when !black) {
+    final paper = Color(dark ? page.$2 : page.$1);
+    Color toward(Color c) => Color.lerp(c, paper, 0.55)!;
+    seeded = seeded.copyWith(
+      surface: paper,
+      surfaceContainerLowest: toward(seeded.surfaceContainerLowest),
+      surfaceContainerLow: toward(seeded.surfaceContainerLow),
+      surfaceContainer: toward(seeded.surfaceContainer),
+      surfaceContainerHigh: toward(seeded.surfaceContainerHigh),
+      surfaceContainerHighest: toward(seeded.surfaceContainerHighest),
+    );
+  }
+  if (black) {
+    seeded = seeded.copyWith(
+      surface: const Color(0xFF000000),
+      surfaceContainerLowest: const Color(0xFF000000),
+      surfaceContainerLow: const Color(0xFF0C0C0E),
+      surfaceContainer: const Color(0xFF131316),
+      surfaceContainerHigh: const Color(0xFF1B1B1F),
+      surfaceContainerHighest: const Color(0xFF242428),
+    );
+  }
   // Warmth tints the page toward yellowed paper (light) or a warm brown (dark).
   Color warm(Color c, Color paper, double max) => Color.lerp(c, paper, w * max)!;
   final surface = dark ? warm(seeded.surface, const Color(0xFF261A05), 0.9) : warm(seeded.surface, const Color(0xFFFDE8BD), 1);
@@ -133,9 +186,20 @@ ThemeData buildTheme(AppSettings s, Brightness brightness) {
     cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      // Apple's continuous corners; Material Expressive's rounder ones.
+      shape: isCupertinoPlatform
+          ? RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(22))
+          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(isMaterialPlatform ? 24 : 20)),
       margin: EdgeInsets.zero,
     ),
+    // The 2024 slider and progress indicators (deprecated only as the way to
+    // opt in, until they're the default).
+    // ignore: deprecated_member_use
+    sliderTheme: isMaterialPlatform ? const SliderThemeData(year2023: false) : null,
+    // ignore: deprecated_member_use
+    progressIndicatorTheme: isMaterialPlatform ? const ProgressIndicatorThemeData(year2023: false) : null,
+    chipTheme: isMaterialPlatform ? const ChipThemeData(shape: StadiumBorder()) : null,
+    dialogTheme: isMaterialPlatform ? DialogThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32))) : null,
     splashFactory: isCupertinoPlatform ? NoSplash.splashFactory : null,
     // Bottom sheets sit a step above the page, so their headers and
     // segmented controls don't blend into it.
@@ -144,6 +208,11 @@ ThemeData buildTheme(AppSettings s, Brightness brightness) {
       modalBackgroundColor: scheme.surfaceContainerHigh,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
+      shape: isLiquidGlass
+          ? const RoundedSuperellipseBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(34)))
+          : isMaterialPlatform
+              ? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(32)))
+              : null,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
@@ -156,6 +225,8 @@ ThemeData buildTheme(AppSettings s, Brightness brightness) {
     ),
   );
   final apple = isCupertinoPlatform;
+  final today = Color(dark ? s.palette.today.$2 : s.palette.today.$1);
+  final amudToday = s.palette.today == AppPalette.amud.today;
   final appleText = apple ? _appleTextTheme(base.textTheme) : null;
   return base.copyWith(
       textTheme: appleText,
@@ -168,12 +239,14 @@ ThemeData buildTheme(AppSettings s, Brightness brightness) {
           : null,
       extensions: [
     SiddurColors(
-      todayBar: dark ? const Color(0xFFFFC857) : const Color(0xFFE09F1F),
-      todayFill: dark ? const Color(0x33FFC857) : const Color(0x22E09F1F),
+      todayBar: today,
+      todayFill: today.withValues(alpha: dark ? 0.2 : 0.135),
       excluded: scheme.onSurface.withValues(alpha: 0.38),
       instruction: dark ? const Color(0xFF9FB7E8) : const Color(0xFF5A6F9E),
       marker: dark ? const Color(0xFFFFB0A0) : const Color(0xFFB0413E),
-      chipToday: dark ? const Color(0xFF5C4A12) : const Color(0xFFFFE8B3),
+      chipToday: amudToday
+          ? (dark ? const Color(0xFF5C4A12) : const Color(0xFFFFE8B3))
+          : Color.lerp(scheme.surface, today, dark ? 0.35 : 0.3)!,
       chazarah: dark ? const Color(0xFF7FD1C7) : const Color(0xFF00796B),
       chazarahFill: dark ? const Color(0x2231B3A5) : const Color(0x1400897B),
       note: dark ? const Color(0xFFB8A9D9) : const Color(0xFF6A5A8C),

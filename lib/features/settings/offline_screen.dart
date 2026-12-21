@@ -15,6 +15,7 @@ import '../torah/torah_library.dart';
 import '../torah/torah_settings.dart';
 import '../voice/offline_voice.dart';
 import '../voice/voice_model.dart';
+import '../../core/glass.dart';
 
 /// Everything the app keeps for offline use in one place: what's built in,
 /// what's downloaded and the room it takes, a button to download the texts
@@ -124,8 +125,9 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
     final total = works.fold<int>(0, (n, w) => n + stored(w)) + chumash.bytes + rashi.bytes + _voiceBytes + fonts.fold<int>(0, (n, f) => n + f.bytes) + cardBytes;
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Offline & storage'))),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Offline & storage'))),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -270,7 +272,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
               ),
             ),
           ]),
-      ]),
+      ])),
     );
   }
 }

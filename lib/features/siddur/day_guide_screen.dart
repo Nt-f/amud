@@ -13,6 +13,7 @@ import 'today_plan.dart';
 import 'reader_screen.dart';
 import 'siddur_print.dart';
 import 'prayer_insights.dart';
+import '../../core/glass.dart';
 
 void openDayGuide(BuildContext context, HDate date) =>
     Navigator.of(context).push(
@@ -151,7 +152,8 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
     final changes = summarizeDay(day, mincha, night);
     final plan = ref.watch(todayPlanProvider(date.abs()));
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Siddur for a date')),
         actions: [
           IconButton(
@@ -171,7 +173,7 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
           ),
         ],
       ),
-      body: ListView(
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, const EdgeInsets.all(16)),
         children: [
           Text(
@@ -279,7 +281,7 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
                   ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

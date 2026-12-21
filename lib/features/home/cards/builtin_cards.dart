@@ -28,6 +28,7 @@ import '../../siddur/day_guide_screen.dart';
 import '../../zmanim/zman_catalog.dart';
 import '../card_registry.dart';
 import '../today.dart';
+import 'next_up_card.dart';
 import '../../torah/shnayim_mikra_screen.dart';
 import '../../torah/torah_screen.dart' show kitzurTarget;
 import 'card_frame.dart';
@@ -35,6 +36,14 @@ import 'card_frame.dart';
 void registerBuiltInCards(CardRegistry r) {
   r
     ..register(CardType(type: 'prepareTomorrow', title: 'Prepare for tomorrow', description: 'Tomorrow’s prayer changes, previews and printing', icon: Icons.nights_stay_outlined, defaultSpan: 2, build: (c, ref, cfg) => const PrepareTomorrowCard()))
+    ..register(CardType(
+      type: 'nextUp',
+      title: 'Next up',
+      description: 'The prayer for this time of day, how long it’s open, and a button to start',
+      icon: Icons.play_circle_outline,
+      defaultSpan: 2,
+      build: (c, ref, cfg) => const NextUpCard(),
+    ))
     ..register(CardType(
       type: 'hebrewDate',
       title: 'Hebrew date',

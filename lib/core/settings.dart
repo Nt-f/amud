@@ -87,9 +87,33 @@ enum NotesLanguage { bilingual, english, hebrew }
 enum TitleLanguage { auto, english, hebrew, both }
 
 /// What the reader's jump bar offers: [keyPoints] (Shema, Shemoneh Esrei,
-/// Hallel…), or [sections], every section of the prayer (Tallit, Tefillin,
-/// Modeh Ani…).
-enum JumpDetail { keyPoints, sections }
+/// Hallel…), [parts], each part of the service (Pesukei DeZimra, the
+/// Amidah…) and the key points in them, or [sections], every section of the
+/// prayer (Tallit, Tefillin, Modeh Ani…). See `JumpPicker`.
+enum JumpDetail { keyPoints, parts, sections }
+
+/// A colour theme: a seed for the interface, the page's tint, and the color
+/// that marks what's said today. [custom] takes the seed from
+/// [AppSettings.seedColor]; [wallpaper] from the phone's own colours (Android
+/// 12 and later).
+enum AppPalette {
+  amud('Amud', 0xFF3B5BA5, today: (0xFFE09F1F, 0xFFFFC857)),
+  techelet('Techelet', 0xFF1C6EA4, page: (0xFFF7FAFD, 0xFF0F1720), today: (0xFFE8A33D, 0xFFFFC66E)),
+  stone('Jerusalem stone', 0xFF8C6D46, page: (0xFFF3EBDD, 0xFF221C15), today: (0xFFB5651D, 0xFFE9A066)),
+  olive('Olive', 0xFF5B7A3A, page: (0xFFF2F3E8, 0xFF1A1E15), today: (0xFFC29A1E, 0xFFE6C55A)),
+  wallpaper('From my wallpaper', null),
+  custom('Custom', null);
+
+  final String label;
+  final int? seed;
+
+  /// The page's colour in light and dark, where the theme has its own.
+  final (int, int)? page;
+
+  /// What's said today, in light and dark.
+  final (int, int) today;
+  const AppPalette(this.label, this.seed, {this.page, this.today = (0xFFE09F1F, 0xFFFFC857)});
+}
 
 enum AppThemeMode {
   system('System'),
@@ -200,6 +224,10 @@ class AppSettings {
   /// Color temperature of the page, 0 (neutral) to 1 (warm paper/sepia).
   final double warmth;
   final int seedColor;
+  final AppPalette palette;
+
+  /// A true black page in the dark theme, for OLED screens.
+  final bool trueBlack;
 
   /// Only redistributable (PD / Creative Commons) text versions are offered.
   final bool openLicensesOnly;
@@ -296,6 +324,8 @@ class AppSettings {
     this.themeMode = AppThemeMode.system,
     this.warmth = 0,
     this.seedColor = 0xFF3B5BA5,
+    this.palette = AppPalette.amud,
+    this.trueBlack = false,
     this.openLicensesOnly = false,
     this.exactAlarms = true,
     this.learningSchedules = const ['dafYomi', 'mishnaYomi', 'nachYomi', 'rambam1', 'psalms', 'chofetzChaim'],
@@ -359,6 +389,8 @@ class AppSettings {
     AppThemeMode? themeMode,
     double? warmth,
     int? seedColor,
+    AppPalette? palette,
+    bool? trueBlack,
     bool? openLicensesOnly,
     bool? exactAlarms,
     List<String>? learningSchedules,
@@ -421,6 +453,8 @@ class AppSettings {
         themeMode: themeMode ?? this.themeMode,
         warmth: warmth ?? this.warmth,
         seedColor: seedColor ?? this.seedColor,
+        palette: palette ?? this.palette,
+        trueBlack: trueBlack ?? this.trueBlack,
         openLicensesOnly: openLicensesOnly ?? this.openLicensesOnly,
         exactAlarms: exactAlarms ?? this.exactAlarms,
         learningSchedules: learningSchedules ?? this.learningSchedules,
@@ -488,6 +522,8 @@ class AppSettings {
         'themeMode': themeMode.name,
         'warmth': warmth,
         'seedColor': seedColor,
+        'palette': palette.name,
+        'trueBlack': trueBlack,
         'openLicensesOnly': openLicensesOnly,
         'exactAlarms': exactAlarms,
         'learningSchedules': learningSchedules,
@@ -600,6 +636,11 @@ class AppSettings {
       themeMode: j['themeMode'] == 'sepia' ? AppThemeMode.light : byName(AppThemeMode.values, 'themeMode', d.themeMode),
       warmth: orElse(() => (j['warmth'] as num).toDouble().clamp(0.0, 1.0), j['themeMode'] == 'sepia' ? 0.8 : d.warmth),
       seedColor: orElse(() => (j['seedColor'] as num).toInt(), d.seedColor),
+      // Before themes, a colour other than the first swatch was a custom one.
+      palette: j['palette'] == null && j['seedColor'] is num && (j['seedColor'] as num).toInt() != d.seedColor
+          ? AppPalette.custom
+          : byName(AppPalette.values, 'palette', d.palette),
+      trueBlack: pick('trueBlack', d.trueBlack),
       openLicensesOnly: pick('openLicensesOnly', d.openLicensesOnly),
       exactAlarms: pick('exactAlarms', d.exactAlarms),
       learningSchedules: orElse(() => [for (final v in j['learningSchedules'] as List) if (v is String) v], d.learningSchedules),

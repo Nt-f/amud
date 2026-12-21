@@ -23,6 +23,7 @@ import 'offline_voice.dart';
 import 'voice_command.dart';
 import 'voice_model.dart';
 import 'voice_matches.dart';
+import '../../core/glass.dart';
 
 class VoiceScreen extends ConsumerStatefulWidget {
   const VoiceScreen({super.key});
@@ -353,8 +354,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
         : <String>[];
     final query = SearchQuery(_query);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Voice navigation'))),
-      body: ListView(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Voice navigation'))),
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, const EdgeInsets.all(16)),
         children: [
           Text(context.tr('Speak in Hebrew, English, or both.')),
@@ -472,7 +474,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
               ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

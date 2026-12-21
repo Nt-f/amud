@@ -28,6 +28,7 @@ import '../gemara/gemara_data.dart' show bookDownloadProvider, estimatedUnitByte
 import '../gemara/gemara_home_screen.dart' show DafVideoButton, studyPath;
 import '../gemara/gemara_user.dart';
 import '../gemara/study_book.dart';
+import '../../core/glass.dart';
 
 String _name(BuildContext context, String en, String he) => context.uiLanguage == UiLanguage.en ? context.term(en) : he;
 
@@ -41,7 +42,8 @@ class TorahScreen extends ConsumerWidget {
     final all = [for (final c in torahCategories) ...c.availableWorks];
     final query = SearchQuery(ref.watch(pageSearchProvider('torah')));
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Torah')),
         actions: [OfflineStatus(works: all)],
         bottom: PreferredSize(
@@ -49,7 +51,7 @@ class TorahScreen extends ConsumerWidget {
           child: PageSearchBar(page: 'torah', hint: context.tr('Search books and texts')),
         ),
       ),
-      body: !query.isEmpty
+      body: Builder(builder: (context) => !query.isEmpty
           ? ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
               SearchResults(query: query.raw, hebrewFont: ref.watch(torahSettingsProvider).hebrewFont, groups: torahResults(context, ref, query)),
             ])
@@ -87,7 +89,7 @@ class TorahScreen extends ConsumerWidget {
                   available: c.available,
                   onTap: () => context.go('/torah/${c.id}'),
                 ),
-      ]),
+      ])),
     );
   }
 }
@@ -99,11 +101,12 @@ class TorahCategoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = torahCategory(category);
-    if (c == null) return Scaffold(appBar: AppBar());
+    if (c == null) return Scaffold(appBar: GlassAppBar());
     final states = ref.watch(torahLibraryProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(_name(context, c.en, c.he)), actions: [OfflineStatus(works: c.availableWorks)]),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(_name(context, c.en, c.he)), actions: [OfflineStatus(works: c.availableWorks)]),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
         if (c.available) DownloadPanel(works: c.availableWorks, label: context.tr('Download all of {name}', {'name': _name(context, c.en, c.he)})),
         if (c.id == 'halacha') const KitzurYomiTile(),
         const SizedBox(height: 8),
@@ -123,7 +126,7 @@ class TorahCategoryScreen extends ConsumerWidget {
             available: w.available,
             onTap: () => context.go('/torah/${c.id}/${w.id}'),
           ),
-      ]),
+      ])),
     );
   }
 }
@@ -419,14 +422,15 @@ class TorahWorkScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final w = torahWork(work);
-    if (w == null) return Scaffold(appBar: AppBar());
+    if (w == null) return Scaffold(appBar: GlassAppBar());
     final s = ref.watch(torahSettingsProvider);
     final book = ref.watch(torahBookProvider(w.id));
     final query = SearchQuery(ref.watch(pageSearchProvider('torah:${w.id}')));
     final theme = Theme.of(context);
     final he = context.uiLanguage != UiLanguage.en;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(_name(context, w.en, w.he)),
         actions: [
           OfflineStatus(works: [w], allowDelete: true),
@@ -439,7 +443,7 @@ class TorahWorkScreen extends ConsumerWidget {
                 child: PageSearchBar(page: 'torah:${w.id}', hint: context.tr('Search {book}', {'book': _name(context, w.en, w.he)})),
               ),
       ),
-      body: !query.isEmpty && book.value != null
+      body: Builder(builder: (context) => !query.isEmpty && book.value != null
           ? ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
               SearchResults(query: query.raw, hebrewFont: s.hebrewFont, groups: torahResults(context, ref, query, only: w.id)),
             ])
@@ -490,7 +494,7 @@ class TorahWorkScreen extends ConsumerWidget {
               ),
             ],
         },
-      ]),
+      ])),
     );
   }
 }
@@ -608,7 +612,7 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
         : Text.rich(TextSpan(children: spans), textDirection: dir, style: style);
     final heUi = context.uiLanguage != UiLanguage.en;
     if (w == null || book == null || widget.siman < 1 || widget.siman > book.length) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(appBar: GlassAppBar(), body: const Center(child: CircularProgressIndicator()));
     }
     final i = widget.siman - 1;
     final he = book.he[i];

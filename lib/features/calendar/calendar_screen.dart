@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
+import '../../core/glass.dart';
 
 final _monthProvider = StateProvider<(int, int)?>((ref) => null);
 final _selectedProvider = StateProvider<PlainDate?>((ref) => null);
@@ -18,10 +19,11 @@ class CalendarScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        appBar: AppBar(title: Text(context.tr('Calendar')), actions: [
+        extendBodyBehindAppBar: isLiquidGlass,
+        appBar: GlassAppBar(title: Text(context.tr('Calendar')), actions: [
           TextButton(onPressed: () => resetCalendar(ref), child: Text(context.tr('Today'))),
         ]),
-        body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 0, 12, 32)), children: const [CalendarView()]),
+        body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 0, 12, 32)), children: const [CalendarView()])),
       );
 }
 

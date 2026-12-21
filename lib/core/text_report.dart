@@ -9,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'l10n.dart';
+import 'native_edit_menu.dart';
 import 'providers.dart';
 import 'storage.dart';
 import 'sync/sync_service.dart';
@@ -72,33 +73,68 @@ typedef ReportPlace = ({String label, String location});
 
 /// Extends the reader's native selection menu without replacing Copy/Select all.
 /// [place] is asked when Report is tapped, so it describes the selection then.
+///
+/// On iOS 16 and later it is iOS's own edit menu ([NativeEditMenu]), with
+/// Look Up and Share as in other apps; elsewhere, Flutter's toolbar for the
+/// platform.
 Widget textReportMenu(
   BuildContext context,
   SelectableRegionState state, {
   required String selectedText,
   required ReportPlace Function() place,
-}) => AdaptiveTextSelectionToolbar.buttonItems(
-  anchors: state.contextMenuAnchors,
-  buttonItems: [
-    ...state.contextMenuButtonItems,
-    if (selectedText.trim().isNotEmpty)
-      ContextMenuButtonItem(
-        label: context.tr('Report'),
-        onPressed: () {
-          final at = place();
-          state.hideToolbar();
-          showDialog<void>(
-            context: context,
-            builder: (_) => TextReportDialog(
-              text: selectedText,
-              label: at.label,
-              location: at.location,
-            ),
-          );
-        },
+}) {
+  final hasText = selectedText.trim().isNotEmpty;
+  void report() {
+    final at = place();
+    state.hideToolbar();
+    // The reader's context: iOS's menu may already be gone, with the
+    // overlay this menu was built in.
+    showDialog<void>(
+      context: state.context,
+      builder: (_) => TextReportDialog(
+        text: selectedText,
+        label: at.label,
+        location: at.location,
       ),
-  ],
-);
+    );
+  }
+
+  Widget flutterToolbar(BuildContext context) => AdaptiveTextSelectionToolbar.buttonItems(
+    anchors: state.contextMenuAnchors,
+    buttonItems: [
+      ...state.contextMenuButtonItems,
+      if (hasText) ContextMenuButtonItem(label: context.tr('Report'), onPressed: report),
+    ],
+  );
+
+  if (!NativeEditMenu.available(context)) return flutterToolbar(context);
+  final anchors = state.contextMenuAnchors;
+  final at = NativeEditMenu.targetRect(anchors);
+  String label(ContextMenuButtonItem b) => AdaptiveTextSelectionToolbar.getButtonLabel(context, b);
+  final items = <NativeMenuItem>[];
+  for (final b in state.contextMenuButtonItems) {
+    items.add((title: label(b), onPressed: b.onPressed ?? () {}));
+    // After Copy, as iOS orders its own: Look Up and Share.
+    if (b.type == ContextMenuButtonType.copy && hasText) {
+      items.add((
+        title: label(ContextMenuButtonItem(type: ContextMenuButtonType.lookUp, onPressed: () {})),
+        onPressed: () => NativeEditMenu.lookUp(selectedText.trim(), at),
+      ));
+      items.add((
+        title: label(ContextMenuButtonItem(type: ContextMenuButtonType.share, onPressed: () {})),
+        onPressed: () => NativeEditMenu.share(selectedText.trim(), at),
+      ));
+    }
+  }
+  if (hasText) items.add((title: context.tr('Report'), onPressed: report));
+  return NativeEditMenu(
+    anchors: anchors,
+    items: items,
+    // Closed by a tap elsewhere: the selection stays, with its handles.
+    onHide: () => state.hideToolbar(false),
+    fallback: flutterToolbar,
+  );
+}
 
 /// The report form: [label] shown, [location] sent with the text.
 class TextReportDialog extends StatefulWidget {

@@ -8,6 +8,7 @@ import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
+import '../../core/glass.dart';
 
 /// A tab the navigation bar can show: its id in [AppSettings.navTabs], its
 /// icons (Material outlined and selected, Cupertino) and label.
@@ -167,7 +168,8 @@ class NavTabsScreen extends ConsumerWidget {
         );
 
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Navigation bar')),
         actions: [
           TextButton(
@@ -179,7 +181,7 @@ class NavTabsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
         SwitchListTile.adaptive(
           title: Text(context.tr('Show labels')),
           subtitle: Text(context.tr('Turn off for a bar of icons only')),
@@ -224,7 +226,7 @@ class NavTabsScreen extends ConsumerWidget {
           ),
           for (final id in hiddenShortcuts) tile(id, on: false),
         ],
-      ]),
+      ])),
     );
   }
 }

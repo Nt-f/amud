@@ -54,7 +54,7 @@ void main() {
     addTearDown(c.dispose);
     final types = [for (final x in c.read(dashboardProvider)) x.type];
     expect(types,
-        ['hebrewDate', 'levanaWindow', 'learning', 'minyan', 'candles', 'nextZman', 'calendar', 'zmanimList', 'upcoming']);
+        ['hebrewDate', 'nextUp', 'levanaWindow', 'learning', 'minyan', 'candles', 'nextZman', 'calendar', 'zmanimList', 'upcoming']);
     expect(c.read(dashboardProvider).firstWhere((x) => x.type == 'calendar').span, 2);
   });
 
@@ -70,8 +70,24 @@ void main() {
     final c = ProviderContainer(overrides: [storageProvider.overrideWithValue(storage)]);
     addTearDown(c.dispose);
     final cards = c.read(dashboardProvider);
-    expect([for (final x in cards) x.type], ['hebrewDate', 'omer', 'levanaWindow', 'todayInSiddur', 'upcoming']);
+    expect([for (final x in cards) x.type], ['hebrewDate', 'nextUp', 'omer', 'levanaWindow', 'todayInSiddur', 'upcoming']);
     // A card the user already had keeps its own setting.
     expect(cards.firstWhere((x) => x.type == 'levanaWindow').setting<bool>('onlyWhenOpen', true), isFalse);
+  });
+
+  test('saved dashboards get Next up under the date, once', () async {
+    final dir = await Directory.systemTemp.createTemp('dash');
+    addTearDown(() => dir.delete(recursive: true));
+    final storage = await Storage.openAt(dir.path);
+    await storage.writeJson('dashboardVersion', 4);
+    await storage.writeJson('dashboard', [
+      for (final t in ['omer', 'hebrewDate', 'nextZman']) CardConfig(id: 'd13', type: t).toJson(),
+    ]);
+    final c = ProviderContainer(overrides: [storageProvider.overrideWithValue(storage)]);
+    addTearDown(c.dispose);
+    final cards = c.read(dashboardProvider);
+    expect([for (final x in cards) x.type], ['omer', 'hebrewDate', 'nextUp', 'nextZman']);
+    expect(cards[2].span, 2);
+    expect(cards[2].id, isNot('d13'));
   });
 }

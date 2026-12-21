@@ -33,6 +33,7 @@ import 'gemara_user.dart';
 import 'gemara_views.dart';
 import 'interlinear.dart';
 import 'study_book.dart';
+import '../../core/glass.dart';
 
 /// Labels for the views, in the order the switcher shows them.
 List<(GemaraView, IconData, String)> gemaraViews(BuildContext context) => [
@@ -360,7 +361,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
   Widget build(BuildContext context) {
     final t = studyBook(widget.tractate);
     if (t == null || !t.contains(widget.amud)) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(context.tr('No such page.'))));
+      return Scaffold(appBar: GlassAppBar(), body: Center(child: Text(context.tr('No such page.'))));
     }
     final daf = ref.watch(dafTextProvider(_ref));
     final words = ref.watch(interlinearProvider(_ref)).value;

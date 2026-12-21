@@ -192,10 +192,17 @@ class _PlatformRuntimeState extends ConsumerState<PlatformRuntime>
           await HomeWidget.setAppGroupId(widgetAppGroup);
         }
         await HomeWidget.saveWidgetData<String>('amudTimeline', json);
-        await HomeWidget.updateWidget(
-          androidName: 'AmudWidgetProvider',
-          iOSName: 'AmudWidget',
-        );
+        // Every kind of widget, on each platform (AmudWidgetProvider.kt,
+        // apple/AmudWidget.swift).
+        for (final (android, ios) in const [
+          ('AmudWidgetProvider', 'AmudWidget'),
+          ('NextZmanWidget', 'AmudNextZman'),
+          ('ShabbatWidget', 'AmudShabbat'),
+          ('OmerWidget', 'AmudOmer'),
+          ('LearningWidget', 'AmudLearning'),
+        ]) {
+          await HomeWidget.updateWidget(androidName: android, iOSName: ios);
+        }
       }
       if (_mobile || _apple) {
         try {

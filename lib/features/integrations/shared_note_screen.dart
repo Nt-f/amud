@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n.dart';
 import '../home/card_registry.dart';
 import 'web_integrations.dart';
+import '../../core/glass.dart';
 
 class SharedNoteScreen extends ConsumerWidget {
   const SharedNoteScreen({super.key});
@@ -11,7 +12,7 @@ class SharedNoteScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final note = ref.watch(pendingSharedNoteProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Shared note'))),
+      appBar: GlassAppBar(title: Text(context.tr('Shared note'))),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: note == null

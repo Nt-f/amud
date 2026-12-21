@@ -14,6 +14,7 @@ import 'siddur_providers.dart';
 import 'today_plan.dart';
 import 'prayer_insights.dart';
 import 'reader_choices.dart';
+import '../../core/glass.dart';
 
 void openSiddurPrint(BuildContext context, HDate date) =>
     Navigator.of(context).push(
@@ -254,7 +255,7 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
-            appBar: AppBar(title: Text(context.tr('Print preview'))),
+            appBar: GlassAppBar(title: Text(context.tr('Print preview'))),
             body: PdfPreview(
               pdfFileName:
                   'amud-${printDate.greg().toIso8601String().substring(0, 10)}.pdf',
@@ -288,8 +289,9 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
   Widget build(BuildContext context) {
     final plan = ref.watch(todayPlanProvider(date.abs()));
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Print siddur'))),
-      body: ListView(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Print siddur'))),
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, const EdgeInsets.all(16)),
         children: [
           ListTile(
@@ -386,7 +388,7 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
         ],
-      ),
+      )),
     );
   }
 }

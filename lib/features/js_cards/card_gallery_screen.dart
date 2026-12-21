@@ -12,6 +12,7 @@ import '../home/today.dart';
 import '../zmanim/zman_catalog.dart';
 import 'js_card.dart';
 import 'js_runtime.dart';
+import '../../core/glass.dart';
 
 class GalleryCard {
   final String id, title, description, author, script;
@@ -224,8 +225,9 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.tr('Card gallery'))),
-    body: ListView(
+    extendBodyBehindAppBar: isLiquidGlass,
+    appBar: GlassAppBar(title: Text(context.tr('Card gallery'))),
+    body: Builder(builder: (context) => ListView(
       padding: pagePadding(context, const EdgeInsets.all(16)),
       children: [
         Text(
@@ -267,6 +269,6 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
             onTap: () => _preview(card),
           ),
       ],
-    ),
+    )),
   );
 }

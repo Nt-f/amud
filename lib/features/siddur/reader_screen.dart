@@ -45,6 +45,7 @@ import 'siddur_providers.dart';
 import 'today_plan.dart';
 import 'day_guide_screen.dart';
 import 'tefillin_mark.dart';
+import '../../core/glass.dart';
 
 /// [night]: read after sunset on today's date, so Birkat HaMazon is the
 /// night's (see [ResolveOptions.night]).
@@ -564,7 +565,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
   }
 
   /// The list's rows, and the key points among its headings (see
-  /// [keyPoints]), or every heading ([JumpDetail.sections]), with the row
+  /// [keyPoints]), or more of them (see [JumpPicker]), with the row
   /// each starts at.
   ({List<Widget Function(BuildContext)> rows, List<JumpPoint> jumps}) _rows(BuildContext context, List<RenderItem> list, SchemaNode? node) {
     final s = readerSettings(ref.watch(settingsProvider), widget.book);
@@ -573,7 +574,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
     final layout = _linear != LinearStyle.off || (s.layout == TextLayout.sideBySide && !wide) ? TextLayout.interleaved : s.layout;
     final rows = <Widget Function(BuildContext)>[];
     final jumps = <JumpPoint>[];
-    final seen = <String>{};
+    final picker = JumpPicker(s.jumpDetail);
     final everySection = s.jumpDetail == JumpDetail.sections;
     if (node != null && list.every((it) => it is HeadingItem)) {
       rows.add((c) => _CollapsedTile(
@@ -772,7 +773,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
             place = ('Birkat Kohanim', 'ברכת כהנים');
           }
         }
-        if (everySection && place != null) jumps.add(JumpPoint(place.$1, place.$2, row: rows.length));
+        if (everySection && place != null && (jumps.isEmpty || jumps.last.en != place.$1)) jumps.add(JumpPoint(place.$1, place.$2, row: rows.length));
         rows.add((c) => _ChazarahHeader(
               title: titles.toSet().join(' · '),
               open: open,
@@ -796,30 +797,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
         i++;
         continue;
       }
-      // A heading (or an addition for today) that's one of the service's
-      // key points, the first of its kind.
-      final title = switch (it) {
-        HeadingItem h when h.level > 0 || !h.node.isLeaf => h.node.en,
-        InsertedSectionItem ins => ins.labelEn,
+      // A heading (or an addition for today) that's a place in the jump
+      // bar at the reader's detail (see [JumpPicker]).
+      final point = switch (it) {
+        HeadingItem h => picker.pick(h.node.en, h.node.he, level: h.level, leaf: h.node.isLeaf, row: rows.length),
+        InsertedSectionItem ins => picker.pick(ins.labelEn, ins.labelHe, level: 1, leaf: true, row: rows.length, inserted: true),
         _ => null,
       };
-      if (everySection) {
-        // Every section below the prayer's own title, by its own name.
-        final name = switch (it) {
-          HeadingItem h when h.level > 0 => (h.node.en, h.node.he),
-          InsertedSectionItem ins => (ins.labelEn, ins.labelHe),
-          _ => null,
-        };
-        if (name != null && name.$1.trim().isNotEmpty) {
-          // A part of the service (Pesukei DeZimra, not a psalm in it) is
-          // set off from the sections before it.
-          final part = jumps.isNotEmpty && it is HeadingItem && it.level == 1 && !it.node.isLeaf;
-          jumps.add(JumpPoint(name.$1, name.$2, row: rows.length, part: part));
-        }
-      } else {
-        final point = title == null ? null : keyPointFor(title);
-        if (point != null && seen.add(point.$1)) jumps.add(JumpPoint(point.$1, point.$2, row: rows.length));
-      }
+      // Not twice in a row (an addition's label, then its own title).
+      if (point != null && (jumps.isEmpty || jumps.last.en != point.en)) jumps.add(point);
       // The linear page sets a run of lines with their English under a rule.
       if (_linear == LinearStyle.below && it is SegmentItem) {
         final run = linearRun(list, i, also: (x) => !_isChazarah(x) && _unitOf(x) == null && _foldOf(x) == null && !_repeatsKedushah(x));
@@ -1089,11 +1075,11 @@ class SectionReaderScreen extends ConsumerWidget {
     final date = ref.watch(readerDaytimeDateProvider).abs();
     final key = normalizePrayer(section);
     final found = nusach == null ? ref.watch(sectionRefProvider((key, date))) : ref.watch(nusachSectionRefProvider((nusach!, key, date)));
-    if (found.hasError) return Scaffold(appBar: AppBar(), body: Center(child: Text(context.tr('Unable to open this prayer'))));
-    if (!found.hasValue) return Scaffold(appBar: AppBar(), body: adaptiveProgress());
+    if (found.hasError) return Scaffold(appBar: GlassAppBar(), body: Center(child: Text(context.tr('Unable to open this prayer'))));
+    if (!found.hasValue) return Scaffold(appBar: GlassAppBar(), body: adaptiveProgress());
     final r = found.value;
     if (r == null && key == 'birkatHaChama') return const HachamaReader();
-    if (r == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(context.tr('Not found in this siddur'))));
+    if (r == null) return Scaffold(appBar: GlassAppBar(), body: Center(child: Text(context.tr('Not found in this siddur'))));
     return ReaderScreen(key: ValueKey('${r.book}|${r.id}'), book: r.book, nodeId: r.id, standalone: true);
   }
 }

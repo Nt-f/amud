@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import 'update_service.dart';
+import '../../core/glass.dart';
 
 Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
@@ -47,8 +48,9 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
     final info = u.available;
     if (isPlayBuild) return _playScreen(context, u, n);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('App updates'))),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('App updates'))),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -129,7 +131,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
           icon: const Icon(Icons.refresh),
           label: Text(context.tr('Check now')),
         ),
-      ]),
+      ])),
     );
   }
 
@@ -138,8 +140,9 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
   Widget _playScreen(BuildContext context, UpdateState u, UpdateNotifier n) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('App updates'))),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('App updates'))),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -172,7 +175,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
           SheetLabel(context.tr("What's new in {v}", {'v': u.currentVersion})),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: ReleaseNotes(u.installedNotes!))),
         ],
-      ]),
+      ])),
     );
   }
 }

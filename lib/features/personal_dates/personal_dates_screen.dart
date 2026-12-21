@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../alerts/alerts.dart';
 import 'personal_dates.dart';
+import '../../core/glass.dart';
 
 String personalDateLabel(PersonalDateKind kind) => switch (kind) {
   PersonalDateKind.yahrzeit => 'Yahrzeit',
@@ -22,7 +23,7 @@ class PersonalDatesScreen extends ConsumerWidget {
     final today = ref.watch(halachicTodayProvider);
     final settings = ref.watch(settingsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Personal Hebrew dates'))),
+      appBar: GlassAppBar(title: Text(context.tr('Personal Hebrew dates'))),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _edit(context, ref),
         child: const Icon(Icons.add),

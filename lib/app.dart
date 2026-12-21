@@ -318,13 +318,14 @@ class SiddurApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
+    final wallpaper = s.palette == AppPalette.wallpaper ? ref.watch(wallpaperColorProvider).value : null;
     shabbatName = s.ashkenaziSpelling ? 'Shabbos' : 'Shabbat';
     dateLocale = s.uiLanguage == UiLanguage.en ? 'en' : 'he';
     return MaterialApp.router(
       title: 'Amud',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(s, Brightness.light),
-      darkTheme: buildTheme(s, Brightness.dark),
+      theme: buildTheme(s, Brightness.light, wallpaper: wallpaper),
+      darkTheme: buildTheme(s, Brightness.dark, wallpaper: wallpaper),
       themeMode: s.flutterThemeMode,
       routerConfig: ref.watch(routerProvider),
       locale: s.uiLanguage.locale,

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widgets: the app's own colours; on Android 12 and later the
+     wallpaper's (values-v31), in light and dark (values-night). -->
+<resources>
+    <color name="widget_bg">#F7F4EE</color>
+    <color name="widget_text">#172A5C</color>
+    <color name="widget_muted">#5A6584</color>
+    <color name="widget_accent">#3B5BA5</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_chip">#E3E8F6</color>
+    <color name="widget_track">#D8DCE8</color>
+    <color name="widget_today">#E09F1F</color>
+</resources>

@@ -11,6 +11,7 @@ import 'platform_runtime.dart';
 import 'prayer_links.dart';
 import 'shortcut_preferences.dart';
 import 'web_integrations.dart';
+import '../../core/glass.dart';
 
 class IntegrationsScreen extends ConsumerStatefulWidget {
   const IntegrationsScreen({super.key});
@@ -42,8 +43,9 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
   Widget build(BuildContext context) {
     final selected = ref.watch(shortcutPreferencesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Widgets, shortcuts & voice'))),
-      body: ListView(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Widgets, shortcuts & voice'))),
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, const EdgeInsets.all(16)),
         children: [
           Text(
@@ -52,7 +54,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
           ),
           Text(
             context.tr(
-              'Add the Amud widget from your device’s widget gallery. It shows the Hebrew date, parsha, next zman, Omer and candle lighting for your saved location. Open Amud regularly to refresh its eight-day timeline.',
+              'Add Amud’s widgets from your device’s widget gallery: Today (the date, the day’s times and this time’s service), Next zman with a live countdown, Shabbat, the Omer and holidays, and daily learning. On iPhone they also go on the Lock Screen. Open Amud now and then to refresh their eight-day timeline.',
             ),
           ),
           const SizedBox(height: 16),
@@ -201,7 +203,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

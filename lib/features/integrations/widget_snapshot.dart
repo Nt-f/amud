@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show SizedBox;
 import 'package:hebcal/hebcal.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -32,6 +33,11 @@ Map<String, Object?> buildWidgetTimeline(
       .map((z) => z.key)
       .toList();
   final times = <(String, DateTime)>[];
+  // Today's zmanim already past as well: where a countdown starts.
+  final past = <DateTime>[
+    // Last night's, for the small hours.
+    for (final key in keys) ?resolver.compute(key, Zmanim(loc, first.addDays(-1), settings.useElevation)),
+  ];
   final boundaries = <int>{now.millisecondsSinceEpoch};
   for (var d = 0; d <= days; d++) {
     final date = first.addDays(d);
@@ -45,6 +51,7 @@ Map<String, Object?> buildWidgetTimeline(
     }
     for (final key in keys) {
       final time = resolver.compute(key, z);
+      if (time != null && !time.isAfter(now) && d == 0) past.add(time);
       if (time == null || !time.isAfter(now)) continue;
       times.add((key, time));
       if (time.isBefore(until)) boundaries.add(time.millisecondsSinceEpoch);
@@ -55,7 +62,7 @@ Map<String, Object?> buildWidgetTimeline(
     }
   }
   times.sort((a, b) => a.$2.compareTo(b.$2));
-  final candles =
+  final shabbatEvents =
       calendar(
             CalOptions(
               start: HDate.fromAbs(first.abs),
@@ -70,17 +77,54 @@ Map<String, Object?> buildWidgetTimeline(
             ),
           )
           .whereType<TimedEvent>()
-          .where((e) => e.hasFlag(Flags.lightCandles))
           .toList()
         ..sort((a, b) => a.eventTime.compareTo(b.eventTime));
-  for (final event in candles) {
+  final candles = [for (final e in shabbatEvents) if (e.hasFlag(Flags.lightCandles)) e];
+  final havdalot = [for (final e in shabbatEvents) if (e is HavdalahEvent) e];
+  for (final event in [...candles, ...havdalot]) {
     if (event.eventTime.isAfter(now) && event.eventTime.isBefore(until)) {
       boundaries.add(event.eventTime.millisecondsSinceEpoch);
     }
   }
   final ordered = boundaries.toList()..sort();
+  // Everything a widget shows is written here, in the reader's language and
+  // spelling, so the native widgets hold no words of their own.
+  final text = AppText(lang: settings.uiLanguage, ashkenazi: settings.ashkenaziSpelling, child: const SizedBox());
+  final locale = text.hebcalLocale;
+  String time(DateTime t) => formatTime(t, loc, hour12: settings.hour12);
+  final holidays = _holidays(first, first.addDays(days + 400), settings.location.il, locale);
+  final dayCache = <int, List<Map<String, Object?>>>{};
+  List<Map<String, Object?>> dayTimes(PlainDate date) => dayCache[date.abs] ??= () {
+        final z = Zmanim(loc, date, settings.useElevation);
+        return [
+          for (final (label, t) in [
+            ('Alot', dawnFor(z, settings.opinion)),
+            ('Netz', z.sunrise()),
+            ('Chatzot', z.chatzot()),
+            ('Shkiah', z.sunset()),
+            ('Tzeit', resolver.compute(_tzeitFor(settings.opinion), z)),
+          ])
+            if (t != null) {'label': text.tr(label), 'time': time(t), 'at': t.millisecondsSinceEpoch},
+        ];
+      }();
+  final learningCache = <int, List<Map<String, String>>>{};
+  List<Map<String, String>> learning(PlainDate date) => learningCache[date.abs] ??= [
+        for (final name in settings.learningSchedules)
+          if (_lookup(name, HDate.fromAbs(date.abs), settings.location.il) case final ev?)
+            {'title': text.tr(learningScheduleTitles[name] ?? name), 'text': ev.render(locale)},
+      ].take(3).toList();
   return {
     'version': 1,
+    'labels': {
+      'nextZman': text.tr('Next zman'),
+      'zmanim': text.tr('Zmanim'),
+      'learning': text.tr('Daily learning'),
+      'omer': text.tr('Sefirat HaOmer'),
+      'shabbat': text.tr('Shabbat & Yom Tov'),
+      'candles': text.tr('Candle lighting'),
+      'havdalah': text.tr('Havdalah'),
+      'stale': text.tr('Open Amud to refresh'),
+    },
     'generatedAt': now.millisecondsSinceEpoch,
     'validUntil': until.millisecondsSinceEpoch,
     'location': settings.location.name,
@@ -97,8 +141,23 @@ Map<String, Object?> buildWidgetTimeline(
             instant,
             settings.useElevation,
           );
-          final prayerDay = dayAt(instant, loc, useElevation: settings.useElevation, opinion: settings.opinion).abs;
+          final prayerDate = dayAt(instant, loc, useElevation: settings.useElevation, opinion: settings.opinion);
+          final prayerDay = prayerDate.abs;
           final next = times.where((z) => z.$2.isAfter(instant)).firstOrNull;
+          final previous = [...past, for (final t in times) t.$2].where((t) => !t.isAfter(instant)).fold<DateTime?>(
+              null, (a, t) => a == null || t.isAfter(a) ? t : a);
+          final pz = Zmanim(loc, prayerDate, settings.useElevation);
+          final chatzot = pz.chatzot(), sunset = pz.sunset();
+          final service = chatzot != null && instant.isBefore(chatzot)
+              ? 'shacharit'
+              : sunset != null && instant.isBefore(sunset)
+                  ? 'mincha'
+                  : 'maariv';
+          final havdalah = havdalot.where((e) => e.eventTime.isAfter(instant)).firstOrNull;
+          final omer = omerDay(date);
+          final today = holidays.where((h) => h.date.isSameDate(date)).map((h) => h.name).toSet();
+          final coming = holidays.where((h) => h.major && h.date.abs() > date.abs()).firstOrNull;
+          final inDays = coming == null ? 0 : coming.date.abs() - date.abs();
           final candle = candles
               .where((e) => e.eventTime.isAfter(instant))
               .firstOrNull;
@@ -112,17 +171,16 @@ Map<String, Object?> buildWidgetTimeline(
             'at': stamp,
             'prayerDay': prayerDay,
             'hebrewDate': date.renderGematriya(true),
-            'dateLabel': date.render(en ? 'en' : 'he-x-NoNikud'),
-            'parsha': upcomingParsha(
-              date,
-              settings.location.il,
-              en ? 'en' : 'he-x-NoNikud',
-            ).name,
-            'omer': omerDay(date),
+            'dateLabel': date.render(locale),
+            'parsha': upcomingParsha(date, settings.location.il, locale).name,
+            'omer': omer,
+            'omerText': omer > 0 ? text.tr('Day {n} of the Omer', {'n': omer}) : '',
             'nextZman': next == null
                 ? ''
                 : (en ? resolver.name(next.$1) : resolver.nameHe(next.$1)),
             'nextZmanAt': next?.$2.millisecondsSinceEpoch,
+            // Where the countdown to the next zman starts: the one before it.
+            'prevZmanAt': previous?.millisecondsSinceEpoch,
             'nextZmanTime': next == null
                 ? ''
                 : formatTime(next.$2, loc, hour12: settings.hour12),
@@ -132,7 +190,22 @@ Map<String, Object?> buildWidgetTimeline(
             'candleLightingAt': candle?.eventTime.millisecondsSinceEpoch,
             'candleLighting': candle == null
                 ? ''
-                : '${candle.getDate().render(en ? 'en' : 'he-x-NoNikud')} · ${formatTime(candle.eventTime, loc, hour12: settings.hour12)}',
+                : '${candle.getDate().render(locale)} · ${formatTime(candle.eventTime, loc, hour12: settings.hour12)}',
+            'candleTime': candle == null ? '' : time(candle.eventTime),
+            'havdalahAt': havdalah?.eventTime.millisecondsSinceEpoch,
+            'havdalahTime': havdalah == null ? '' : time(havdalah.eventTime),
+            // The service for this time of day (as on the home screen) and the
+            // button that opens it.
+            'service': service,
+            'serviceLabel': text.tr(switch (service) { 'shacharit' => 'Shacharit', 'mincha' => 'Mincha', _ => 'Maariv' }),
+            'dayTimes': dayTimes(prayerDate),
+            'holiday': today.join(' · '),
+            'countdown': coming == null
+                ? ''
+                : inDays == 1
+                    ? text.tr('{name} tomorrow', {'name': coming.base})
+                    : text.tr('{name} in {n} days', {'name': coming.base, 'n': inDays}),
+            'learning': learning(prayerDate),
           };
         })(),
     ],
@@ -152,4 +225,38 @@ Map<String, Object?>? activeWidgetEntry(
     found = entry;
   }
   return found;
+}
+
+/// The nightfall shown on the day bar, by the zmanim opinion.
+String _tzeitFor(ZmanimOpinion o) => switch (o) {
+      ZmanimOpinion.baalHatanya => 'tzeitBaalHatanya',
+      _ => 'tzeit8_5',
+    };
+
+Event? _lookup(String name, HDate hd, bool il) {
+  try {
+    return DailyLearning.lookup(name, hd, il);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// A day with a holiday, fast or Rosh Chodesh on it; [major] ones are what a
+/// countdown counts toward (the first day of each).
+typedef _Holiday = ({HDate date, String name, String base, bool major});
+
+List<_Holiday> _holidays(PlainDate from, PlainDate to, bool il, String locale) {
+  final out = <_Holiday>[];
+  final counted = <String>{};
+  for (final e in calendar(CalOptions(start: HDate.fromAbs(from.abs), end: HDate.fromAbs(to.abs), il: il))) {
+    final f = e.getFlags();
+    if (f & (Flags.chag | Flags.minorHoliday | Flags.majorFast | Flags.minorFast | Flags.roshChodesh | Flags.cholHamoed | Flags.modernHoliday | Flags.specialShabbat) == 0) continue;
+    if (e.hasFlag(Flags.erev) && !e.hasFlag(Flags.chag)) continue;
+    final base = e.basename();
+    final major = f & (Flags.chag | Flags.minorHoliday | Flags.majorFast) != 0 && !e.hasFlag(Flags.cholHamoed);
+    // Each holiday's first day only, for the countdown: once a year.
+    final key = '$base ${e.getDate().getFullYear()}';
+    out.add((date: e.getDate(), name: e.render(locale), base: Locale.gettext(base, locale), major: major && counted.add(key)));
+  }
+  return out;
 }

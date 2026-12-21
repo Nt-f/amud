@@ -22,6 +22,7 @@ import '../settings/font_gallery_screen.dart';
 import '../settings/typesetting_options.dart';
 import 'tehillim_data.dart';
 import 'tehillim_progress.dart';
+import '../../core/glass.dart';
 
 String tehillimReadPath(Portion p) => Uri(path: '/torah/tehillim/read', queryParameters: {
       'p': p.encoded,
@@ -116,7 +117,7 @@ class _TehillimReaderScreenState extends ConsumerState<TehillimReaderScreen> {
     final hebrewUi = context.uiLanguage != UiLanguage.en;
     final single = p.passages.length == 1 && p.passages.first.whole ? p.passages.first.chapter : null;
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(hebrewUi ? p.titleHe : context.term(p.titleEn), overflow: TextOverflow.ellipsis),
           Text('${context.tr('Tehillim')} ${p.rangeLabel}', style: Theme.of(context).textTheme.bodySmall),

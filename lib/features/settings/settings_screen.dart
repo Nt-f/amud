@@ -22,6 +22,7 @@ import '../alerts/alerts.dart';
 import '../integrations/reader_device.dart';
 import '../siddur/siddur_providers.dart' show defaultBookProvider;
 import 'nav_tabs_screen.dart';
+import '../../core/glass.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -48,7 +49,8 @@ class SettingsScreen extends ConsumerWidget {
         );
     final allOpen = _sections.every(s.expandedSettings.contains);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Settings')),
         actions: [
           IconButton(
@@ -62,7 +64,7 @@ class SettingsScreen extends ConsumerWidget {
           child: PageSearchBar(page: 'settings', hint: context.tr('Search settings')),
         ),
       ),
-      body: ListFilter(
+      body: Builder(builder: (context) => ListFilter(
         query: query,
         child: ListView(padding: pagePadding(context, EdgeInsets.only(top: isCupertinoPlatform ? 12 : 0, bottom: 32)), children: [
         section('location', Icons.place_outlined, 'Location', [
@@ -329,22 +331,41 @@ class SettingsScreen extends ConsumerWidget {
           ),
           ),
           FilterKeywords(
-            keywords: [context.tr('Color'), context.tr('Theme')],
+            keywords: [context.tr('Color'), context.tr('Theme'), for (final p in AppPalette.values) context.tr(p.label)],
             child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final c in const [0xFF3B5BA5, 0xFF7B5EA7, 0xFF00796B, 0xFFB5651D, 0xFF8E2C48, 0xFF455A64, 0xFF2E7D32])
-                InkWell(
-                  onTap: () => set((x) => x.copyWith(seedColor: c)),
-                  child: CircleAvatar(
-                    radius: 16,
-                    backgroundColor: Color(c),
-                    child: s.seedColor == c ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
-                  ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final p in AppPalette.values)
+                  if (p != AppPalette.wallpaper || ref.watch(wallpaperColorProvider).value != null)
+                    PaletteChip(palette: p, settings: s, selected: s.palette == p, onTap: () => set((x) => x.copyWith(palette: p))),
+              ]),
+              // The custom theme's colour.
+              if (s.palette == AppPalette.custom)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Wrap(spacing: 10, runSpacing: 10, children: [
+                    for (final c in const [0xFF3B5BA5, 0xFF7B5EA7, 0xFF00796B, 0xFFB5651D, 0xFF8E2C48, 0xFF455A64, 0xFF2E7D32])
+                      InkWell(
+                        onTap: () => set((x) => x.copyWith(seedColor: c)),
+                        child: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: Color(c),
+                          child: s.seedColor == c ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
+                        ),
+                      ),
+                  ]),
                 ),
             ]),
           ),
           ),
+          if (s.themeMode != AppThemeMode.light)
+            AdaptiveSwitchTile(
+              title: context.tr('True black at night'),
+              subtitle: context.tr('A black page in the dark theme, for OLED screens'),
+              value: s.trueBlack,
+              onChanged: (v) => set((x) => x.copyWith(trueBlack: v)),
+            ),
           AdaptiveNavTile(
             icon: Icons.font_download_outlined,
             title: context.tr('Fonts'),
@@ -492,11 +513,14 @@ class SettingsScreen extends ConsumerWidget {
           AdaptiveNavTile(
             icon: Icons.privacy_tip_outlined,
             title: context.tr('Privacy policy'),
-            onTap: () => launchUrl(Uri.parse('https://amud.page/privacy/'), mode: LaunchMode.externalApplication),
+            // In Hebrew for Hebrew and Yiddish readers (landing/he/privacy/).
+            onTap: () => launchUrl(
+                Uri.parse(AppText.of(context).lang == UiLanguage.en ? 'https://amud.page/privacy/' : 'https://amud.page/he/privacy/'),
+                mode: LaunchMode.externalApplication),
           ),
         ]),
         ]),
-      ),
+      )),
     );
   }
 }
@@ -559,7 +583,7 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Custom rules')), actions: [
+      appBar: GlassAppBar(title: Text(context.tr('Custom rules')), actions: [
         TextButton(
           onPressed: () {
             try {
@@ -637,6 +661,7 @@ String titleLanguageLabel(TitleLanguage l) => switch (l) {
 
 String _jumpDetailLabel(JumpDetail d) => switch (d) {
       JumpDetail.keyPoints => 'Key points',
+      JumpDetail.parts => 'Main sections',
       JumpDetail.sections => 'Every section',
     };
 
@@ -645,3 +670,58 @@ String _excludedLabel(ExcludedDisplay e) => switch (e) {
       ExcludedDisplay.dim => 'Dim',
       ExcludedDisplay.hide => 'Hide',
     };
+
+/// A colour theme to choose: its name over three dots, the interface's
+/// colour, the page's and the color for what's said today.
+class PaletteChip extends ConsumerWidget {
+  final AppPalette palette;
+  final AppSettings settings;
+  final bool selected;
+  final VoidCallback onTap;
+  const PaletteChip({super.key, required this.palette, required this.settings, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final preview = buildTheme(settings.copyWith(palette: palette), theme.brightness, wallpaper: ref.watch(wallpaperColorProvider).value);
+    final dots = [preview.colorScheme.primary, preview.colorScheme.surface, Color(dark ? palette.today.$2 : palette.today.$1)];
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          decoration: BoxDecoration(
+            color: selected ? theme.colorScheme.secondaryContainer : null,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? theme.colorScheme.secondary : theme.colorScheme.outlineVariant),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            // Overlapping, each 12 along from the last.
+            SizedBox(
+              width: 18 + 12.0 * (dots.length - 1),
+              height: 18,
+              child: Stack(children: [
+                for (final (i, c) in dots.indexed)
+                  PositionedDirectional(
+                    start: 12.0 * i,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: Border.all(color: theme.colorScheme.outline, width: 1)),
+                    ),
+                  ),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Flexible(child: Text(context.tr(palette.label), style: theme.textTheme.labelLarge)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

@@ -20,6 +20,7 @@ import '../home/today.dart';
 import 'today_summary.dart';
 import 'day_guide_screen.dart';
 import 'siddur_print.dart';
+import '../../core/glass.dart';
 
 /// Siddur tab: today's services for the default nusach plus all books.
 class LibraryScreen extends ConsumerWidget {
@@ -50,7 +51,8 @@ class LibraryScreen extends ConsumerWidget {
 
     final query = SearchQuery(ref.watch(pageSearchProvider('siddur')));
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Siddur')),
         actions: [
           IconButton(tooltip: context.tr('Siddur for a date'), icon: const Icon(Icons.event_note), onPressed: () => openDayGuide(context, ref.read(readerDaytimeDateProvider))),
@@ -61,7 +63,7 @@ class LibraryScreen extends ConsumerWidget {
           child: PageSearchBar(page: 'siddur', hint: context.tr('Search prayers')),
         ),
       ),
-      body: manifest.when(
+      body: Builder(builder: (context) => manifest.when(
         loading: adaptiveProgress,
         error: (e, _) => Center(child: Text('$e')),
         data: (m) => !query.isEmpty
@@ -86,7 +88,7 @@ class LibraryScreen extends ConsumerWidget {
             ),
           ),
         ]),
-      ),
+      )),
     );
   }
 }
@@ -542,7 +544,7 @@ class BookScreen extends ConsumerWidget {
     final resolver = ref.watch(resolverProvider(book));
     final date = ref.watch(readerDaytimeDateProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: GlassAppBar(
         title: Text(context.prayerTitle(ref.watch(settingsProvider), book, ref.watch(bookProvider(book)).value?.heTitle ?? book)),
         actions: [
           IconButton(

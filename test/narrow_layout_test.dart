@@ -27,6 +27,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:amud/features/zmanim/zmanim_screen.dart';
+import 'package:amud/core/glass.dart';
+import 'package:amud/features/settings/settings_screen.dart' show PaletteChip;
 import 'package:hebcal/hebcal.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -256,6 +259,94 @@ void main() {
     expect(keepTogether('ח׳ חשון תשפ״ז'), 'ח׳ חשון תשפ״ז');
   });
 
+  for (final (width, scale) in [(360.0, 1.3), (320.0, 1.3)]) {
+    testWidgets('zmanim at ${width}dp, $scale× text: a line through the day, now on it, and the year’s shkiah', (t) async {
+      await _phone(t, width, scale, _ny(2026, 12, 18, 10), const ZmanimScreen(), height: 4000);
+      expect(t.takeException(), isNull);
+      expect(find.textContaining('Now · '), findsOneWidget);
+      // Now sits after the times passed and before the next.
+      final now = t.getRect(find.textContaining('Now · ')).top;
+      expect(t.getRect(find.text('Sunrise (Netz)')).top, lessThan(now));
+      expect(t.getRect(find.text('Midday (Chatzos)')).top, greaterThan(now));
+      await t.scrollUntilVisible(find.text('Shkiah through the year'), 300,
+          scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+      expect(t.takeException(), isNull);
+      expect(find.textContaining(RegExp(r'^Earliest \d')), findsOneWidget);
+      expect(find.text('Tishrei'), findsOneWidget);
+      expect(find.text('Teves'), findsOneWidget);
+    });
+  }
+
+  testWidgets('on iOS 26 a page scrolls under its glass bar, starting below it, its buttons on one capsule', (t) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    await _phone(t, 360, 1.3, _ny(2026, 12, 18, 10), const ZmanimScreen(), height: 1200);
+    expect(t.takeException(), isNull);
+    final bar = t.getRect(find.byWidgetPredicate((w) => w is AppBar));
+    final scaffold = t.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.extendBodyBehindAppBar, isTrue);
+    expect(find.byType(GlassBackdrop), findsOneWidget);
+    expect(find.descendant(of: find.byType(GlassCapsule), matching: find.byType(IconButton)), findsNWidgets(2));
+    // The list runs from the top of the screen, under the bar; its first
+    // line starts below the bar.
+    expect(t.getRect(find.byType(ListView).first).top, 0);
+    expect(t.getRect(find.byType(ChoiceBar<Object>)).top, greaterThan(bar.bottom));
+  });
+
+  testWidgets('on iOS 26 a page with no glass bar of its own (the reader) gets no gap above it', (t) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    late EdgeInsets inside, above;
+    await t.pumpWidget(MediaQuery(
+      data: const MediaQueryData(padding: EdgeInsets.only(top: 47, bottom: 34)),
+      child: MaterialApp(home: Builder(builder: (context) {
+        above = pagePadding(context, const EdgeInsets.only(top: 8));
+        return Scaffold(body: Builder(builder: (context) {
+          inside = pagePadding(context, const EdgeInsets.only(top: 8));
+          return const SizedBox();
+        }));
+      })),
+    ));
+    expect(above.top, 8);
+    expect(inside.top, 8);
+    expect(inside.bottom, 34);
+  });
+
+  for (final (width, scale) in [(360.0, 1.3), (320.0, 1.3)]) {
+    testWidgets('Next up at ${width}dp, $scale× text: the service whole, its buttons on the card', (t) async {
+      await _phone(t, width, scale, _ny(2026, 12, 17, 8), _card('nextUp'));
+      expect(t.takeException(), isNull);
+      expect(find.text('Next up'), findsOneWidget);
+      final card = t.getRect(find.byType(Card));
+      for (final b in t.widgetList(find.byWidgetPredicate((w) => w is ButtonStyleButton))) {
+        final r = t.getRect(find.byWidget(b));
+        expect(r.right, lessThanOrEqualTo(card.right));
+        expect(r.bottom, lessThanOrEqualTo(card.bottom));
+      }
+      // The title and the button both say it.
+      for (final e in find.text('Shacharis').evaluate()) {
+        final p = e.renderObject! as RenderParagraph;
+        expect(p.size.width, greaterThanOrEqualTo(p.getMinIntrinsicWidth(double.infinity)));
+        expect(p.didExceedMaxLines, isFalse);
+      }
+    });
+
+    testWidgets('the colour themes at ${width}dp, $scale× text: each name whole', (t) async {
+      await _phone(t, width, scale, _ny(2026, 12, 17, 8), Scaffold(body: Consumer(builder: (context, ref, _) {
+        final s = ref.watch(settingsProvider);
+        return Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final p in AppPalette.values) PaletteChip(palette: p, settings: s, selected: p == s.palette, onTap: () {}),
+        ]);
+      })));
+      expect(t.takeException(), isNull);
+      for (final name in ['Amud', 'Techeles', 'Jerusalem stone', 'Olive', 'Custom']) {
+        expect(_whole(t, name), isTrue, reason: name);
+        expect(_unbroken(t, name), isTrue, reason: name);
+        expect(t.getRect(find.text(name)).right, lessThanOrEqualTo(width));
+      }
+    });
+  }
+
   group('Kiddush Levana, Daf Yomi video', () {
     testWidgets('the card’s name is whole, with no status badge beside it', (t) async {
       // Thursday before Tammuz 5787's window, which opens Motzei Shabbos.
@@ -344,7 +435,7 @@ void main() {
         addTearDown(() => dir.delete(recursive: true));
         // Its own box: Hive keeps one per name open between tests.
         storage = await Storage.openAt(dir.path, name: 'dashboard${width.toInt()}');
-        await storage.writeJson('dashboardVersion', 4);
+        await storage.writeJson('dashboardVersion', 5);
         await storage.writeJson('dashboard', [
           const CardConfig(id: 'a', type: 'levanaWindow', span: 2, settings: {'onlyWhenOpen': true}).toJson(),
           const CardConfig(id: 'b', type: 'hachamaWindow').toJson(),
@@ -493,6 +584,50 @@ void main() {
         await t.pumpAndSettle();
         expect(picked, 'lita');
         expect(t.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final width in [320.0, 360.0]) {
+    for (final lang in UiLanguage.values) {
+      testWidgets("the jump bar's three choices at ${width}dp, 1.3× text, ${lang.name}: each name whole", (t) async {
+        t.view.physicalSize = Size(width, 700);
+        t.view.devicePixelRatio = 1;
+        t.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(const AppSettings(), Brightness.light),
+          builder: (context, w) => AppText(lang: lang, ashkenazi: true, child: w!),
+          home: Scaffold(
+            body: Padding(
+              // The reader settings sheet's margins.
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Builder(
+                builder: (context) => ChoiceBar<JumpDetail>(
+                  options: [
+                    (JumpDetail.keyPoints, context.tr('Key points'), null),
+                    (JumpDetail.parts, context.tr('Main sections'), null),
+                    (JumpDetail.sections, context.tr('Every section'), null),
+                  ],
+                  selected: JumpDetail.parts,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ));
+        expect(t.takeException(), isNull);
+        for (final label in ['Key points', 'Main sections', 'Every section']) {
+          final text = find.text(AppText(lang: lang, ashkenazi: true, child: const SizedBox()).tr(label));
+          expect(text, findsOneWidget, reason: label);
+          final p = t.renderObject<RenderParagraph>(text);
+          expect(p.didExceedMaxLines, isFalse, reason: label);
+          expect(p.size.width, greaterThanOrEqualTo(p.getMaxIntrinsicWidth(double.infinity) - 0.5), reason: '$label is cut');
+          final r = t.getRect(text);
+          expect(r.left, greaterThanOrEqualTo(0));
+          expect(r.right, lessThanOrEqualTo(width));
+        }
       });
     }
   }

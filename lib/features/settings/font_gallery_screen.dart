@@ -5,6 +5,7 @@ import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import '../../core/fonts.dart';
 import '../../core/settings.dart';
+import '../../core/glass.dart';
 
 // No sample writes a Name of God (see previewText).
 const _samples = [
@@ -56,7 +57,7 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
     final sample = _custom.text.trim().isEmpty ? _sample : _custom.text.trim();
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Hebrew fonts'))),
+      appBar: GlassAppBar(title: Text(context.tr('Hebrew fonts'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _upload,
         icon: const Icon(Icons.upload_file),

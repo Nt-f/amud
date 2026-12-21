@@ -1,0 +1,101 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/material.dart';
+
+import 'theme.dart';
+
+export 'theme.dart' show isLiquidGlass;
+
+/// A page's bar. On iOS 26 it's Liquid Glass, as Apple's guidelines put the
+/// navigation layer: it floats over the page, which scrolls under it and
+/// shows through, blurred, fading out toward the bar's lower edge (the
+/// scroll edge effect), and its buttons sit together in one capsule. The
+/// page's Scaffold sets `extendBodyBehindAppBar: isLiquidGlass` and pads its
+/// scroll view with `pagePadding`, so the page starts below the bar.
+/// Anywhere else it's an ordinary [AppBar].
+class GlassAppBar extends AppBar {
+  GlassAppBar({
+    super.key,
+    super.leading,
+    super.automaticallyImplyLeading,
+    super.title,
+    List<Widget>? actions,
+    super.bottom,
+    Color? backgroundColor,
+    super.foregroundColor,
+    super.primary,
+    super.centerTitle,
+    super.titleSpacing,
+    super.toolbarHeight,
+  }) : super(
+          actions: isLiquidGlass && actions != null && actions.isNotEmpty
+              ? [GlassCapsule(children: actions), const SizedBox(width: 8)]
+              : actions,
+          backgroundColor: isLiquidGlass ? Colors.transparent : backgroundColor,
+          flexibleSpace: isLiquidGlass ? const GlassBackdrop() : null,
+          scrolledUnderElevation: isLiquidGlass ? 0 : null,
+          surfaceTintColor: isLiquidGlass ? Colors.transparent : null,
+          elevation: isLiquidGlass ? 0 : null,
+        );
+}
+
+/// The glass behind a bar: what scrolls under it, blurred, in the page's
+/// colour, fading out toward the content.
+class GlassBackdrop extends StatelessWidget {
+  const GlassBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    // Reduce Transparency, or increased contrast: a solid bar.
+    final solid = MediaQuery.highContrastOf(context);
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: solid
+                  ? [surface, surface]
+                  : [surface.withValues(alpha: 0.88), surface.withValues(alpha: 0.72), surface.withValues(alpha: 0.35)],
+              stops: solid ? null : const [0, 0.7, 1],
+            ),
+          ),
+          // Fills the bar: alone, a decoration takes no room.
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bar's buttons together on one piece of glass, as iOS 26 groups them.
+class GlassCapsule extends StatelessWidget {
+  final List<Widget> children;
+  const GlassCapsule({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Center(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: StadiumBorder(side: BorderSide(color: (dark ? Colors.white : Colors.black).withValues(alpha: dark ? 0.14 : 0.07))),
+          color: dark ? Colors.white.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.55),
+          shadows: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.3 : 0.06), blurRadius: 12, offset: const Offset(0, 2))],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          // Monochrome, as Apple's bars are: the content keeps the colour.
+          child: IconTheme.merge(
+            data: IconThemeData(color: theme.colorScheme.onSurface),
+            child: Row(mainAxisSize: MainAxisSize.min, children: children),
+          ),
+        ),
+      ),
+    );
+  }
+}

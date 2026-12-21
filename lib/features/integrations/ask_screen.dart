@@ -9,6 +9,7 @@ import '../home/today.dart';
 import '../zmanim/zman_catalog.dart';
 import 'assistant.dart';
 import 'widget_snapshot.dart';
+import '../../core/glass.dart';
 
 /// The answer to a spoken request ("Hey Google, when is sunset in Amud?"):
 /// opened by an App Action with the topic, or with the user's own words.
@@ -55,8 +56,9 @@ class AskScreen extends ConsumerWidget {
     final topics = picked == null ? AskTopic.values : [picked];
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(picked == null ? context.tr('Today at a glance') : context.tr('Ask Amud'))),
-      body: ListView(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(picked == null ? context.tr('Today at a glance') : context.tr('Ask Amud'))),
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, const EdgeInsets.all(16)),
         children: [
           if ((query ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('“$query”', style: theme.textTheme.bodyMedium)),
@@ -79,7 +81,7 @@ class AskScreen extends ConsumerWidget {
             child: Text(settings.location.name, style: theme.textTheme.bodySmall),
           ),
         ],
-      ),
+      )),
     );
   }
 }

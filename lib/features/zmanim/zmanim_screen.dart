@@ -16,6 +16,7 @@ import '../../core/theme.dart';
 import '../alerts/alert_editor.dart';
 import 'custom_zman_editor.dart';
 import 'zman_catalog.dart';
+import '../../core/glass.dart';
 
 final _zmanimDateProvider = StateProvider<PlainDate?>((ref) => null);
 final _showAllProvider = StateProvider<bool>((ref) => false);
@@ -59,16 +60,34 @@ class ZmanimScreen extends ConsumerWidget {
       }
     }
 
-    final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    // Each group in the order of the day, drawn as a line through it; today,
+    // a "now" mark sits before the first time still to come.
+    int byTime(DateTime? a, DateTime? b) => a == null ? (b == null ? 0 : 1) : b == null ? -1 : a.compareTo(b);
+    final grouped = {
       for (final g in ZmanGroup.values)
-        if (defs.any((d) => d.group == g)) ...[
+        if (defs.any((d) => d.group == g)) g: [for (final d in defs) if (d.group == g) d]..sort((a, b) => byTime(times[a.key], times[b.key])),
+    };
+    String? nowBefore;
+    var nowAtEnd = false;
+    if (isToday && !searching) {
+      final day = [for (final e in grouped.entries) if (e.key != ZmanGroup.shabbat) ...e.value];
+      nowBefore = day.where((d) => times[d.key]?.isAfter(now) ?? false).firstOrNull?.key;
+      nowAtEnd = nowBefore == null && day.isNotEmpty;
+    }
+    final lastDayGroup = grouped.keys.where((g) => g != ZmanGroup.shabbat).lastOrNull;
+    final nowRow = _NowRow(label: '${context.tr('Now')} · ${formatTime(now, loc, hour12: s.hour12)}');
+
+    final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final MapEntry(key: g, value: rows) in grouped.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
             child: Text(_groupName(context, g), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
           ),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: Column(children: [
-              for (final d in defs.where((d) => d.group == g))
+              for (final (i, d) in rows.indexed) ...[
+                if (d.key == nowBefore) nowRow,
                 _ZmanRow(
                   // The name in the interface language, the other one under it.
                   name: names.label(d.key),
@@ -80,8 +99,12 @@ class ZmanimScreen extends ConsumerWidget {
                   hour12: s.hour12,
                   isNext: d.key == nextKey,
                   passed: isToday && times[d.key] != null && times[d.key]!.isBefore(now),
+                  first: i == 0 && d.key != nowBefore,
+                  last: i == rows.length - 1 && !(nowAtEnd && g == lastDayGroup),
                   onTap: () => _zmanActions(context, ref, d.key, names.label(d.key)),
                 ),
+              ],
+              if (nowAtEnd && g == lastDayGroup) nowRow,
             ]),
           ),
         ],
@@ -105,8 +128,9 @@ class ZmanimScreen extends ConsumerWidget {
       ),
       if (customShown.isNotEmpty)
         Card(
+          clipBehavior: Clip.antiAlias,
           child: Column(children: [
-            for (final c in customShown)
+            for (final (i, c) in ([...customShown]..sort((a, b) => byTime(a.compute(z), b.compute(z)))).indexed)
               _ZmanRow(
                 name: c.name,
                 subtitle: c.describe(text),
@@ -115,6 +139,8 @@ class ZmanimScreen extends ConsumerWidget {
                 hour12: s.hour12,
                 isNext: false,
                 passed: isToday && (c.compute(z)?.isBefore(now) ?? false),
+                first: i == 0,
+                last: i == customShown.length - 1,
                 onTap: () => _zmanActions(context, ref, c.key, c.name, custom: c),
               ),
           ]),
@@ -125,10 +151,12 @@ class ZmanimScreen extends ConsumerWidget {
       _SunArcCard(z: z, loc: loc, now: isToday ? now : null, hour12: s.hour12),
       const SizedBox(height: 12),
       _SpecialTimes(date: date, hd: hd),
+      if (wide) ...[const SizedBox(height: 12), _ShkiahYear(date: date)],
     ]);
 
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('Zmanim')),
           Text(loc.getName() ?? '', style: theme.textTheme.bodySmall),
@@ -142,7 +170,7 @@ class ZmanimScreen extends ConsumerWidget {
           child: PageSearchBar(page: 'zmanim', hint: context.tr('Search zmanim')),
         ),
       ),
-      body: ListView(
+      body: Builder(builder: (context) => ListView(
         padding: pagePadding(context, EdgeInsets.fromLTRB(wide ? 32 : 16, 8, wide ? 32 : 16, 32)),
         children: [
           _DateNav(date: date, hd: hd, isToday: isToday),
@@ -178,6 +206,8 @@ class ZmanimScreen extends ConsumerWidget {
           else ...[
             side,
             list,
+            const SizedBox(height: 16),
+            _ShkiahYear(date: date),
           ],
           const SizedBox(height: 16),
           Text(
@@ -189,7 +219,7 @@ class ZmanimScreen extends ConsumerWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -298,6 +328,11 @@ class _ZmanRow extends StatelessWidget {
   final bool? hour12;
   final bool isNext;
   final bool passed;
+
+  /// The first and last on its card: the line through the day starts and
+  /// ends at their dots.
+  final bool first;
+  final bool last;
   final VoidCallback onTap;
   const _ZmanRow({
     required this.name,
@@ -308,6 +343,8 @@ class _ZmanRow extends StatelessWidget {
     required this.hour12,
     required this.isNext,
     required this.passed,
+    this.first = false,
+    this.last = false,
     required this.onTap,
   });
 
@@ -320,9 +357,27 @@ class _ZmanRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: isNext ? colors.todayFill : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Stack(children: [
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: _railWidth,
+            child: CustomPaint(
+              painter: _Rail(
+                state: passed ? _Dot.passed : (isNext ? _Dot.next : _Dot.coming),
+                first: first,
+                last: last,
+                done: theme.colorScheme.primary,
+                ahead: theme.colorScheme.outlineVariant,
+                next: colors.todayBar,
+                fill: theme.colorScheme.surfaceContainerLow,
+              ),
+            ),
+          ),
+          Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(_railWidth, 10, 16, 10),
         child: Row(children: [
-          if (isNext) Padding(padding: const EdgeInsets.only(right: 8), child: Icon(Icons.play_arrow, size: 16, color: colors.todayBar)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: theme.textTheme.bodyLarge?.copyWith(color: color, fontWeight: isNext ? FontWeight.w700 : null)),
@@ -333,9 +388,270 @@ class _ZmanRow extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                   color: color, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
         ]),
+          ),
+        ]),
       ),
     );
   }
+}
+
+/// The width the line through the day takes at the start of each row.
+const double _railWidth = 40;
+
+enum _Dot { passed, next, coming, now }
+
+/// One row's piece of the line through the day: the line, colored up to
+/// now, and the row's dot (filled once passed, ringed while to come).
+class _Rail extends CustomPainter {
+  final _Dot state;
+  final bool first, last;
+  final Color done, ahead, next, fill;
+  const _Rail({required this.state, required this.first, required this.last, required this.done, required this.ahead, required this.next, required this.fill});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final past = state == _Dot.passed;
+    final line = Paint()..strokeWidth = 2;
+    if (!first) canvas.drawLine(Offset(c.dx, 0), c, line..color = past || state == _Dot.now ? done : ahead);
+    if (!last) canvas.drawLine(c, Offset(c.dx, size.height), line..color = past ? done : ahead);
+    switch (state) {
+      case _Dot.passed:
+        canvas.drawCircle(c, 4, Paint()..color = done);
+      case _Dot.next:
+        canvas.drawCircle(c, 7, Paint()..color = next.withValues(alpha: 0.3));
+        canvas.drawCircle(c, 4.5, Paint()..color = next);
+      case _Dot.coming:
+        canvas.drawCircle(c, 4.5, Paint()..color = fill);
+        canvas.drawCircle(c, 4.5, Paint()..color = ahead..style = PaintingStyle.stroke..strokeWidth = 2);
+      case _Dot.now:
+        canvas.drawCircle(c, 5, Paint()..color = done);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Rail old) =>
+      old.state != state || old.first != first || old.last != last || old.done != done || old.ahead != ahead || old.next != next || old.fill != fill;
+}
+
+/// "Now · 10:32", between the times passed and those to come.
+class _NowRow extends StatelessWidget {
+  final String label;
+  const _NowRow({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return SizedBox(
+      height: 30,
+      child: Stack(children: [
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: _railWidth,
+          child: CustomPaint(
+            painter: _Rail(state: _Dot.now, first: false, last: false, done: color, ahead: theme.colorScheme.outlineVariant, next: color, fill: color),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: _railWidth, end: 16),
+          child: Row(children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: theme.textTheme.labelLarge?.copyWith(color: color)),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Container(height: 2, color: color.withValues(alpha: 0.5))),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Shkiah on every day of the Hebrew year: when it's earliest and latest,
+/// where today is, and how far it moves in the coming week.
+class _ShkiahYear extends ConsumerStatefulWidget {
+  final PlainDate date;
+  const _ShkiahYear({required this.date});
+
+  @override
+  ConsumerState<_ShkiahYear> createState() => _ShkiahYearState();
+}
+
+class _ShkiahYearState extends ConsumerState<_ShkiahYear> {
+  // Computed once per place and year, not on every tick of the clock.
+  Object? _key;
+  late List<DateTime?> _sunsets;
+  late int _start;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ref.watch(locationProvider);
+    final s = ref.watch(settingsProvider);
+    final year = HDate.fromAbs(widget.date.abs).getFullYear();
+    final key = (loc.getLatitude(), loc.getLongitude(), loc.getElevation(), loc.getTzid(), s.useElevation, year);
+    if (key != _key) {
+      _key = key;
+      _start = HDate(1, Months.tishrei, year).abs();
+      final end = HDate(1, Months.tishrei, year + 1).abs();
+      _sunsets = [for (var d = _start; d < end; d++) Zmanim(loc, PlainDate.fromAbs(d), s.useElevation).sunset()];
+    }
+    final theme = Theme.of(context);
+    final i = widget.date.abs - _start;
+    final today = i >= 0 && i < _sunsets.length ? _sunsets[i] : null;
+    final week = i + 7 < _sunsets.length ? _sunsets[i + 7] : null;
+    int minutes(DateTime t) {
+      final l = tz.TZDateTime.from(t, loc.tzLocation);
+      return l.hour * 60 + l.minute;
+    }
+    final change = today == null || week == null ? null : minutes(week) - minutes(today);
+    final hebrew = context.hebcalLocale;
+    // A month's name where each quarter of the year begins.
+    final months = [
+      for (final m in [Months.tishrei, Months.tevet, Months.nisan, Months.tamuz])
+        (HDate(1, m, year).abs() - _start, Locale.gettext(getMonthName(m, year), hebrew).replaceAll("'", '’')),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(context.tr('Shkiah through the year'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+          if (change != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                change == 0
+                    ? context.tr('About the same in a week')
+                    : context.tr(change > 0 ? '{n} min later in a week' : '{n} min earlier in a week', {'n': change.abs()}),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 120,
+            child: CustomPaint(
+              painter: _YearCurve(
+                minutes: [for (final t in _sunsets) t == null ? null : minutes(t)],
+                today: i,
+                color: theme.colorScheme.primary,
+                grid: theme.colorScheme.outlineVariant,
+                mark: SiddurColors.of(context).todayBar,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          LayoutBuilder(builder: (context, c) {
+            // Under where each month begins, shrinking rather than overlapping.
+            final quarter = c.maxWidth / 4;
+            return SizedBox(
+              height: 18 * MediaQuery.textScalerOf(context).scale(1),
+              child: Stack(children: [
+                for (final (at, name) in months)
+                  // Left to right as the curve is, in any language.
+                  Positioned(
+                    left: c.maxWidth * at / _sunsets.length,
+                    width: quarter,
+                    top: 0,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(name, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+                    ),
+                  ),
+              ]),
+            );
+          }),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(spacing: 16, runSpacing: 4, children: [
+              for (final (label, pick) in [
+                ('Earliest {time}', (int a, int b) => a < b),
+                ('Latest {time}', (int a, int b) => a > b),
+              ])
+                if (_extreme(pick) case final t?)
+                  Text(context.tr(label, {'time': keepTogether(formatTime(t, loc, hour12: s.hour12))}), style: theme.textTheme.bodySmall),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  DateTime? _extreme(bool Function(int, int) better) {
+    final loc = ref.read(locationProvider);
+    DateTime? best;
+    int? at;
+    for (final t in _sunsets) {
+      if (t == null) continue;
+      final l = tz.TZDateTime.from(t, loc.tzLocation);
+      final m = l.hour * 60 + l.minute;
+      if (at == null || better(m, at)) {
+        best = t;
+        at = m;
+      }
+    }
+    return best;
+  }
+}
+
+/// Shkiah's clock time across the year, later times higher. A day the
+/// clocks change shows as a step; today is a dot on the line.
+class _YearCurve extends CustomPainter {
+  final List<int?> minutes;
+  final int today;
+  final Color color, grid, mark;
+  const _YearCurve({required this.minutes, required this.today, required this.color, required this.grid, required this.mark});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final known = minutes.whereType<int>();
+    if (known.isEmpty) return;
+    final lo = known.reduce(math.min) - 10, hi = known.reduce(math.max) + 10;
+    double x(int i) => size.width * i / math.max(1, minutes.length - 1);
+    double y(int m) => size.height * (1 - (m - lo) / (hi - lo));
+    final g = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (final q in [0.0, 0.5, 1.0]) {
+      canvas.drawLine(Offset(0, size.height * q), Offset(size.width, size.height * q), g);
+    }
+    final path = Path();
+    var open = false;
+    int? prev;
+    for (var i = 0; i < minutes.length; i++) {
+      final m = minutes[i];
+      // Break the line where the clocks change, rather than draw a cliff.
+      if (m == null || (prev != null && (m - prev).abs() > 30)) open = false;
+      if (m != null) {
+        final p = Offset(x(i), y(m));
+        open ? path.lineTo(p.dx, p.dy) : path.moveTo(p.dx, p.dy);
+        open = true;
+      }
+      prev = m;
+    }
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+    if (today >= 0 && today < minutes.length && minutes[today] != null) {
+      final p = Offset(x(today), y(minutes[today]!));
+      canvas.drawLine(Offset(p.dx, 0), Offset(p.dx, size.height), Paint()..color = mark.withValues(alpha: 0.5)..strokeWidth = 1.5);
+      canvas.drawCircle(p, 6, Paint()..color = mark);
+      canvas.drawCircle(p, 6, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_YearCurve old) => old.minutes != minutes || old.today != today || old.color != color || old.mark != mark || old.grid != grid;
 }
 
 /// The day's sky: its colors follow the sun from alot through netz,

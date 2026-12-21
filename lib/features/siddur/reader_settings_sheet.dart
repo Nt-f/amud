@@ -15,6 +15,7 @@ import 'versions_screen.dart';
 /// What a [JumpDetail] puts in the reader's jump bar.
 String jumpDetailHint(JumpDetail d) => switch (d) {
       JumpDetail.keyPoints => 'Shema, Shemoneh Esrei, Hallel, the Torah reading',
+      JumpDetail.parts => 'Each part of the service: Pesukei DeZimra, the blessings of the Shema, the Amidah, Tachanun',
       JumpDetail.sections => 'Each prayer in the service: Tallit, Tefillin, Modeh Ani, each psalm and blessing',
     };
 
@@ -133,6 +134,7 @@ class _ReaderSettings extends ConsumerWidget {
           ChoiceBar<JumpDetail>(
             options: [
               (JumpDetail.keyPoints, context.tr('Key points'), null),
+              (JumpDetail.parts, context.tr('Main sections'), null),
               (JumpDetail.sections, context.tr('Every section'), null),
             ],
             selected: s.jumpDetail,

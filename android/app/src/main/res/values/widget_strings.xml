@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget gallery's names for Amud's widgets (in the phone's language;
+     what a widget shows follows the app's). -->
+<resources>
+    <string name="widget_today">Amud · Today</string>
+    <string name="widget_today_desc">Hebrew date, the day\'s times on a bar, and this time\'s service</string>
+    <string name="widget_next_zman">Amud · Next zman</string>
+    <string name="widget_next_zman_desc">A live countdown to the next zman</string>
+    <string name="widget_shabbat">Amud · Shabbat</string>
+    <string name="widget_shabbat_desc">Candle lighting and havdalah</string>
+    <string name="widget_omer">Amud · Omer and holidays</string>
+    <string name="widget_omer_desc">Tonight\'s Omer count, or the days to the next holiday</string>
+    <string name="widget_learning">Amud · Daily learning</string>
+    <string name="widget_learning_desc">Daf Yomi and the rest of today\'s learning</string>
+</resources>

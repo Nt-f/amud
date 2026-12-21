@@ -16,9 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hebcal/hebcal.dart';
 
-/// The jump bar's points, reading [node] of [book] on a Tuesday with
+/// The jump bar's points, reading [node] of [book] on a Tuesday (or [date]) with
 /// [settings]; "| " marks one set off as a new part.
-Future<List<String>> _chips(WidgetTester t, AppSettings settings, {String node = 'Weekday/Shacharit', String book = 'Siddur Ashkenaz'}) async {
+Future<List<String>> _chips(WidgetTester t, AppSettings settings, {String node = 'Weekday/Shacharit', String book = 'Siddur Ashkenaz', HDate? date}) async {
   t.view.physicalSize = const Size(360, 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -34,7 +34,7 @@ Future<List<String>> _chips(WidgetTester t, AppSettings settings, {String node =
   // An ordinary Tuesday: 16 Cheshvan 5787, 27 October 2026.
   final tuesday = HDate(16, Months.cheshvan, 5787);
   expect(tuesday.getDay(), 2);
-  c.read(readerDateProvider.notifier).state = tuesday;
+  c.read(readerDateProvider.notifier).state = date ?? tuesday;
   await t.runAsync(() async {
     await c.read(bookIndexProvider(book).future);
     await c.read(versionSelectionProvider(book).future);
@@ -74,6 +74,89 @@ void main() {
     }
   });
 
+  test('JumpPicker: parts, with the key points inside them, and no Kaddish', () {
+    List<String> pick(JumpDetail d, List<(String, int, bool)> headings) {
+      final p = JumpPicker(d);
+      return [
+        for (final (i, (en, level, leaf)) in headings.indexed)
+          if (p.pick(en, en, level: level, leaf: leaf, row: i) case final j?) '${j.part ? '| ' : ''}${j.en}',
+      ];
+    }
+
+    const shacharit = [
+      ('Shacharit', 0, false),
+      ('Preparatory Prayers', 1, false),
+      ('Modeh Ani', 2, true),
+      ('Korbanot', 2, false),
+      ('Ketoret', 3, true),
+      ('Pesukei Dezimra', 1, false),
+      ('Ashrei', 2, true),
+      ('Half Kaddish', 2, true),
+      ('Blessings of the Shema', 1, false),
+      ('First Blessing before Shema', 2, true),
+      ('Shema', 2, true),
+      ('Amidah', 1, false),
+      ('Healing', 2, true),
+      ('Post Amidah', 1, false),
+      ('Tachanun', 2, false),
+      ('Nefilat Apayim', 3, true),
+      ('Torah Reading', 1, false),
+      ('Removing the Torah from Ark', 2, false),
+      ("Mourner's Kaddish", 1, true),
+      ('Alenu', 1, true),
+    ];
+    expect(pick(JumpDetail.keyPoints, shacharit), ['Pesukei DeZimra', 'Shema', 'Shemoneh Esrei', 'Tachanun', 'Torah reading', 'Aleinu']);
+    expect(pick(JumpDetail.parts, shacharit),
+        ['Preparatory Prayers', 'Pesukei Dezimra', 'Blessings of the Shema', 'Shema', 'Amidah', 'Post Amidah', 'Tachanun', 'Torah Reading', 'Alenu']);
+    // The Shema chip goes to the Shema, not the blessing before it.
+    final parts = JumpPicker(JumpDetail.parts);
+    final rows = {
+      for (final (i, (en, level, leaf)) in shacharit.indexed)
+        if (parts.pick(en, en, level: level, leaf: leaf, row: i) case final j?) j.en: j.row,
+    };
+    expect(shacharit[rows['Shema']!].$1, 'Shema');
+    expect(shacharit[rows['Tachanun']!].$1, 'Tachanun');
+    expect(pick(JumpDetail.sections, shacharit), [
+      'Preparatory Prayers', 'Modeh Ani', 'Korbanot', '| Pesukei Dezimra', 'Ashrei', 'Half Kaddish', '| Blessings of the Shema',
+      'First Blessing before Shema', 'Shema',
+      '| Amidah', 'Healing', '| Post Amidah', 'Tachanun', '| Torah Reading', 'Removing the Torah from Ark', "Mourner's Kaddish", 'Alenu',
+    ]);
+  });
+
+  testWidgets('or the main sections of the service', (t) async {
+    final parts = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts));
+    expect(parts, ['Preparatory Prayers', 'Pesukei Dezimra', 'Blessings of the Shema', 'Shema', 'Amidah', 'Post Amidah', 'Tachanun',
+        'Concluding Prayers', 'Aleinu']);
+  });
+
+  testWidgets('Sefard: the main sections, without each Kaddish between them', (t) async {
+    final sefard = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts),
+        book: 'Siddur Sefard', node: 'Weekday Shacharit');
+    expect(sefard, containsAllInOrder(['Korbanot', 'Pesukei Dezimra', 'Shema', 'Amidah', 'Tachanun', 'Song of the Day', 'Aleinu']));
+    expect(sefard.where((p) => p.contains('Kaddish')), isEmpty);
+    expect(sefard, isNot(contains('Healing')));
+  });
+
+  testWidgets('on Rosh Chodesh: Hallel and Musaf once each, at every detail', (t) async {
+    var rc = HDate(1, Months.kislev, 5787);
+    if (rc.getDay() == 6) rc = HDate(30, Months.cheshvan, 5787);
+    final parts = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts),
+        date: rc);
+    expect(parts, containsAllInOrder(['Amidah', 'Hallel', 'Torah Reading', 'Musaf for Rosh Chodesh', 'Aleinu']));
+    expect(parts.where((p) => p.contains('Musaf')), hasLength(1));
+  });
+
+  testWidgets('on Rosh Chodesh, every section: nothing twice in a row', (t) async {
+    var rc = HDate(1, Months.kislev, 5787);
+    if (rc.getDay() == 6) rc = HDate(30, Months.cheshvan, 5787);
+    final every = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.sections),
+        date: rc);
+    expect(every, containsAllInOrder(['Hallel', 'Musaf for Rosh Chodesh', 'Kedushah', 'Barchi Nafshi']));
+    for (var i = 1; i < every.length; i++) {
+      expect(every[i].replaceFirst('| ', ''), isNot(every[i - 1].replaceFirst('| ', '')), reason: every[i]);
+    }
+  });
+
   testWidgets('the jump bar offers the key points', (t) async {
     final key = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false));
     expect(key, containsAllInOrder(['Pesukei DeZimra', 'Shema', 'Shemoneh Esrei', 'Aleinu']));
@@ -98,6 +181,10 @@ void main() {
     expect(every, isNot(contains('Barchi Nafshi')));
     expect(every, isNot(contains('Birkat Hagomel')));
     expect(every.length, greaterThan(40));
+    // Not the pieces inside a section: the Korbanot is one place.
+    expect(every, contains('Korbanot'));
+    expect(every, isNot(contains('Ketoret')));
+    expect(every, isNot(contains('Nefilat Apayim')));
   });
 
   testWidgets('every psalm of Pesukei DeZimra, opened by itself, without dividers', (t) async {

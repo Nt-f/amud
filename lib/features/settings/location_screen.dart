@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/analytics.dart';
+import '../../core/glass.dart';
 
 bool _inIsrael(double lat, double lon) => lat > 29.45 && lat < 33.35 && lon > 34.2 && lon < 35.9;
 
@@ -69,7 +70,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
     final cities = Location.classicCities()..sort((a, b) => a.getName()!.compareTo(b.getName()!));
     final filtered = cities.where((c) => c.getName()!.toLowerCase().contains(_query.toLowerCase())).toList();
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Location'))),
+      appBar: GlassAppBar(title: Text(context.tr('Location'))),
       body: ListView(children: [
         Padding(
           padding: const EdgeInsets.all(16),

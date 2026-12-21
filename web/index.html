@@ -84,11 +84,14 @@
       });
       // A new deployment's worker takes over as soon as it has cached
       // everything; reload once so the page runs the new version instead of
-      // the cached one it started with. (Skipped on the very first install,
-      // and at most once a minute so a misbehaving worker can't loop.)
-      var hadController = !!navigator.serviceWorker.controller, reloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!hadController || reloading) return;
+      // the cached one it started with. Never in front of the reader: while
+      // the page is showing, the reload waits until it's hidden (another
+      // tab, the home screen, the phone locked). (Skipped on the very first
+      // install, and at most once a minute so a misbehaving worker can't
+      // loop.)
+      var hadController = !!navigator.serviceWorker.controller, reloading = false, pending = false;
+      function reloadNow() {
+        if (reloading) return;
         try {
           var last = +sessionStorage.getItem('sw-reload') || 0;
           if (Date.now() - last < 60000) return;
@@ -96,6 +99,14 @@
         } catch (e) {}
         reloading = true;
         window.location.reload();
+      }
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) return;
+        if (document.visibilityState === 'hidden') reloadNow();
+        else pending = true;
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (pending && document.visibilityState === 'hidden') reloadNow();
       });
     }
     // The splash plays while the app loads. As soon as the app's first

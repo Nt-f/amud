@@ -32,6 +32,85 @@ const keyPoints = [
   return null;
 }
 
+/// Picks the jump bar's places from a service's headings, in order, at a
+/// [JumpDetail]:
+///
+/// - [JumpDetail.keyPoints]: the first heading of each [keyPoints] kind.
+/// - [JumpDetail.parts]: each part of the service (a heading right under its
+///   title: Pesukei DeZimra, the Amidah, Aleinu), and the key points inside
+///   them by their own name (Shema in the blessings of the Shema, Tachanun
+///   after the Amidah). A key point named like the part it is (the Torah
+///   reading) isn't listed twice, nor a part inside an addition for today
+///   (the Amidah in Musaf), and a Kaddish isn't a part.
+/// - [JumpDetail.sections]: each section and the sections in it, two levels
+///   deep (each psalm and blessing), not the pieces inside those (each
+///   passage of the Korbanot, each step of taking out the Torah).
+///
+/// Additions for today (Hallel on Rosh Chodesh) are listed at every detail
+/// above key points. Feed it the headings in book order; it remembers what
+/// it has listed.
+class JumpPicker {
+  final JumpDetail detail;
+  JumpPicker(this.detail);
+
+  final _seen = <String>{};
+  bool _any = false;
+
+  /// The place for a heading titled [en]/[he] at [level] (0 is the title of
+  /// what's open, 1 a part of it) that starts at [row], or null if it isn't
+  /// one at this detail. [leaf] is a heading with no sections under it;
+  /// [inserted] marks an addition for today.
+  JumpPoint? pick(String en, String he, {required int level, required bool leaf, required int row, bool inserted = false}) {
+    if (en.trim().isEmpty) return null;
+    final point = keyPointFor(en);
+    switch (detail) {
+      case JumpDetail.keyPoints:
+        // The title itself counts when it holds sections (Musaf's page).
+        if (!inserted && level == 0 && leaf) return null;
+        if (point == null || !_seen.add(point.$1)) return null;
+        return _add(JumpPoint(point.$1, point.$2, row: row));
+      case JumpDetail.parts:
+        if (!inserted && level <= 0) return null;
+        if (inserted || level == 1) {
+          // Each Kaddish between the parts is a stop, not a part.
+          if (!inserted && _kaddish.hasMatch(en)) return null;
+          // An addition for today is its key point (Musaf for Rosh Chodesh
+          // is Musaf), so the part inside it (Musaf's Amidah) isn't another.
+          if (!inserted && point != null && _seen.contains(point.$1)) return null;
+          if (point != null && (inserted || _same(point.$1, en))) _seen.add(point.$1);
+          return _add(JumpPoint(en, he, row: row));
+        }
+        // Inside a part, only a section that is the key point (Shema), not
+        // one that mentions it (First Blessing before Shema).
+        if (point == null || !_startsWith(point.$1, en) || !_seen.add(point.$1)) return null;
+        return _add(JumpPoint(point.$1, point.$2, row: row));
+      case JumpDetail.sections:
+        if (!inserted && (level <= 0 || level > 2)) return null;
+        // A part of the service (Pesukei DeZimra, not a psalm in it) is set
+        // off from the sections before it.
+        final part = _any && !inserted && level == 1 && !leaf;
+        return _add(JumpPoint(en, he, row: row, part: part));
+    }
+  }
+
+  JumpPoint _add(JumpPoint p) {
+    _any = true;
+    return p;
+  }
+
+  static final _kaddish = RegExp('kaddish', caseSensitive: false);
+
+  /// Whether [title] begins with the [keyPoints] entry named [en].
+  static bool _startsWith(String en, String title) {
+    for (final (name, _, re) in keyPoints) {
+      if (name == en) return RegExp(re, caseSensitive: false).firstMatch(title)?.start == 0;
+    }
+    return false;
+  }
+
+  static bool _same(String a, String b) => a.toLowerCase().replaceAll(RegExp('[^a-z]'), '') == b.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+}
+
 /// A place in the reader's list ([row]), or a part of today's davening
 /// printed elsewhere ([elsewhere], which opens it). With every section in
 /// the bar, [part] marks where a new part of the service begins (Pesukei

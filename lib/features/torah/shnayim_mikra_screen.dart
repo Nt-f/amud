@@ -23,6 +23,7 @@ import '../settings/font_gallery_screen.dart';
 import 'shnayim_mikra.dart';
 import 'torah_library.dart';
 import 'torah_settings.dart';
+import '../../core/glass.dart';
 
 String _day(BuildContext context, int aliyah) =>
     context.tr(const ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'][aliyah - 1]);
@@ -98,7 +99,7 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
     final reading = widget.parsha == null ? week?.reading : ParshaReading.of(widget.parsha!.split('-'));
     final theme = Theme.of(context);
     if (reading == null) {
-      return Scaffold(appBar: AppBar(title: Text(context.tr('Shnayim Mikra'))), body: Center(child: Text(context.tr('No reading today'))));
+      return Scaffold(appBar: GlassAppBar(title: Text(context.tr('Shnayim Mikra'))), body: Center(child: Text(context.tr('No reading today'))));
     }
     final name = reading.parsha.join('-');
     final year = widget.year ?? week?.shabbat.getFullYear() ?? ref.watch(todaySnapshotProvider).hdate.getFullYear();
@@ -1005,14 +1006,15 @@ class _ProgressState extends ConsumerState<ShnayimMikraProgressScreen> {
     final thisWeek = week != null && week.shabbat.getFullYear() == year ? week.reading.parsha.join('-') : null;
 
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Shnayim Mikra · {year}', {'year': heUi ? gematriya(year % 1000) : '$year'})),
         actions: [
           IconButton(tooltip: context.tr('Previous'), icon: const Icon(Icons.chevron_left), onPressed: () => setState(() => _year = year - 1)),
           IconButton(tooltip: context.tr('Next'), icon: const Icon(Icons.chevron_right), onPressed: () => setState(() => _year = year + 1)),
         ],
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
         Card(
           color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
           child: Padding(
@@ -1042,7 +1044,7 @@ class _ProgressState extends ConsumerState<ShnayimMikraProgressScreen> {
             },
             onOpen: () => context.push(Uri(path: '/torah/shnayim-mikra', queryParameters: {'parsha': r.parsha.join('-'), 'year': '$year'}).toString()),
           ),
-      ]),
+      ])),
     );
   }
 }

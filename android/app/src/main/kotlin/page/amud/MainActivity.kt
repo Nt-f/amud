@@ -72,6 +72,10 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "setReaderDnd" -> result.success(setReaderDnd(call.arguments == true))
                 "hevcDecoder" -> result.success(hasHardwareHevc())
+                // The wallpaper's accent colour, for the "From my wallpaper" theme.
+                "wallpaperColor" -> result.success(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent1_500) else null
+                )
                 // A flip phone: no touch screen, driven by its keypad.
                 "keypadDevice" -> result.success(
                     !packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN) ||

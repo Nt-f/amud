@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Next zman: a ring that fills toward it, a live countdown in it, and its name and time. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/widget_background">
+    <FrameLayout android:layout_width="96dp" android:layout_height="96dp">
+        <ProgressBar android:id="@+id/widget_ring" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:max="1000" android:progressDrawable="@drawable/widget_ring" />
+        <Chronometer android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/widget_text" />
+    </FrameLayout>
+    <TextView android:id="@+id/widget_zman" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center" android:textSize="13sp" android:textColor="@color/widget_text" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/widget_accent" android:maxLines="1" />
+</LinearLayout>

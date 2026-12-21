@@ -11,6 +11,7 @@ import '../zmanim/zman_catalog.dart';
 import 'alert_editor.dart';
 import 'alerts.dart';
 import '../../core/l10n.dart';
+import '../../core/glass.dart';
 
 class AlertsScreen extends ConsumerWidget {
   const AlertsScreen({super.key});
@@ -32,13 +33,14 @@ class AlertsScreen extends ConsumerWidget {
     );
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Zman alerts'))),
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Zman alerts'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showAlertEditor(context, ref),
         icon: const Icon(Icons.add_alert),
         label: Text(context.tr('New alert')),
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 96)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 96)), children: [
         if (!backend.firesWhenClosed)
           Card(
             margin: const EdgeInsets.all(16),
@@ -109,7 +111,7 @@ class AlertsScreen extends ConsumerWidget {
             label: Text(context.tr('Reschedule now')),
           ),
         ),
-      ]),
+      ])),
     );
   }
 }

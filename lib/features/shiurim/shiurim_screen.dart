@@ -6,6 +6,7 @@ import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import 'shiurim_data.dart';
 import 'shiurim_settings.dart';
+import '../../core/glass.dart';
 
 const _flOz = 29.5735295625;
 
@@ -75,7 +76,8 @@ class _ShiurimScreenState extends ConsumerState<ShiurimScreen> {
     final s = ref.watch(shiurimSettingsProvider);
     final followed = length.opinions!.firstWhere((o) => o.id == s.follow);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(
         title: Text(context.tr('Shiurim')),
         actions: [
           IconButton(
@@ -86,7 +88,7 @@ class _ShiurimScreenState extends ConsumerState<ShiurimScreen> {
           IconButton(tooltip: context.tr('Settings'), icon: const Icon(Icons.tune), onPressed: () => _showSettings(context)),
         ],
       ),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 8, 12, 32)), children: [
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 8, 12, 32)), children: [
         SegmentedButton<bool>(
           segments: [
             ButtonSegment(value: false, label: Text(context.tr('Common shiurim')), icon: const Icon(Icons.star_outline)),
@@ -108,7 +110,7 @@ class _ShiurimScreenState extends ConsumerState<ShiurimScreen> {
           child: Text(context.tr('These are published opinions, for reference. Ask your rav how to act.'),
               style: Theme.of(context).textTheme.bodySmall),
         ),
-      ]),
+      ])),
     );
   }
 }
@@ -406,8 +408,9 @@ class ShiurimSourcesScreen extends StatelessWidget {
           subtitle: Text(text, textDirection: TextDirection.ltr),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Where these come from'))),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Where these come from'))),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
         para(context.tr(
             "The units come from the Gemara, in fixed ratios: an amah is six tefachim, a revi'is a quarter of a log, and so on. "
             'What the poskim differ on is how big the base unit is today. The converter takes each posek\'s size for an amah, '
@@ -430,7 +433,7 @@ class ShiurimSourcesScreen extends StatelessWidget {
             if (c.id != 'mil' && c.id != 'pras') source('${_name(context, c.en, c.he)}: ${_name(context, r.en, r.he)}', r.source),
         heading(context.tr('Credits')),
         para(credits),
-      ]),
+      ])),
     );
   }
 }

@@ -195,6 +195,43 @@ void main() {
     },
   );
 
+  test('widgets get every word in the reader’s language and spelling', () {
+    final zone = const AppSettings().location.toLocation().tzLocation;
+    // A Friday morning in Teves.
+    final now = tz.TZDateTime(zone, 2026, 12, 18, 10, 0);
+    Map<String, Object?> at(AppSettings s) => activeWidgetEntry(
+        buildWidgetTimeline(s, ZmanResolver(const [], ashkenazi: s.ashkenaziSpelling, hebrew: s.uiLanguage != UiLanguage.en), now), now)!;
+    final en = at(const AppSettings(ashkenaziSpelling: false));
+    expect(en['service'], 'shacharit');
+    expect(en['serviceLabel'], 'Shacharit');
+    expect([for (final d in en['dayTimes'] as List) (d as Map)['label']], ['Alot', 'Netz', 'Chatzot', 'Shkiah', 'Tzeit']);
+    expect(en['prevZmanAt'] as num, lessThan(now.millisecondsSinceEpoch));
+    expect(en['nextZmanAt'] as num, greaterThan(now.millisecondsSinceEpoch));
+    expect(en['candleTime'], isNotEmpty);
+    expect(en['havdalahAt'] as num, greaterThan(en['candleLightingAt'] as num));
+    expect(en['countdown'], matches(RegExp(r'^Tu BiShvat in \d+ days$')));
+    expect((en['learning'] as List), isNotEmpty);
+
+    final ashkenazi = at(const AppSettings(ashkenaziSpelling: true));
+    expect(ashkenazi['serviceLabel'], 'Shacharis');
+    expect(ashkenazi['parsha'], 'Parshas Vayigash');
+    expect([for (final d in ashkenazi['dayTimes'] as List) (d as Map)['label']], ['Alos', 'Netz', 'Chatzos', 'Shkiah', 'Tzeis']);
+
+    for (final lang in [UiLanguage.he, UiLanguage.yi]) {
+      final timeline = buildWidgetTimeline(AppSettings(uiLanguage: lang, ashkenaziSpelling: false), ZmanResolver(const [], hebrew: true), now);
+      final e = activeWidgetEntry(timeline, now)!;
+      final words = [
+        ...(timeline['labels'] as Map).values,
+        e['serviceLabel'], e['parsha'], e['countdown'],
+        for (final d in e['dayTimes'] as List) (d as Map)['label'],
+        for (final l in e['learning'] as List) (l as Map)['title'],
+      ];
+      for (final w in words) {
+        expect(w as String, isNot(matches(RegExp('[A-Za-z]{3}'))), reason: '$lang: $w');
+      }
+    }
+  });
+
   test('Hebrew anniversary rules handle Adar and variable month lengths', () {
     final birthday = PersonalDate(
       id: '1',

@@ -10,6 +10,7 @@ import '../../core/sync/settings_file.dart';
 import '../../core/sync/sync_codec.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/sync/sync_transport.dart';
+import '../../core/glass.dart';
 
 /// Settings → Advanced → Sync between devices.
 class SyncScreen extends ConsumerStatefulWidget {
@@ -135,8 +136,9 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     Widget pad(Widget w) => Padding(padding: const EdgeInsets.all(16), child: w);
     final error = _message ?? s.error;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Sync between devices'))),
-      body: ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
+      extendBodyBehindAppBar: isLiquidGlass,
+      appBar: GlassAppBar(title: Text(context.tr('Sync between devices'))),
+      body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
         pad(Text(
           context.tr('Keeps your reading and display settings the same on all your devices. It is end-to-end encrypted: the server only holds scrambled data it cannot read, and there is no account.'),
           style: theme.textTheme.bodyMedium,
@@ -270,7 +272,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             style: theme.textTheme.bodySmall,
           )),
         ]),
-      ]),
+      ])),
     );
   }
 }
