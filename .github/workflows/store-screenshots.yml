@@ -48,7 +48,8 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
       - run: flutter pub get
-      - run: flutter build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+      # The watch app makes Flutter ask which simulator it's building for.
+      - run: xcrun simctl bootstatus "$UDID" -b && flutter -d "$UDID" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
       - name: Capture
         run: |
           xcrun simctl bootstatus "$UDID" -b
