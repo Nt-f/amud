@@ -54,8 +54,14 @@ jobs:
         run: |
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
-          xcrun simctl status_bar "$UDID" override --time "2027-02-08T09:41:00-05:00" --dataNetwork wifi --wifiMode active \
-            --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+          # A full date also sets the iPad's, to match the scenes (9:41 in
+          # New York); a simulator that refuses it gets the time alone.
+          for t in 2027-02-08T14:41:00.000Z 2027-02-08T14:41:00Z 9:41; do
+            if xcrun simctl status_bar "$UDID" override --time "$t" --dataNetwork wifi --wifiMode active \
+              --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100; then
+              echo "status bar: $t"; break
+            fi
+          done
           bash tool/store/capture_screens.sh "$UDID" primary "$PWD/shots/raw" --page "${{ inputs.page }}"
           ls -l shots/raw
       - name: Caption
