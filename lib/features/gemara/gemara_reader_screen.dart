@@ -413,7 +413,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
           ]),
           // On a narrow phone the link, then Reader mode, the bookmark, text
           // settings and the video wait in a menu.
-          actions: fitBarActions(context, title, spare: [if (videoUnit != null) ...[5, 4, 2, 3, 1] else ...[4, 3, 1, 2]], [
+          actions: fitBarActions(context, title, subtitle: views.firstWhere((v) => v.$1 == view).$3, spare: [if (videoUnit != null) ...[5, 4, 2, 3, 1] else ...[4, 3, 1, 2]], [
             BarTool.custom(PopupMenuButton<GemaraView>(
               tooltip: context.tr('View'),
               icon: Icon(views.firstWhere((v) => v.$1 == view).$2),

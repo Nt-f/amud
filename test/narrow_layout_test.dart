@@ -24,6 +24,7 @@ import 'package:amud/features/siddur/meein_shalosh_screen.dart';
 import 'package:amud/features/siddur/reader_choices.dart';
 import 'package:amud/features/siddur/reader_screen.dart';
 import 'package:amud/features/torah/shnayim_mikra.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -725,5 +726,38 @@ void main() {
     ));
     expect(t.getRect(find.text('Zmanim')).top, greaterThanOrEqualTo(4));
     expect(t.getRect(find.text('New York')).bottom, lessThanOrEqualTo(60));
+  });
+
+  // On an iPhone 18 Pro's 402dp the capsule cut Birchas Hamazon to
+  // "Birchas Ha…". (The test font is wider, so a shorter name stands in.)
+  testWidgets("a glass bar leaves room for the prayer's name", (t) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    t.view.physicalSize = const Size(402, 874);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(const AppSettings(), Brightness.light),
+      home: Builder(builder: (context) => Scaffold(
+        appBar: GlassAppBar(leading: const BackButton(), title: const Text('Shacharis'), actions: fitBarActions(context, 'Shacharis', spare: const [1, 0, 2], [
+          for (var i = 0; i < 4; i++) BarTool(tooltip: '$i', icon: const Icon(Icons.link), onPressed: () {}),
+        ])),
+      )),
+    ));
+    final p = t.renderObject<RenderParagraph>(find.descendant(of: find.text('Shacharis'), matching: find.byType(RichText)));
+    expect(p.didExceedMaxLines, isFalse);
+    expect(p.size.width, greaterThanOrEqualTo(p.getMaxIntrinsicWidth(double.infinity) - 0.5));
+  });
+
+  testWidgets('the status bar is dark on light glass bars, light on dark ones', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      for (final b in Brightness.values) {
+        expect(buildTheme(const AppSettings(), b).appBarTheme.systemOverlayStyle,
+            b == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light);
+      }
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }

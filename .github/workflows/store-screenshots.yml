@@ -54,7 +54,7 @@ jobs:
         run: |
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
-          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active \
+          xcrun simctl status_bar "$UDID" override --time "2027-02-08T09:41:00-05:00" --dataNetwork wifi --wifiMode active \
             --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
           bash tool/store/capture_screens.sh "$UDID" primary "$PWD/shots/raw" --page "${{ inputs.page }}"
           ls -l shots/raw

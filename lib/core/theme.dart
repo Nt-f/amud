@@ -259,6 +259,9 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
       // A navigation bar's title: 17pt semibold, centered.
       appBarTheme: apple
           ? base.appBarTheme.copyWith(
+              // A glass bar has no colour of its own, which an app bar takes
+              // for a dark one: it would write the clock in white.
+              systemOverlayStyle: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
               titleTextStyle: _appleStyle(base.textTheme.titleLarge!, 17, FontWeight.w600).copyWith(color: scheme.onSurface))
           : null,
       extensions: [
