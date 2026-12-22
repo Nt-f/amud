@@ -68,6 +68,26 @@ def state(v):
     return v['attributes'].get('appVersionState') or v['attributes'].get('appStoreState')
 
 
+def save_shots(locale, loc):
+    """Copies the listing's screenshots to old-shots/ (the workflow keeps
+    them as an artifact): some may be nowhere but at Apple."""
+    for s in call('GET', f'/v1/appStoreVersionLocalizations/{loc}/appScreenshotSets')['data']:
+        kind = s['attributes']['screenshotDisplayType']
+        folder = pathlib.Path('old-shots') / locale / kind
+        folder.mkdir(parents=True, exist_ok=True)
+        shots = call('GET', f"/v1/appScreenshotSets/{s['id']}/appScreenshots")['data']
+        for i, shot in enumerate(shots, 1):
+            a = shot['attributes']
+            img = a.get('imageAsset')
+            if not img:
+                sys.exit(f"No image to save for {a['fileName']}")
+            url = img['templateUrl'].format(w=img['width'], h=img['height'], f='png')
+            r = requests.get(url, timeout=120)
+            r.raise_for_status()
+            (folder / f"{i:02}-{pathlib.Path(a['fileName']).stem}.png").write_bytes(r.content)
+        print('  screenshots', kind, [x['attributes']['fileName'] for x in shots])
+
+
 def status():
     app = app_id()
     for v in versions(app):
@@ -78,9 +98,8 @@ def status():
         for loc in call('GET', f"/v1/appStoreVersions/{v[0]['id']}/appStoreVersionLocalizations")['data']:
             a = loc['attributes']
             print('locale', a['locale'], "| what's new:", bool(a.get('whatsNew')), '| description:', len(a.get('description') or ''))
-            for s in call('GET', f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")['data']:
-                n = len(call('GET', f"/v1/appScreenshotSets/{s['id']}/appScreenshots")['data'])
-                print('  screenshots', s['attributes']['screenshotDisplayType'], n)
+            print(a.get('whatsNew') or '')
+            save_shots(a['locale'], loc['id'])
     for s in call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 5})['data']:
         print('review submission', s['attributes'])
     for b in call('GET', '/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': 5, 'include': 'preReleaseVersion'})['data']:
@@ -88,10 +107,16 @@ def status():
         print('build', a['version'], a['processingState'], a['uploadedDate'], 'encryption:', a.get('usesNonExemptEncryption'))
 
 
-def whats_new(version):
-    """The release notes as plain text, their headings and bullets kept."""
-    text = (ROOT / f'release-notes/{version}.md').read_text()
-    text = re.sub(r'^#+\s*(.+)$', lambda m: m[1].upper(), text, flags=re.M)
+def whats_new(version, locale):
+    """The release notes as plain text, their headings and bullets kept; in
+    Hebrew for the Hebrew listing, from store/app-store/whats-new/."""
+    path = ROOT / f'release-notes/{version}.md'
+    if not locale.startswith('en'):
+        path = ROOT / f'store/app-store/whats-new/{version}.{locale}.md'
+        if not path.exists():
+            sys.exit(f'Write {path.relative_to(ROOT)} first: the {locale} listing needs its own words.')
+    text = path.read_text()
+    text = re.sub(r'^#+\s*(.+)$', lambda m: m[1], text, flags=re.M)
     text = re.sub(r'^- ', '• ', text, flags=re.M)
     return re.sub(r'\*\*|__|`', '', text).strip()[:4000]
 
@@ -157,6 +182,11 @@ def submit(version):
     blocking = [v for v in all_versions if v is not mine and state(v) not in EDITABLE | {'READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'REMOVED_FROM_SALE', 'DEVELOPER_REMOVED_FROM_SALE'}]
     if blocking:
         sys.exit('Another version is with Apple: ' + ', '.join(f"{v['attributes']['versionString']} {state(v)}" for v in blocking))
+    live = next((v for v in all_versions if v['attributes'].get('versionString') != version), None)
+    if live:
+        for loc in call('GET', f"/v1/appStoreVersions/{live['id']}/appStoreVersionLocalizations")['data']:
+            whats_new(version, loc['attributes']['locale'])  # stops here if one isn't written
+            save_shots(loc['attributes']['locale'], loc['id'])
     build = wait_for_build(app, version)
     if not mine:
         draft = next((v for v in all_versions if state(v) in EDITABLE), None)
@@ -172,7 +202,7 @@ def submit(version):
         name = loc['attributes']['locale']
         if not first:  # Apple takes no "what's new" for an app's first version
             call('PATCH', f"/v1/appStoreVersionLocalizations/{loc['id']}",
-                 data('appStoreVersionLocalizations', {'whatsNew': whats_new(version)}, id=loc['id']))
+                 data('appStoreVersionLocalizations', {'whatsNew': whats_new(version, name)}, id=loc['id']))
         print('locale', name, flush=True)
         if name.startswith('en'):
             upload_shots(loc['id'])

@@ -32,6 +32,12 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           VERSION: ${{ inputs.version }}
         run: python3 tool/store/app_store.py ${{ inputs.action }} ${VERSION:+"$VERSION"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: old-shots
+          path: old-shots
+          if-no-files-found: ignore
       - name: Google Play
         if: always() && inputs.action == 'status'
         env:
