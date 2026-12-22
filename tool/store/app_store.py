@@ -98,6 +98,7 @@ def status():
         for loc in call('GET', f"/v1/appStoreVersions/{v[0]['id']}/appStoreVersionLocalizations")['data']:
             a = loc['attributes']
             print('locale', a['locale'], "| what's new:", bool(a.get('whatsNew')), '| description:', len(a.get('description') or ''))
+            print('promotional text:', a.get('promotionalText'))
             print(a.get('whatsNew') or '')
             save_shots(a['locale'], loc['id'])
     for s in call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 5})['data']:
