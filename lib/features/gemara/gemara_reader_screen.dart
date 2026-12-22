@@ -87,6 +87,17 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
   /// Reader mode: taps step passage by passage (see [ReaderModeLayer]).
   bool _readerMode = false;
 
+  /// The height of the bars over the text (iOS 26: they float over it).
+  double _barsHeight = 0;
+
+  /// How far down the screen the text shows from, where the bars float
+  /// over it (iOS 26); 0 elsewhere. Passages scrolled to land below it.
+  double get _barsAlign {
+    if (!isLiquidGlass || !mounted) return 0;
+    final screen = MediaQuery.sizeOf(context).height;
+    return screen <= 0 ? 0 : ((focusMode.state ? MediaQuery.paddingOf(context).top : _barsHeight) / screen).clamp(0.0, 0.5);
+  }
+
   /// This unit's place in the day's learning, as a share of the bar along
   /// the top: a marked portion (Mishnah, Kitzur Yomi) fills all of it, each
   /// amud of today's Daf Yomi its half. Null when it isn't a day's learning.
@@ -158,7 +169,9 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
     }
     // Scrolled to the end of the unit with a day's portion in it.
     if (shown.any((p) => p.index == _count + 1 && p.itemLeadingEdge < 0.95)) _finishYomi();
-    final first = shown.where((p) => p.itemTrailingEdge > 0.05).map((p) => p.index).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+    // The first passage showing below the bars (iOS 26: they float over it).
+    final under = _barsAlign;
+    final first = shown.where((p) => p.itemTrailingEdge > under + 0.05).map((p) => p.index).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
     if (first == null) return;
     final seg = (first - 1).clamp(0, 9999);
     if (seg == _visible) return;
@@ -260,7 +273,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
     if (_onPage) {
       _showOnPage(from);
     } else {
-      _items.scrollTo(index: from + 1, duration: const Duration(milliseconds: 140), alignment: 0.12);
+      _items.scrollTo(index: from + 1, duration: const Duration(milliseconds: 140), alignment: 0.12 + _barsAlign);
     }
     analytics.event('reader_mode', {'reader': _kind, 'on': true});
   }
@@ -283,9 +296,9 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
     final item = target < _count ? target + 1 : _count + 1;
     if (!_items.isAttached) return;
     if (delta > 0) {
-      _items.scrollTo(index: item, duration: const Duration(milliseconds: 140), alignment: 0.12);
+      _items.scrollTo(index: item, duration: const Duration(milliseconds: 140), alignment: 0.12 + _barsAlign);
     } else {
-      _items.jumpTo(index: item, alignment: 0.12);
+      _items.jumpTo(index: item, alignment: 0.12 + _barsAlign);
     }
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(seconds: 2), _remember);
@@ -302,7 +315,8 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
     if (ys.isEmpty) return;
     final top = ys.reduce((a, b) => a < b ? a : b);
     final now = daf.localToGlobal(Offset(0, top)).dy;
-    final want = viewer.localToGlobal(Offset.zero).dy + viewer.size.height * 0.15;
+    // Below the bars, where they float over the page (iOS 26).
+    final want = viewer.localToGlobal(Offset.zero).dy + viewer.size.height * (0.15 + _barsAlign);
     final m = Matrix4.translationValues(0, want - now, 0)..multiply(_zoom.value);
     // Never above the top of the page.
     if (m.getTranslation().y > 0) m.setTranslationRaw(m.getTranslation().x, 0, 0);
@@ -351,7 +365,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
           _wordSegment = s;
           _word = delta > 0 ? 0 : n.tokens.length - 1;
         });
-        _items.scrollTo(index: s + 1, duration: const Duration(milliseconds: 250), alignment: 0.2);
+        _items.scrollTo(index: s + 1, duration: const Duration(milliseconds: 250), alignment: 0.2 + _barsAlign);
         return;
       }
     }
@@ -391,7 +405,8 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
       valueListenable: dafVideoIndex,
       builder: (context, _, _) {
         final videoUnit = video?.readyUnit;
-        return AppBar(
+        return GlassAppBar(
+          backdrop: false,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title),
             Text(views.firstWhere((v) => v.$1 == view).$3, style: theme.textTheme.bodySmall),
@@ -461,7 +476,8 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
               onNext: () => _step(1),
               onBackTwo: () => _step(-2),
               onExit: () => setState(() => _readerMode = false),
-              child: _reading(d, words, view, st),
+              // Its own context, under the bars' inset (ReaderFrame).
+              child: Builder(builder: (context) => _reading(context, d, words, view, st)),
             ),
       AsyncData() || AsyncError() => _failed(context),
       _ => const Center(child: CircularProgressIndicator()),
@@ -469,11 +485,13 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
 
     final wordSeg = _word == null || _wordSegment == null ? null : words?.at(_wordSegment!);
     return Scaffold(
-      body: Column(children: [
-        FocusModeBars(child: bar),
+      body: ReaderFrame(
+        onBarsHeight: (h) => _barsHeight = h,
+        bars: bar,
+        body: Column(children: [
         Expanded(
-          child: FocusModeBody(
-            child: Stack(fit: StackFit.expand, children: [
+          child: Builder(
+            builder: (context) => Stack(fit: StackFit.expand, children: [
               DoubleTapListener(
                 // In reader mode a double tap steps back instead.
                 onDoubleTap: _readerMode ? () {} : toggleFocusMode,
@@ -484,7 +502,8 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
                   child: body,
                 ),
               ),
-              if (_share != null) Positioned(top: 0, left: 0, right: 0, child: PortionProgressBar(progress: _progress)),
+              // Below the bars, where they float over the text (iOS 26).
+              if (_share != null) Positioned(top: ReaderInset.maybeOf(context) ?? 0, left: 0, right: 0, child: PortionProgressBar(progress: _progress)),
             ]),
           ),
         ),
@@ -498,6 +517,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
             onNext: () => _stepWord(words!, 1),
           ),
       ]),
+      ),
     );
   }
 
@@ -760,7 +780,7 @@ class _GemaraReaderScreenState extends ConsumerState<GemaraReaderScreen> with Fo
   }
 
   /// The reading views: a list of segments.
-  Widget _reading(DafText d, InterlinearUnit? words, GemaraView view, GemaraStyle st) {
+  Widget _reading(BuildContext context, DafText d, InterlinearUnit? words, GemaraView view, GemaraStyle st) {
     final width = MediaQuery.sizeOf(context).width;
     final gutter = width > 900 ? (width - 860) / 2 : 12.0;
     _count = d.length;

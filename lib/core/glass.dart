@@ -27,12 +27,15 @@ class GlassAppBar extends AppBar {
     super.centerTitle,
     super.titleSpacing,
     super.toolbarHeight,
+    // Off in a [ReaderFrame], whose glass is behind the bar and the strips
+    // below it together.
+    bool backdrop = true,
   }) : super(
           actions: isLiquidGlass && actions != null && actions.isNotEmpty
               ? [GlassCapsule(children: actions), const SizedBox(width: 8)]
               : actions,
           backgroundColor: isLiquidGlass ? Colors.transparent : backgroundColor,
-          flexibleSpace: isLiquidGlass ? const GlassBackdrop() : null,
+          flexibleSpace: isLiquidGlass && backdrop ? const GlassBackdrop() : null,
           scrolledUnderElevation: isLiquidGlass ? 0 : null,
           surfaceTintColor: isLiquidGlass ? Colors.transparent : null,
           elevation: isLiquidGlass ? 0 : null,
@@ -42,7 +45,10 @@ class GlassAppBar extends AppBar {
 /// The glass behind a bar: what scrolls under it, blurred, in the page's
 /// colour, fading out toward the content.
 class GlassBackdrop extends StatelessWidget {
-  const GlassBackdrop({super.key});
+  /// How much of the page's colour is left at the lower edge: a taller
+  /// sheet of glass, with text on it near that edge, keeps more.
+  final double fadeTo;
+  const GlassBackdrop({super.key, this.fadeTo = 0.35});
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +65,7 @@ class GlassBackdrop extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: solid
                   ? [surface, surface]
-                  : [surface.withValues(alpha: 0.88), surface.withValues(alpha: 0.72), surface.withValues(alpha: 0.35)],
+                  : [surface.withValues(alpha: 0.88), surface.withValues(alpha: 0.72), surface.withValues(alpha: fadeTo)],
               stops: solid ? null : const [0, 0.7, 1],
             ),
           ),
@@ -98,4 +104,18 @@ class GlassCapsule extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A strip under a bar (a reader's jump bar, its date): no colour of its
+/// own on the glass behind a reader's bars ([GlassBars], iOS 26); [color]
+/// anywhere else.
+Color glassStrip(BuildContext context, Color color) =>
+    context.dependOnInheritedWidgetOfExactType<GlassBars>() != null ? Colors.transparent : color;
+
+/// Marks the bars on a reader's glass (ReaderFrame), for [glassStrip].
+class GlassBars extends InheritedWidget {
+  const GlassBars({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(GlassBars oldWidget) => false;
 }

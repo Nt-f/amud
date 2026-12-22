@@ -34,9 +34,10 @@ import '../home/cards/card_frame.dart';
 
 /// Whether [window] is open on the Motzei Shabbat ending the week of
 /// [day], when Kiddush Levana is said: between nightfall and midnight.
-bool levanaOpenMotzeiShabbat(({DateTime start, DateTime end}) window, PlainDate day, Location loc, {required bool useElevation}) {
+bool levanaOpenMotzeiShabbat(({DateTime start, DateTime end}) window, PlainDate day, Location loc,
+    {required bool useElevation, ZmanimOpinion opinion = ZmanimOpinion.gra}) {
   final saturday = day.addDays(6 - day.dayOfWeek);
-  final nightfall = Zmanim(loc, saturday, useElevation).tzeit(8.5);
+  final nightfall = defaultTzeit(Zmanim(loc, saturday, useElevation), opinion);
   final sunday = saturday.addDays(1);
   final midnight = tz.TZDateTime(loc.tzLocation, sunday.year, sunday.month, sunday.day);
   return nightfall != null && window.start.isBefore(midnight) && window.end.isAfter(nightfall);
@@ -94,7 +95,7 @@ List<PlannedNotification> planSeasonalReminders(
         hd.next(),
         settings.minhagim.kiddushLevana3Days,
       );
-      final fire = z.tzeit(8.5);
+      final fire = defaultTzeit(z, settings.opinion);
       if (fire != null &&
           fire.isAfter(now) &&
           !fire.isBefore(window.start) &&
@@ -118,7 +119,7 @@ List<PlannedNotification> planSeasonalReminders(
       final window = levanaWindowAt(fire, loc, useElevation: settings.useElevation, threeDays: settings.minhagim.kiddushLevana3Days);
       if (fire.isAfter(now) &&
           fire.isBefore(window.start) &&
-          levanaOpenMotzeiShabbat(window, civil, loc, useElevation: settings.useElevation)) {
+          levanaOpenMotzeiShabbat(window, civil, loc, useElevation: settings.useElevation, opinion: settings.opinion)) {
         final opens = tz.TZDateTime.from(window.start, loc.tzLocation);
         out.add(
           PlannedNotification(
@@ -142,7 +143,7 @@ List<PlannedNotification> planSeasonalReminders(
       final day = omerDay(tonight);
       final rest = tonight.getDay() == 6 ||
           getHolidaysOnDate(tonight, settings.location.il).any((e) => e.hasFlag(Flags.chag));
-      final fire = z.tzeit(8.5);
+      final fire = defaultTzeit(z, settings.opinion);
       if (day > 0 && !rest && tonight.abs() != omerCounted && fire != null && fire.isAfter(now)) {
         out.add(
           PlannedNotification(

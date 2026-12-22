@@ -128,13 +128,15 @@ class SettingsScreen extends ConsumerWidget {
           AdaptiveNavTile(
             icon: Icons.auto_awesome_outlined,
             title: context.tr('Havdalah'),
-            subtitle: s.havdalahMins == null ? context.tr('Nightfall (8.5°)') : context.tr('{n} minutes after sunset', {'n': s.havdalahMins}),
+            subtitle: s.havdalahOffset == null ? context.tr('Nightfall (8.5°)') : context.tr('{n} minutes after sunset', {'n': s.havdalahOffset}),
             onTap: () async {
-              final v = await showAdaptivePicker<int>(context, title: context.tr('Havdalah'), selected: s.havdalahMins ?? 0, options: [
+              final v = await showAdaptivePicker<int>(context, title: context.tr('Havdalah'), selected: s.havdalahOffset ?? 0, options: [
                 (0, context.tr('Nightfall (8.5°)')),
                 for (final m in const [42, 50, 72]) (m, context.tr('{n} minutes', {'n': m})),
               ]);
-              if (v != null) set((x) => x.copyWith(havdalahMins: () => v == 0 ? null : v));
+              // Nightfall is kept as 0, chosen, where 50 minutes is the
+              // default (the New York area).
+              if (v != null) set((x) => x.copyWith(havdalahMins: () => v));
             },
           ),
           AdaptiveNavTile(

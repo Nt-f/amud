@@ -549,11 +549,22 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
     if (_scroll.hasClients && _scroll.position.maxScrollExtent > 0 && _scroll.position.extentAfter < 24) _finish();
   }
 
+  /// The height of the bars over the text (iOS 26: they float over it).
+  double _barsHeight = 0;
+
+  /// How far down the screen the text shows from, where the bars float
+  /// over it (iOS 26); 0 elsewhere. A se'if scrolled to lands below it.
+  double get _barsAlign {
+    if (!isLiquidGlass || !mounted) return 0;
+    final screen = MediaQuery.sizeOf(context).height;
+    return screen <= 0 ? 0 : ((focusMode.state ? MediaQuery.paddingOf(context).top : _barsHeight) / screen).clamp(0.0, 0.5);
+  }
+
   void _showSeif(int i, {required bool animate}) {
     if (i < 0 || i >= _keys.length) return;
     final ctx = _keys[i].currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(ctx, alignment: 0.12, duration: animate ? const Duration(milliseconds: 140) : Duration.zero);
+    Scrollable.ensureVisible(ctx, alignment: 0.12 + _barsAlign, duration: animate ? const Duration(milliseconds: 140) : Duration.zero);
   }
 
   void _startReader(int from) {
@@ -589,7 +600,7 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
       final ctx = _keys[from - 1].currentContext;
       if (ctx == null) return;
       _scrolled = true;
-      Scrollable.ensureVisible(ctx, alignment: 0.05, duration: const Duration(milliseconds: 300));
+      Scrollable.ensureVisible(ctx, alignment: 0.05 + _barsAlign, duration: const Duration(milliseconds: 300));
     });
   }
 
@@ -642,7 +653,8 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
             go(siman);
           };
 
-    final bar = AppBar(
+    final bar = GlassAppBar(
+        backdrop: false,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(heUi ? 'סימן ${gematriya(widget.siman)}' : '${context.tr('Siman')} ${widget.siman}'),
           Text(heUi || book.titlesEn[i].isEmpty ? book.titlesHe[i] : book.titlesEn[i],
@@ -662,11 +674,10 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
 
     // Double-tap for focus mode, as in the siddur: the bars slide away.
     return Scaffold(
-      body: Column(children: [
-        FocusModeBars(child: bar),
-        Expanded(
-          child: FocusModeBody(
-            child: DoubleTapListener(
+      body: ReaderFrame(
+        onBarsHeight: (h) => _barsHeight = h,
+        bars: bar,
+        body: DoubleTapListener(
               // In reader mode a double tap steps back instead.
               onDoubleTap: _readerMode ? () {} : toggleFocusMode,
               child: PageSwipe(
@@ -677,7 +688,8 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
               onNext: () => _step(1),
               onBackTwo: () => _step(-2),
               onExit: () => setState(() => _readerMode = false),
-              child: SingleChildScrollView(
+              // Its own context, under the bars' inset (ReaderFrame).
+              child: Builder(builder: (context) => SingleChildScrollView(
         controller: _scroll,
         padding: pagePadding(context, EdgeInsets.symmetric(horizontal: ts.gutter(MediaQuery.sizeOf(context).width, min: 16)).copyWith(top: 8, bottom: 24)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -756,13 +768,11 @@ class _TorahReaderScreenState extends ConsumerState<TorahReaderScreen> with Focu
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
           ],
         ]),
-              ),
+              )),
               ),
               ),
             ),
-          ),
-        ),
-      ]),
+      ),
     );
   }
 }

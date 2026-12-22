@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:siddur_engine/siddur_engine.dart';
 
 import '../../core/fonts.dart';
+import '../../core/glass.dart';
 import '../../core/keypad.dart';
 import '../../core/l10n.dart';
 import '../../core/providers.dart';
@@ -148,13 +149,25 @@ class _MeeinShaloshScreenState extends ConsumerState<MeeinShaloshScreen> {
                   builder: (context, c) => CustomScrollView(
                     controller: _scroll,
                     slivers: [
+                      // On iOS 26 the bar stays, glass over the text
+                      // scrolling under it.
                       SliverAppBar(
-                        floating: true,
-                        snap: true,
+                        floating: !isLiquidGlass,
+                        snap: !isLiquidGlass,
+                        pinned: isLiquidGlass,
+                        backgroundColor: isLiquidGlass ? Colors.transparent : null,
+                        surfaceTintColor: isLiquidGlass ? Colors.transparent : null,
+                        scrolledUnderElevation: isLiquidGlass ? 0 : null,
+                        flexibleSpace: isLiquidGlass ? const GlassBackdrop() : null,
                         title: Text(context.tr("Me'ein Shalosh")),
                         actions: [
                           if (_ate.isNotEmpty)
-                            IconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
+                            isLiquidGlass
+                                ? GlassCapsule(children: [
+                                    IconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
+                                  ])
+                                : IconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
+                          if (isLiquidGlass && _ate.isNotEmpty) const SizedBox(width: 8),
                         ],
                       ),
                       SliverPadding(

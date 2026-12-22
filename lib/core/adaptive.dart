@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'focus_mode.dart';
 import 'keypad.dart';
 import 'l10n.dart';
 import 'search.dart';
@@ -407,7 +408,10 @@ EdgeInsets pagePadding(BuildContext context, EdgeInsets padding) => isLiquidGlas
         // In a page that scrolls under its floating glass bar (GlassAppBar),
         // the page starts below the bar: [context] is then inside that
         // page's Scaffold, whose top inset is the bar's height.
-        top: padding.top + ((Scaffold.maybeOf(context)?.widget.extendBodyBehindAppBar ?? false) ? MediaQuery.paddingOf(context).top : 0),
+        // In a reader, below the bars floating over its text (ReaderFrame).
+        top: padding.top +
+            (ReaderInset.maybeOf(context) ??
+                ((Scaffold.maybeOf(context)?.widget.extendBodyBehindAppBar ?? false) ? MediaQuery.paddingOf(context).top : 0)),
         bottom: padding.bottom + MediaQuery.paddingOf(context).bottom)
     : padding;
 

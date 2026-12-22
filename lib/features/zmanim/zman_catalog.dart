@@ -71,6 +71,8 @@ final List<ZmanDef> builtInZmanim = [
       opinion: '7.083°', defaultFor: {ZmanimOpinion.gra, ZmanimOpinion.mga}),
   ZmanDef('tzeit8_5', 'Nightfall (3 small stars)', 'צאת הכוכבים (8.5°)', ZmanGroup.evening, (z) => z.tzeit(8.5), opinion: '8.5°', defaultFor: {ZmanimOpinion.gra}),
   ZmanDef('tzeit6_45', 'Nightfall (R. Tucazinsky)', 'צאת הכוכבים (6.45°)', ZmanGroup.evening, (z) => z.tzeit(6.45), opinion: '6.45°'),
+  // The New York area's tzeis (see defaultZmanim).
+  ZmanDef('tzeit50', 'Nightfall (50 min)', 'צאת הכוכבים (50 דק׳)', ZmanGroup.evening, (z) => z.sunsetOffset(50, true), opinion: '50 min'),
   ZmanDef('tzeit72', 'Nightfall (Rabbeinu Tam, 72 min)', 'צאת הכוכבים ר״ת', ZmanGroup.evening, (z) => z.tzeit72(),
       opinion: '72 min', defaultFor: {ZmanimOpinion.mga}),
   // hebcal's chatzotNight is the midnight before its date (in the early
@@ -78,6 +80,17 @@ final List<ZmanDef> builtInZmanim = [
   ZmanDef('chatzotNight', 'Midnight (Chatzot HaLailah)', 'חצות הלילה', ZmanGroup.night,
       (z) => Zmanim(z.gloc, z.plainDate.addDays(1), z.useElevation).chatzotNight(), defaultFor: _all),
 ];
+
+/// The zmanim listed when the user hasn't chosen: those of their opinion,
+/// with, in the New York area ([inNewYorkArea]), tzeis at 50 minutes after
+/// sunset in place of the angles (Baal HaTanya keeps its own).
+List<ZmanDef> defaultZmanim(AppSettings s) {
+  final ny = s.opinion != ZmanimOpinion.baalHatanya && inNewYorkArea(s.location.latitude, s.location.longitude);
+  return [
+    for (final z in builtInZmanim)
+      if (ny && z.key == 'tzeit50' || z.defaultFor.contains(s.opinion) && !(ny && (z.key == 'tzeit7_083' || z.key == 'tzeit8_5'))) z
+  ];
+}
 
 final Map<String, ZmanDef> builtInByKey = {for (final z in builtInZmanim) z.key: z};
 

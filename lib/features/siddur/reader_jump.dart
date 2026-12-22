@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/glass.dart';
 import '../../core/settings.dart';
 import '../../core/titles.dart';
 import 'prayer_catalog.dart';
@@ -157,7 +158,7 @@ class _ReaderJumpBarState extends ConsumerState<ReaderJumpBar> {
     if (_keys.length != widget.points.length) _keys = [for (final _ in widget.points) GlobalKey()];
     final hebrew = context.prayerTitleIsHebrew(s);
     return Material(
-      color: theme.colorScheme.surface,
+      color: glassStrip(context, theme.colorScheme.surface),
       child: SizedBox(
         height: 48,
         // Every chip is built (not lazily), so any can be scrolled into view.

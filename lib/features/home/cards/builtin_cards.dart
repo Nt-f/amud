@@ -239,7 +239,7 @@ class _HebrewDateCard extends ConsumerWidget {
 List<String> _keysFor(CardConfig cfg, AppSettings s) {
   final keys = (cfg.settings['keys'] as List?)?.cast<String>() ?? const [];
   if (keys.isNotEmpty) return keys;
-  return [for (final z in builtInZmanim) if (z.defaultFor.contains(s.opinion)) z.key];
+  return [for (final z in defaultZmanim(s)) z.key];
 }
 
 class _NextZmanCard extends ConsumerWidget {
@@ -371,7 +371,7 @@ class _CandlesCard extends ConsumerWidget {
       il: s.location.il,
       candlelighting: true,
       candleLightingMins: s.candleLightingMins,
-      havdalahMins: s.havdalahMins,
+      havdalahMins: s.havdalahOffset,
       noHolidays: true,
       useElevation: s.useElevation,
       hour12: s.hour12,

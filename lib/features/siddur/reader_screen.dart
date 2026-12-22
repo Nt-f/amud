@@ -145,6 +145,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
   /// change the mark.
   bool _jumping = false;
 
+  /// The height of the bars over the text (iOS 26: they float over it).
+  double _barsHeight = 0;
+
+  /// Where the text shows from, as a fraction of the screen: the bars'
+  /// lower edge on iOS 26, where they float over it (the status bar's, in
+  /// focus mode); the top elsewhere. A key point scrolled to lands there.
+  double get _topAlign {
+    if (!isLiquidGlass || !mounted) return 0;
+    final screen = MediaQuery.sizeOf(context).height;
+    if (screen <= 0) return 0;
+    return ((focusMode.state ? MediaQuery.paddingOf(context).top : _barsHeight) / screen).clamp(0.0, 0.5);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -160,7 +173,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
 
   void _track() {
     if (_jumping) return;
-    final visible = _positions.itemPositions.value.where((p) => p.itemTrailingEdge > 0.02);
+    final under = _topAlign;
+    final visible = _positions.itemPositions.value.where((p) => p.itemTrailingEdge > under + 0.02);
     if (visible.isEmpty) return;
     final top = visible.map((p) => p.index).reduce((a, b) => a < b ? a : b);
     var active = -1;
@@ -180,7 +194,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
     _active.value = _jumps.indexOf(p);
     _jumping = true;
     _scroll
-        .scrollTo(index: p.row!, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic)
+        .scrollTo(index: p.row!, alignment: _topAlign, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic)
         .whenComplete(() => _jumping = false);
   }
 
@@ -224,7 +238,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
     final theme = Theme.of(context);
 
     final title = node == null ? context.term(widget.book) : context.prayerTitle(s, node.en, node.he);
-    final bar = AppBar(
+    final bar = GlassAppBar(
+        backdrop: false,
         title: Builder(builder: (context) {
           final heTitle = context.prayerTitleIsHebrew(s);
           final sub = node == null ? null : context.prayerSubtitle(s, node.en, node.he);
@@ -305,7 +320,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
           const SingleActivator(LogicalKeyboardKey.enter): toggleFocusMode,
           const CharacterActivator('#'): () => _textSize(0.1),
           const CharacterActivator('*'): () => _textSize(-0.1),
-          const SingleActivator(LogicalKeyboardKey.digit0): () { if (_scroll.isAttached) _scroll.jumpTo(index: 0); },
+          const SingleActivator(LogicalKeyboardKey.digit0): () { if (_scroll.isAttached) _scroll.jumpTo(index: 0, alignment: _topAlign); },
         },
       },
       // The reader's widgets read this book's settings (its font).
@@ -315,46 +330,40 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
       title: title,
       items: () => _keypadMenu(context, date, next: next, previous: previous),
       child: Scaffold(
-      body: Column(children: [
+      body: ReaderFrame(
+        onBarsHeight: (h) => _barsHeight = h,
         // Focus mode: the bars slide up out of view; the text keeps clear
         // of the status bar.
-        FocusModeBars(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            bar,
-            if (showJumps)
-              ValueListenableBuilder(
-                valueListenable: _active,
-                builder: (context, active, _) => ReaderJumpBar(points: _jumps, active: active < _jumps.length ? active : -1, onTap: _jump),
-              ),
-            DayBanner(date: date, picked: picked != null),
-          ]),
-        ),
-        Expanded(
-          child: Stack(children: [
-            Positioned.fill(child: FocusModeBody(
-            child: DoubleTapListener(
-              onDoubleTap: _doubleTap,
-              // A service with the bar of its parts along the top (Shacharit)
-              // doesn't swipe to the next section; the links at its end lead
-              // on.
-              child: PageSwipe(
-                onNext: showJumps ? null : next,
-                onPrevious: showJumps ? null : previous,
-                // Keep the text (and the place in it) while a changed setting or
-                // choice re-resolves it.
-                child: items.when(
-                  skipLoadingOnReload: true,
-                  skipLoadingOnRefresh: true,
-                  loading: adaptiveProgress,
-                  error: (e, st) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('$e'))),
-                  data: (_) => _listView(context, built!.rows, node),
-                ),
-              ),
+        bars: Column(mainAxisSize: MainAxisSize.min, children: [
+          bar,
+          if (showJumps)
+            ValueListenableBuilder(
+              valueListenable: _active,
+              builder: (context, active, _) => ReaderJumpBar(points: _jumps, active: active < _jumps.length ? active : -1, onTap: _jump),
             ),
-            )),
-          ]),
+          DayBanner(date: date, picked: picked != null),
+        ]),
+        body: DoubleTapListener(
+          onDoubleTap: _doubleTap,
+          // A service with the bar of its parts along the top (Shacharit)
+          // doesn't swipe to the next section; the links at its end lead
+          // on.
+          child: PageSwipe(
+            onNext: showJumps ? null : next,
+            onPrevious: showJumps ? null : previous,
+            // Keep the text (and the place in it) while a changed setting or
+            // choice re-resolves it.
+            child: items.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
+              loading: adaptiveProgress,
+              error: (e, st) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('$e'))),
+              // Its own context, under the bars' inset (ReaderFrame).
+              data: (_) => Builder(builder: (context) => _listView(context, built!.rows, node)),
+            ),
+          ),
         ),
-      ]),
+      ),
     )))),
     );
   }
@@ -411,7 +420,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
     // Back from the first part: what's above it (Birchot HaShachar).
     if (!forward && at >= 0) {
       _active.value = -1;
-      _scroll.jumpTo(index: 0);
+      _scroll.jumpTo(index: 0, alignment: _topAlign);
     }
   }
 
@@ -428,7 +437,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
       KeypadMenuItem(context.tr('Text settings'), icon: Icons.text_fields, () => showReaderSettings(context, widget.book)),
       KeypadMenuItem(context.tr('Date'), icon: Icons.event, () => pickReaderDate(context, ref, date)),
       KeypadMenuItem(context.tr('Why today?'), icon: Icons.help_outline, () => openDayGuide(context, date)),
-      KeypadMenuItem(context.tr('Back to top'), icon: Icons.vertical_align_top, key: '0', () { if (_scroll.isAttached) _scroll.jumpTo(index: 0); }),
+      KeypadMenuItem(context.tr('Back to top'), icon: Icons.vertical_align_top, key: '0', () { if (_scroll.isAttached) _scroll.jumpTo(index: 0, alignment: _topAlign); }),
       for (final (i, p) in _jumps.indexed)
         KeypadMenuItem(context.prayerTitle(s, p.en, p.he), icon: p.elsewhere == null ? Icons.subdirectory_arrow_right : Icons.open_in_new,
             key: i < 9 ? '${i + 1}' : null, () => _jump(p)),
@@ -437,7 +446,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
 
   void _pageOffset(int direction) {
     if (!_scroll.isAttached) return;
-    _offsetScroll.animateScroll(offset: direction * MediaQuery.sizeOf(context).height * 0.8,
+    // Not counting what the bars cover, where they float over the text.
+    final screen = MediaQuery.sizeOf(context).height;
+    _offsetScroll.animateScroll(offset: direction * screen * (1 - _topAlign) * 0.8,
         duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
   }
 
@@ -1097,7 +1108,7 @@ class DayBanner extends ConsumerWidget {
     final theme = Theme.of(context);
     final labels = context.uiLanguage == UiLanguage.en ? ctx.labels.map(context.term).toList() : ctx.labelsHe;
     return Material(
-      color: theme.colorScheme.surfaceContainer,
+      color: glassStrip(context, theme.colorScheme.surfaceContainer),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(children: [

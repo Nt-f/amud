@@ -29,6 +29,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:amud/features/zmanim/zmanim_screen.dart';
 import 'package:amud/core/glass.dart';
+import 'package:amud/core/focus_mode.dart';
+import 'package:amud/features/integrations/hachama_reader.dart';
 import 'package:amud/features/settings/settings_screen.dart' show PaletteChip;
 import 'package:hebcal/hebcal.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -310,6 +312,50 @@ void main() {
     expect(above.top, 8);
     expect(inside.top, 8);
     expect(inside.bottom, 34);
+  });
+
+  group('on iOS 26 a reader\'s bars float over its text on one sheet of glass', () {
+    setUp(() => debugLiquidGlass = true);
+    tearDown(() => debugLiquidGlass = null);
+
+    Rect bars(WidgetTester t) => t.getRect(find.byType(GlassBars));
+
+    testWidgets('Birkat HaChama: the text starts below them, and focus mode hides them', (t) async {
+      final c = await _phone(t, 360, 1.3, _ny(2026, 12, 18, 10), const HachamaReader());
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(find.descendant(of: find.byType(ReaderFrame), matching: find.byType(GlassBackdrop)), findsNWidgets(2));
+      expect(t.getRect(find.byType(ListView)).top, 0);
+      final first = find.descendant(of: find.byType(ListView), matching: find.byType(Text)).first;
+      expect(t.getRect(first).top, greaterThanOrEqualTo(bars(t).bottom));
+      final before = t.getRect(first).top;
+      c.read(focusModeProvider.notifier).state = true;
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      // The text keeps its place; the bars slide away above it.
+      expect(t.getRect(first).top, before);
+      expect(t.getRect(find.byType(GlassBars)).bottom, lessThanOrEqualTo(0));
+    });
+
+    testWidgets("Gemara: the bar's buttons on a capsule, on the frame's glass alone", (t) async {
+      await _phone(t, 320, 1.3, _ny(2026, 10, 19, 12), const GemaraReaderScreen(tractate: 'Bekhorot', amud: '31a'));
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(find.descendant(of: find.byType(GlassBars), matching: find.byType(GlassCapsule)), findsOneWidget);
+      // The bar has no glass of its own: one sheet behind it, not two.
+      expect(find.descendant(of: find.byType(GlassBars), matching: find.byType(GlassBackdrop)), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+    });
+
+    testWidgets("Me'ein Shalosh: the bar stays, glass over the text", (t) async {
+      await _phone(t, 360, 1.3, _ny(2026, 11, 3, 12), const MeeinShaloshScreen(), height: 780);
+      expect(t.takeException(), isNull);
+      expect(find.byType(GlassBackdrop), findsOneWidget);
+      final bar = t.widget<SliverAppBar>(find.byType(SliverAppBar));
+      expect(bar.pinned, isTrue);
+      expect(bar.floating, isFalse);
+    });
   });
 
   for (final (width, scale) in [(360.0, 1.3), (320.0, 1.3)]) {

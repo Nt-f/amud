@@ -45,7 +45,7 @@ class ZmanimScreen extends ConsumerWidget {
     final searching = !query.isEmpty;
     final defs = searching
         ? [for (final d in builtInZmanim) if (query.matches([names.name(d.key), d.en, d.he, d.opinion])) d]
-        : [for (final d in builtInZmanim) if (showAll || d.defaultFor.contains(s.opinion)) d];
+        : showAll ? builtInZmanim : defaultZmanim(s);
     final text = AppText.of(context);
     final customShown = searching ? [for (final c in custom) if (query.matches([c.name, c.describe(text)])) c] : custom;
     final times = {for (final d in defs) d.key: d.compute(z)};
@@ -148,7 +148,7 @@ class ZmanimScreen extends ConsumerWidget {
     ]);
 
     final side = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _SunArcCard(z: z, loc: loc, now: isToday ? now : null, hour12: s.hour12),
+      _SunArcCard(z: z, loc: loc, now: isToday ? now : null, hour12: s.hour12, opinion: s.opinion),
       const SizedBox(height: 12),
       _SpecialTimes(date: date, hd: hd),
       if (wide) ...[const SizedBox(height: 12), _ShkiahYear(date: date)],
@@ -664,7 +664,8 @@ class _SunArcCard extends StatefulWidget {
   final Location loc;
   final DateTime? now;
   final bool? hour12;
-  const _SunArcCard({required this.z, required this.loc, required this.now, required this.hour12});
+  final ZmanimOpinion opinion;
+  const _SunArcCard({required this.z, required this.loc, required this.now, required this.hour12, required this.opinion});
 
   @override
   State<_SunArcCard> createState() => _SunArcCardState();
@@ -697,7 +698,7 @@ class _SunArcCardState extends State<_SunArcCard> with SingleTickerProviderState
     final rise = z.sunrise();
     final set = z.sunset();
     final alot = z.alotHaShachar();
-    final tzeit = z.tzeit();
+    final tzeit = defaultTzeit(z, widget.opinion);
     final theme = Theme.of(context);
     final sky = _Sky.at(now ?? (rise != null && set != null ? rise.add(set.difference(rise) ~/ 2) : null), alot: alot, rise: rise, set: set, tzeit: tzeit);
     final dayLen = rise != null && set != null ? set.difference(rise) : null;
@@ -1025,7 +1026,7 @@ class _SpecialTimes extends ConsumerWidget {
       il: s.location.il,
       candlelighting: true,
       candleLightingMins: s.candleLightingMins,
-      havdalahMins: s.havdalahMins,
+      havdalahMins: s.havdalahOffset,
       useElevation: s.useElevation,
       molad: true,
       hour12: s.hour12,

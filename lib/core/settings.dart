@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,6 +68,25 @@ class SavedLocation {
         il: j['il'] == true,
       );
 }
+
+/// Whether a place is in the New York area: within 120 km of Manhattan,
+/// as far as Lakewood, Monsey, Kiryas Joel and Stamford. Its luchos put
+/// tzeis (and Havdalah) at 50 minutes after sunset, and so does Amud there
+/// unless the user picks otherwise.
+bool inNewYorkArea(double latitude, double longitude) {
+  const lat0 = 40.7128, lon0 = -74.0060, km = 120.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(latitude - lat0), dLon = rad(longitude - lon0);
+  final a = math.pow(math.sin(dLat / 2), 2) + math.cos(rad(lat0)) * math.cos(rad(latitude)) * math.pow(math.sin(dLon / 2), 2);
+  return 6371 * 2 * math.asin(math.sqrt(a)) <= km;
+}
+
+/// Tzeis hakochavim as Amud uses it by default (reminders at nightfall, the
+/// day's arc): 50 minutes after sunset in the New York area
+/// ([inNewYorkArea]), the sun 8.5° below the horizon elsewhere and for Baal
+/// HaTanya ([opinion]), whose own times Chabad's luach keeps there too.
+DateTime? defaultTzeit(Zmanim z, ZmanimOpinion opinion) =>
+    opinion != ZmanimOpinion.baalHatanya && inNewYorkArea(z.gloc.latitude, z.gloc.longitude) ? z.sunsetOffset(50, true) : z.tzeit(8.5);
 
 enum TextLayout { sideBySide, interleaved, hebrewOnly, translationOnly }
 
@@ -154,6 +174,8 @@ class AppSettings {
   final bool useElevation;
   final bool? hour12;
   final int candleLightingMins;
+  /// Minutes after sunset; 0 is nightfall (8.5°) chosen, null the default
+  /// ([havdalahOffset]).
   final int? havdalahMins;
   final ZmanimOpinion opinion;
 
@@ -348,6 +370,15 @@ class AppSettings {
     this.keypadNav = KeypadNav.auto,
     this.expandedSettings = const ['location'],
   });
+
+  /// Havdalah for hebcal's calendar: minutes after sunset, or null for
+  /// nightfall (8.5°). Left unset, it's 50 minutes in the New York area
+  /// ([inNewYorkArea]) and nightfall elsewhere and for Baal HaTanya.
+  int? get havdalahOffset => switch (havdalahMins) {
+        0 => null,
+        null => opinion != ZmanimOpinion.baalHatanya && inNewYorkArea(location.latitude, location.longitude) ? 50 : null,
+        final m => m,
+      };
 
   AppSettings copyWith({
     SavedLocation? location,

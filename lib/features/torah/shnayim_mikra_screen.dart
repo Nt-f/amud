@@ -119,7 +119,8 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
 
     final text = ref.watch(shnayimMikraProvider(name));
 
-    final bar = AppBar(
+    final bar = GlassAppBar(
+      backdrop: false,
       title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(context.tr('Shnayim Mikra'), overflow: TextOverflow.ellipsis),
         Text(renderParshaName(reading.parsha, context.hebcalLocale), style: theme.textTheme.bodySmall),
@@ -210,14 +211,14 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
     };
 
     return Scaffold(
-      body: Column(children: [
-        FocusModeBars(child: bar),
+      body: ReaderFrame(
+        bars: Column(mainAxisSize: MainAxisSize.min, children: [
+        bar,
         // The seven aliyot by day: today's and the finished ones marked.
         // The one open is only filled, without the chip's own check, so a
         // check always means done. A long press checks a day off or clears
         // it, as the button at the aliyah's end does.
-        FocusModeBars(
-          child: SingleChildScrollView(
+        SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
             child: Row(children: [
@@ -248,10 +249,10 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
                 ),
             ]),
           ),
-        ),
+        ]),
         // In reader mode a double tap steps back instead.
-        Expanded(child: FocusModeBody(child: DoubleTapListener(onDoubleTap: _readerMode ? () {} : toggleFocusMode, child: body))),
-      ]),
+        body: DoubleTapListener(onDoubleTap: _readerMode ? () {} : toggleFocusMode, child: body),
+      ),
     );
   }
 }
@@ -332,6 +333,9 @@ class _AliyahState extends ConsumerState<_Aliyah> {
   /// a verse is within its paragraph.
   final _spansOf = <Verse, Set<GestureRecognizer>>{};
   final _scroll = ScrollController();
+
+  /// How much of the text the bars cover where they float over it (iOS 26).
+  double _inset = 0;
   final _unitKeys = <GlobalKey>[];
   final _footerKey = GlobalKey();
 
@@ -403,14 +407,16 @@ class _AliyahState extends ConsumerState<_Aliyah> {
       if (!mounted) return;
       final spans = _spansOf[v];
       final at = spans == null ? null : _firstLineOf(ctx.findRenderObject(), spans);
+      // Below the bars, where they float over the text (iOS 26).
+      final below = _scroll.hasClients && _scroll.position.viewportDimension > 0 ? _inset / _scroll.position.viewportDimension : 0.0;
       if (at == null) {
-        Scrollable.ensureVisible(ctx, alignment: 0.12, duration: duration);
+        Scrollable.ensureVisible(ctx, alignment: 0.12 + below, duration: duration);
         return;
       }
       final viewport = RenderAbstractViewport.maybeOf(at.$1);
       if (viewport == null || !_scroll.hasClients) return;
       final p = _scroll.position;
-      final to = viewport.getOffsetToReveal(at.$1, 0.12, rect: at.$2).offset.clamp(p.minScrollExtent, p.maxScrollExtent);
+      final to = viewport.getOffsetToReveal(at.$1, 0.12 + below, rect: at.$2).offset.clamp(p.minScrollExtent, p.maxScrollExtent);
       duration == Duration.zero ? _scroll.jumpTo(to) : _scroll.animateTo(to, duration: duration, curve: Curves.easeOut);
     });
   }
@@ -645,8 +651,10 @@ class _AliyahState extends ConsumerState<_Aliyah> {
       _ => null,
     };
     final gutter = ts.gutter(width, min: 16, sideBySide: layout == TextLayout.sideBySide);
+    // Where the bars float over the text (iOS 26), it starts below them.
+    _inset = ReaderInset.maybeOf(context) ?? 0;
     return Column(children: [
-      ?rashiNote,
+      if (rashiNote != null) Padding(padding: EdgeInsets.only(top: _inset), child: rashiNote),
       Expanded(
         child: ReaderModeLayer(
           active: widget.readerMode,
@@ -655,7 +663,7 @@ class _AliyahState extends ConsumerState<_Aliyah> {
           onExit: () => widget.onReader(false),
           child: ListView.builder(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 32 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(gutter, 8 + (rashiNote == null ? _inset : 0), gutter, 32 + MediaQuery.paddingOf(context).bottom),
           itemCount: units.length + 1,
           itemBuilder: (context, i) => i == units.length
               ? KeyedSubtree(key: _footerKey, child: footer)

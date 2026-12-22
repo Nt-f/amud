@@ -66,6 +66,7 @@ const zmanSynonyms = <String, List<String>>{
   'tzeit7_083': ['Tzeis 7.083', 'Tzeis three medium stars', 'Tzeit Hakochavim 7.083', 'Tzais 7.083 degrees', 'Nightfall 7.083'],
   'tzeit8_5': ['Tzeis 8.5', 'Tzeis three small stars', 'Tzeit Hakochavim 8.5', 'Tzais 8.5 degrees', 'Nightfall 8.5'],
   'tzeit6_45': ['Tzeis 6.45', 'Tzeis Tucazinsky', 'Tzeit Hakochavim 6.45', 'Tzais 6.45 degrees', 'Nightfall 6.45', 'Tzeis R. Tucazinsky'],
+  'tzeit50': ['Tzeis 50', 'Tzeis 50 minutes', 'Tzeit Hakochavim 50 minutes', 'Tzais 50 minutes', 'Nightfall 50 minutes'],
   'tzeit72': ['Tzeis 72', 'Tzeis 72 minutes', 'Tzeit Hakochavim 72 minutes', 'Tzais Rabbeinu Tam', 'Tzeit R. Tam', 'Nightfall 72 minutes', 'Tzeis Rabbeinu Tam 72'],
   'chatzotNight': ['Chatzos HaLailah', 'Chatzos Halaila', 'Chatzot Halaila', 'Chatzos Halailah', 'Halachic midnight', 'Midnight', 'חצות הלילה'],
 };

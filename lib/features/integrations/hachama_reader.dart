@@ -4,6 +4,7 @@ import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/focus_mode.dart';
+import '../../core/glass.dart';
 
 /// Public-domain blessing text when the bundled siddur has no sun-blessing
 /// section. Source: Berakhot 59b and the traditional blessing formula.
@@ -19,16 +20,12 @@ class _HachamaReaderState extends ConsumerState<HachamaReader>
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     return Scaffold(
-      body: Column(
-        children: [
-          FocusModeBars(
-            child: AppBar(title: Text(context.tr('Birkat HaChama'))),
-          ),
-          Expanded(
-            child: FocusModeBody(
-              child: DoubleTapListener(
+      body: ReaderFrame(
+            bars: GlassAppBar(backdrop: false, title: Text(context.tr('Birkat HaChama'))),
+            body: DoubleTapListener(
                 onDoubleTap: toggleFocusMode,
-                child: ListView(
+                // Its own context, under the bars' inset (ReaderFrame).
+                child: Builder(builder: (context) => ListView(
                   padding: pagePadding(context, const EdgeInsets.all(24)),
                   children: [
                     Text(
@@ -46,15 +43,12 @@ class _HachamaReaderState extends ConsumerState<HachamaReader>
                         'The blessing of the sun · once every 28 years.',
                       ),
                     ),
-                    const Text(
-                      'Source: Berakhot 59b · traditional blessing text (public domain).',
+                    Text(
+                      context.tr('Source: Berakhot 59b · traditional blessing text (public domain).'),
                     ),
                   ],
-                ),
+                )),
               ),
-            ),
-          ),
-        ],
       ),
     );
   }

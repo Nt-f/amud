@@ -309,7 +309,8 @@ void main() {
     final hd = HDate(8, Months.cheshvan, 5787);
     final z = Zmanim(settings.location.toLocation(), hd.plainDate(), false);
     final now = z.sunset()!.add(const Duration(minutes: 1)).toUtc();
-    final fire = z.tzeit(8.5)!;
+    // New York (the default place): tzeis is 50 minutes after sunset.
+    final fire = z.sunsetOffset(50, true)!;
     expect(now.isBefore(fire), isTrue);
     final plan = planSeasonalReminders(settings, now, days: 1);
     expect(plan.single.fireAt, fire);
@@ -461,7 +462,7 @@ void main() {
     // Fires at nightfall.
     final first = start.addDays(List.generate(14, (d) => d).firstWhere((d) => omerDay(start.addDays(d).next()) == expected.first));
     final z = Zmanim(settings.location.toLocation(), first.plainDate(), false);
-    expect(plan.first.fireAt, z.tzeit(8.5));
+    expect(plan.first.fireAt, z.sunsetOffset(50, true));
     // Counted tonight: tonight's reminder goes.
     final counted = planSeasonalReminders(settings, now, days: 14, omerCounted: first.next().abs());
     expect(counted.length, plan.length - 1);

@@ -28,10 +28,7 @@ Map<String, Object?> buildWidgetTimeline(
     untilDate.month,
     untilDate.day,
   );
-  final keys = builtInZmanim
-      .where((z) => z.defaultFor.contains(settings.opinion))
-      .map((z) => z.key)
-      .toList();
+  final keys = [for (final z in defaultZmanim(settings)) z.key];
   final times = <(String, DateTime)>[];
   // Today's zmanim already past as well: where a countdown starts.
   final past = <DateTime>[
@@ -71,7 +68,7 @@ Map<String, Object?> buildWidgetTimeline(
               il: settings.location.il,
               candlelighting: true,
               candleLightingMins: settings.candleLightingMins,
-              havdalahMins: settings.havdalahMins,
+              havdalahMins: settings.havdalahOffset,
               useElevation: settings.useElevation,
               noHolidays: true,
             ),
@@ -102,7 +99,7 @@ Map<String, Object?> buildWidgetTimeline(
             ('Netz', z.sunrise()),
             ('Chatzot', z.chatzot()),
             ('Shkiah', z.sunset()),
-            ('Tzeit', resolver.compute(_tzeitFor(settings.opinion), z)),
+            ('Tzeit', resolver.compute(_tzeitFor(settings), z)),
           ])
             if (t != null) {'label': text.tr(label), 'time': time(t), 'at': t.millisecondsSinceEpoch},
         ];
@@ -228,8 +225,9 @@ Map<String, Object?>? activeWidgetEntry(
 }
 
 /// The nightfall shown on the day bar, by the zmanim opinion.
-String _tzeitFor(ZmanimOpinion o) => switch (o) {
+String _tzeitFor(AppSettings s) => switch (s.opinion) {
       ZmanimOpinion.baalHatanya => 'tzeitBaalHatanya',
+      _ when inNewYorkArea(s.location.latitude, s.location.longitude) => 'tzeit50',
       _ => 'tzeit8_5',
     };
 

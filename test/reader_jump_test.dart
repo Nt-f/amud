@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:amud/core/focus_mode.dart';
+import 'package:amud/core/glass.dart';
 import 'package:amud/core/keypad.dart';
 import 'package:amud/core/l10n.dart';
 import 'package:amud/core/page_swipe.dart';
@@ -15,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hebcal/hebcal.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 /// The jump bar's points, reading [node] of [book] on a Tuesday (or [date]) with
 /// [settings]; "| " marks one set off as a new part.
@@ -277,5 +280,42 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.contextMenu);
     await t.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
+  });
+
+  testWidgets('on iOS 26 the text scrolls under the bars, and a key point lands below them', (t) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false));
+    await t.pump();
+    final bars = t.getRect(find.ancestor(of: find.byType(ReaderJumpBar), matching: find.byType(Column)).first);
+    final list = find.byType(ScrollablePositionedList);
+    // The text runs from the top of the screen, under one sheet of glass.
+    expect(t.getRect(list).top, 0);
+    expect(find.descendant(of: find.byType(ReaderFrame), matching: find.byType(GlassBackdrop)), findsNWidgets(2), reason: 'the bars, and the status bar in focus mode');
+    expect(t.widget<Material>(find.descendant(of: find.byType(ReaderJumpBar), matching: find.byType(Material)).first).color, Colors.transparent);
+    // Its first line starts below the bars.
+    final first = find.descendant(of: list, matching: find.byType(Text)).first;
+    expect(t.getRect(first).top, greaterThanOrEqualTo(bars.bottom));
+    // Jumping to the Shema: it lands below the bars, and its chip is marked.
+    final chip = find.descendant(of: find.byType(ReaderJumpBar), matching: find.widgetWithText(ChoiceChip, 'Shema'));
+    await t.tap(chip);
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(t.takeException(), isNull);
+    expect(t.widget<ChoiceChip>(chip).selected, isTrue);
+    // The row it goes to opens with the part's heading.
+    final heading = find.descendant(of: list, matching: find.text('Blessings of the Shema', findRichText: true));
+    expect(heading, findsOneWidget);
+    final top = t.getRect(heading).top;
+    expect(top, greaterThanOrEqualTo(bars.bottom));
+    expect(top, lessThan(bars.bottom + 80));
+  });
+
+  testWidgets('elsewhere the bars sit above the text', (t) async {
+    await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false));
+    final bars = t.getRect(find.ancestor(of: find.byType(ReaderJumpBar), matching: find.byType(Column)).first);
+    expect(t.getRect(find.byType(ScrollablePositionedList)).top, bars.bottom);
+    expect(find.byType(GlassBackdrop), findsNothing);
   });
 }

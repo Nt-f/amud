@@ -165,7 +165,7 @@ final calendarMonthProvider = Provider.family<List<Event>, (int, int)>((ref, ym)
     il: s.location.il,
     candlelighting: true,
     candleLightingMins: s.candleLightingMins,
-    havdalahMins: s.havdalahMins,
+    havdalahMins: s.havdalahOffset,
     sedrot: true,
     omer: true,
     shabbatMevarchim: true,

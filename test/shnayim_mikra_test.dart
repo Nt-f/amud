@@ -8,6 +8,7 @@ import 'package:amud/core/theme.dart';
 import 'package:archive/archive.dart';
 import 'package:amud/features/torah/shnayim_mikra.dart';
 import 'package:amud/features/torah/shnayim_mikra_screen.dart';
+import 'package:amud/core/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -280,6 +281,47 @@ void main() {
     mikra.update((x) => x.copyWith(ownStyle: false));
     expect(c.read(mikraStyleProvider).hebrewFont, 'TaameyFrankCLM');
     expect(c.read(shnayimMikraSettingsProvider).hebrewFont, 'DavidLibre');
+  });
+
+  testWidgets('on iOS 26 the verses start below the glass bars and the aliyot on them', (tester) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    late ProviderContainer c;
+    await tester.runAsync(() async {
+      c = await container();
+      await c.read(storageProvider).writeBlob('shnayim-mikra:1:format', [2]);
+      await c.read(storageProvider).writeBlob('shnayim-mikra:1', packShnayimMikra((
+        name: 'Genesis',
+        begin: (chapter: 6, verse: 9),
+        mikra: body(['אלה תולדת נח'], en: ['This is the line of Noah.']),
+        targum: body(['אלין תולדת נח']),
+      )));
+    });
+    c.read(settingsProvider.notifier).update((x) => x.copyWith(layout: TextLayout.interleaved));
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: c,
+      child: MaterialApp(
+        theme: buildTheme(c.read(settingsProvider), Brightness.light),
+        home: const ShnayimMikraScreen(parsha: 'Noach', year: 5790),
+      ),
+    ));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final bars = tester.getRect(find.byType(GlassBars));
+    // The seven aliyot are on the bars' glass.
+    expect(find.descendant(of: find.byType(GlassBars), matching: find.byType(ChoiceChip)), findsNWidgets(7));
+    // With or without the note that Rashi is downloading above them, the
+    // verses start below the bars.
+    final verse = find.textContaining('This is the line of Noah.', findRichText: true);
+    expect(verse, findsOneWidget);
+    expect(tester.getRect(verse).top, greaterThanOrEqualTo(bars.bottom));
+    for (final note in find.byType(ListTile).evaluate()) {
+      expect(tester.getRect(find.byWidget(note.widget)).top, greaterThanOrEqualTo(bars.bottom));
+    }
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
   });
 
   testWidgets('the reader follows the siddur layout and its own options', (tester) async {
