@@ -1,0 +1,76 @@
+name: Store screenshots
+
+# The App Store screenshots, taken on simulators and captioned in Apple's
+# bezels (tool/store/). Run by hand; download the artifacts, look at every
+# one, and put them in store/app-store/. Nothing is uploaded to Apple here.
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: A page of store/app-store/pages.json
+        type: string
+        default: main
+
+env:
+  FLUTTER_VERSION: 3.41.2
+
+jobs:
+  shoot:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { slot: iphone-6.3, sim: iPhone 18 Pro, compose: iphone, bezel: iPhone 18 Pro/iPhone 18 Pro - Black - Portrait.png }
+          - { slot: iphone-6.9, sim: iPhone 18 Pro Max, compose: iphone-large, bezel: iPhone 18 Pro Max/iPhone 18 Pro Max - Black - Portrait.png }
+          - { slot: ipad-13, sim: iPad Pro 13-inch }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      # Scenes give the moment in the Mac's own time zone.
+      - run: sudo systemsetup -settimezone America/New_York >/dev/null 2>&1; date
+      - name: Simulator
+        env:
+          SIM: ${{ matrix.sim }}
+        run: |
+          xcrun simctl list devices available
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
+          want = os.environ["SIM"]
+          found = [d for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"] == want or (want.startswith("iPad") and d["name"].startswith(want))]
+          print(found[-1]["udid"] if found else "")')
+          if [ -z "$udid" ]; then udid=$(xcrun simctl create "$SIM" "$SIM"); fi
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+      - name: Capture
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active \
+            --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+          bash tool/store/capture_screens.sh "$UDID" primary "$PWD/shots/raw" --page "${{ inputs.page }}"
+          ls -l shots/raw
+      - name: Caption
+        if: matrix.compose
+        run: |
+          mkdir -p fonts shots/composed
+          curl -fsSL -o fonts/Fraunces.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf'
+          curl -fsSL -o fonts/DMSans.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf'
+          # Apple's license doesn't allow redistributing the bezels, so they
+          # aren't kept in the repo.
+          curl -fsSL -o bezel.dmg https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg
+          mnt=$(mktemp -d); yes | hdiutil attach -nobrowse -readonly -mountpoint "$mnt" bezel.dmg >/dev/null
+          cp "$mnt/PNG/${{ matrix.bezel }}" bezel.png; hdiutil detach -quiet "$mnt"
+          swift tool/store/compose_screenshots.swift ${{ matrix.compose }} bezel.png fonts shots/raw shots/composed store/app-store/pages.json "${{ inputs.page }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.slot }}
+          path: shots

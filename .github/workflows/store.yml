@@ -1,0 +1,39 @@
+name: Store
+
+# What the stores have, and sending a version to App Store review. The
+# version's build must be uploaded already (apple.yml, on its tag).
+#   status  reads both stores and changes nothing
+#   submit  creates or updates the App Store version (what's new from
+#           release-notes/, screenshots from store/app-store/), attaches the
+#           build and submits it for review
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [status, submit]
+        default: status
+      version:
+        description: For submit, like 0.16.0
+        type: string
+        required: false
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet 'pyjwt[crypto]' requests google-auth
+      - name: App Store
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          VERSION: ${{ inputs.version }}
+        run: python3 tool/store/app_store.py ${{ inputs.action }} ${VERSION:+"$VERSION"}
+      - name: Google Play
+        if: always() && inputs.action == 'status'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 tool/store/play_status.py

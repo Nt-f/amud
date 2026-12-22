@@ -4,6 +4,7 @@ import 'package:amud/core/adaptive.dart';
 import 'package:amud/core/format.dart';
 import 'package:amud/core/l10n.dart';
 import 'package:amud/core/providers.dart';
+import 'package:amud/core/search.dart';
 import 'package:amud/core/settings.dart';
 import 'package:amud/core/storage.dart';
 import 'package:amud/core/theme.dart';
@@ -14,6 +15,7 @@ import 'package:amud/features/gemara/gemara_user.dart';
 import 'package:amud/features/gemara/study_book.dart';
 import 'package:amud/features/home/card_registry.dart';
 import 'package:amud/features/home/cards/builtin_cards.dart';
+import 'package:amud/features/home/cards/day_sky_card.dart';
 import 'package:amud/features/home/home_screen.dart';
 import 'package:amud/features/integrations/seasonal_windows.dart';
 import 'package:amud/features/siddur/book_kind.dart';
@@ -77,7 +79,14 @@ Future<ProviderContainer> _phone(WidgetTester t, double width, double scale, Dat
     addTearDown(() => dir.delete(recursive: true));
     storage = await Storage.openAt(dir.path, name: 'narrow');
   });
-  final c = ProviderContainer(overrides: [storageProvider.overrideWithValue(storage), nowProvider.overrideWith((ref) => Stream.value(now))]);
+  final registry = CardRegistry();
+  registerBuiltInCards(registry);
+  registerSeasonalCards(registry);
+  final c = ProviderContainer(overrides: [
+    storageProvider.overrideWithValue(storage),
+    nowProvider.overrideWith((ref) => Stream.value(now)),
+    cardRegistryProvider.overrideWithValue(registry),
+  ]);
   addTearDown(c.dispose);
   await t.pumpWidget(UncontrolledProviderScope(
     container: c,
@@ -357,6 +366,30 @@ void main() {
       expect(bar.floating, isFalse);
     });
   });
+
+  // Home opens on the sky: the date whole on it, the day's line under it.
+  for (final (width, scale) in [(360.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+    testWidgets('Home at ${width}dp, $scale× text: the Hebrew date on the sky, which scrolls away under the search bar', (t) async {
+      await _phone(t, width, scale, _ny(2027, 1, 12, 9), const HomeScreen());
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      final card = find.byType(DaySkyCard);
+      expect(card, findsOneWidget);
+      final page = Offset.zero & Size(width, 900);
+      final date = t.getRect(find.text('ד׳ שְׁבָט תשפ״ז'));
+      expect(page.contains(date.topLeft) && page.contains(date.bottomRight - const Offset(1, 1)), isTrue, reason: '$date');
+      // Below the search bar, not behind it.
+      expect(date.top, greaterThan(t.getRect(find.byType(SearchBar)).bottom));
+      expect(find.textContaining('Netz'), findsWidgets);
+      expect(find.textContaining('Shkiah'), findsWidgets);
+      bool onSky() => t.widget<PageSearchBar>(find.byType(PageSearchBar)).onSky;
+      expect(onSky(), isTrue);
+      await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -1200), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(onSky(), isFalse);
+      expect(t.takeException(), isNull);
+    });
+  }
 
   for (final (width, scale) in [(360.0, 1.3), (320.0, 1.3)]) {
     testWidgets('Next up at ${width}dp, $scale× text: the service whole, its buttons on the card', (t) async {

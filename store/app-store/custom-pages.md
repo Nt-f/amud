@@ -37,7 +37,7 @@ swift tool/store/compose_screenshots.swift iphone BEZEL FONTDIR \
 
 - **Keywords:** ashkenaz
 - **Promotional text:** Nusach Ashkenaz in Hebrew and English, with Ya'aleh VeYavo, Hallel and Tachanun shown only on the days they're said. Free, offline, no ads.
-- **Screens:** Shacharis · only what's said today · Mincha's jump bar · the Koren text · Birchas Hamazon · zmanim
+- **Screens:** Shacharis · only what's said today · Mincha's jump bar · Birchas Hamazon · zmanim
 
 ## Sefard
 
@@ -79,8 +79,5 @@ swift tool/store/compose_screenshots.swift iphone BEZEL FONTDIR \
 
 ## Not made
 
-- **Koren:** it's an edition of Nusach Ashkenaz, not a nusach of its own,
-  and a publisher's name is risky as a search keyword. It appears on the
-  Ashkenaz page.
 - **Deep links:** a page can open the app straight to a screen (iOS 18+),
   for example `amud://pray/omer` on the Omer page. Optional.

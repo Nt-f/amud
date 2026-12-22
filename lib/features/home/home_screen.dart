@@ -7,30 +7,61 @@ import '../../core/l10n.dart';
 import '../../core/search.dart';
 import '../search/search_sources.dart';
 import '../../core/adaptive.dart';
+import '../../core/focus_mode.dart';
+import '../../core/glass.dart';
 import '../setup/whats_new.dart';
 import '../update/update_screen.dart';
 import 'card_registry.dart';
 import 'cards/card_frame.dart';
+import 'cards/day_sky_card.dart';
 import 'today.dart';
 
 final _editingProvider = StateProvider<bool>((ref) => false);
 
-/// Home Assistant–style dashboard of configurable cards.
-class HomeScreen extends ConsumerWidget {
+/// A dashboard of configurable cards. When the date comes first, as it does
+/// unless the user moves it, the page opens on the sky of this hour, which
+/// runs behind the search bar and the status bar; the cards scroll under
+/// both.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// The heights of what floats over the page and of the sky's own row.
+  double _header = 0;
+  double _sky = 0;
+  double _offset = 0;
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final was = (_offset > 4, _offset > _sky);
+    _offset = n.metrics.pixels;
+    if (was != (_offset > 4, _offset > _sky)) setState(() {});
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final editing = ref.watch(_editingProvider);
     final cards = ref.watch(dashboardProvider);
     final registry = ref.watch(cardRegistryProvider);
     final theme = Theme.of(context);
     final query = SearchQuery(ref.watch(pageSearchProvider('home')));
+    final grid = editing || query.isEmpty;
+    final first = cards.where((c) => registry[c.type]?.visible?.call(ref, c) ?? true).firstOrNull;
+    final sky = !editing && query.isEmpty && first?.type == 'hebrewDate';
+    // The bars are over the sky until it has scrolled away under them.
+    final overSky = sky && _offset <= _sky;
+    final behind = overSky ? ref.watch(homeSkyProvider).ground(dim: theme.brightness == Brightness.dark).$1 : theme.colorScheme.surface;
+    final light = overSky || theme.brightness == Brightness.dark;
 
     // No app bar: the date card already shows the date, and the space goes
     // to the cards. Editing is at the bottom of the dashboard.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: theme.brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         floatingActionButton: editing
             ? FloatingActionButton.extended(
@@ -39,38 +70,77 @@ class HomeScreen extends ConsumerWidget {
                 label: Text(context.tr('Done')),
               )
             : null,
-        body: SafeArea(
-          bottom: false,
-          child: Column(children: [
-            // Several new features at once make a tall banner: it scrolls
-            // within at most half the screen rather than pushing Home off it.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
-              child: const SingleChildScrollView(child: Column(children: [UpdateBanner(), WhatsNewBanner()])),
-            ),
-            // Searches everything: prayers, zmanim, Torah, pages, settings.
-            if (!editing)
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: PageSearchBar(page: 'home', hint: context.tr('Search prayers, zmanim, Torah…')),
-                ),
-              ),
-            Expanded(
-              child: editing || query.isEmpty
-                  ? _Grid(cards: cards, registry: registry, editing: editing)
-                  : SingleChildScrollView(
-                      padding: pagePadding(context, const EdgeInsets.only(bottom: 24)),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: GlobalSearchResults(query: query),
-                        ),
+        body: Stack(children: [
+          Positioned.fill(
+            child: grid
+                ? NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: _Grid(
+                      cards: cards,
+                      registry: registry,
+                      editing: editing,
+                      top: _header,
+                      sky: sky,
+                      onSkyHeight: (h) => setState(() => _sky = h),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    padding: pagePadding(context, EdgeInsets.only(top: _header, bottom: 24)),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: GlobalSearchResults(query: query),
                       ),
                     ),
+                  ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: MeasureHeight(
+              onHeight: (h) {
+                if (mounted && h != _header) setState(() => _header = h);
+              },
+              child: Stack(children: [
+                // Clear at the top of the sky; once cards scroll under the
+                // bars, glass (iOS 26) or the page's own colour.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: sky && _offset <= 4 ? 0 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      child: isLiquidGlass
+                          ? GlassBackdrop(color: behind, fadeTo: 0.5)
+                          : AnimatedContainer(duration: const Duration(milliseconds: 180), color: behind),
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    // Several new features at once make a tall banner: it
+                    // scrolls within at most half the screen rather than
+                    // pushing Home off it.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+                      child: const SingleChildScrollView(child: Column(children: [UpdateBanner(), WhatsNewBanner()])),
+                    ),
+                    // Searches everything: prayers, zmanim, Torah, pages, settings.
+                    if (!editing)
+                      Center(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: PageSearchBar(page: 'home', hint: context.tr('Search prayers, zmanim, Torah…'), onSky: overSky),
+                        ),
+                      ),
+                  ]),
+                ),
+              ]),
             ),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }
@@ -83,7 +153,14 @@ class _Grid extends ConsumerWidget {
   /// Editing shows the same cards, hidden ones too, each with its
   /// controls under it; tapping one opens its settings with a live preview.
   final bool editing;
-  const _Grid({required this.cards, required this.registry, this.editing = false});
+
+  /// Room for the bars floating over the page's top.
+  final double top;
+
+  /// The date, first, opens the page on the sky ([SkyBleed]).
+  final bool sky;
+  final ValueChanged<double> onSkyHeight;
+  const _Grid({required this.cards, required this.registry, this.editing = false, required this.top, required this.sky, required this.onSkyHeight});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,10 +177,11 @@ class _Grid extends ConsumerWidget {
       final colW = (width - pad * 2 - gap * (cols - 1)) / cols;
       double widthOf(int span) => colW * _spanOf(span, cols) + gap * (_spanOf(span, cols) - 1);
       return RefreshIndicator.adaptive(
+        edgeOffset: top,
         onRefresh: () async => ref.invalidate(todaySnapshotProvider),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: pagePadding(context, EdgeInsets.fromLTRB(pad, 12, pad, editing ? 96 : 24)),
+          padding: pagePadding(context, EdgeInsets.fromLTRB(pad, top + (sky ? 0 : 12), pad, editing ? 96 : 24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (editing)
               Padding(
@@ -113,15 +191,17 @@ class _Grid extends ConsumerWidget {
             for (final (i, row) in _rows(ref, cols).indexed)
               Padding(
                 padding: EdgeInsets.only(top: i == 0 ? 0 : gap),
-                child: _EqualHeightRow(gap: gap, children: [
-                  for (final card in row)
+                child: _skyRow(i == 0 && sky, _EqualHeightRow(gap: gap, children: [
+                  for (final (j, card) in row.indexed)
                     SizedBox(
                       width: widthOf(card.span),
                       child: editing
                           ? _EditableCard(card: card, cards: cards, registry: registry, cols: cols, widthOf: widthOf)
-                          : _buildCard(context, ref, card),
+                          : i == 0 && j == 0 && sky
+                              ? SkyBleed(width: width, side: pad, child: _buildCard(context, ref, card))
+                              : _buildCard(context, ref, card),
                     ),
-                ]),
+                ])),
               ),
             Padding(
               padding: const EdgeInsets.only(top: 16),
@@ -156,6 +236,10 @@ class _Grid extends ConsumerWidget {
       );
     });
   }
+
+  /// The row on the sky reports its height, so the bars above know when it
+  /// has scrolled away.
+  Widget _skyRow(bool sky, Widget row) => sky ? MeasureHeight(onHeight: onSkyHeight, child: row) : row;
 
   /// Cards packed into rows of at most [cols] columns, in order: the
   /// visible ones, or all of them while editing.

@@ -66,15 +66,9 @@ Every siddur text and font ships with the app. Your exact location stays on the 
 
 Texts come from Sefaria; the calendar and zmanim from a full port of Hebcal.
 
-## What's New in This Version (4000), 0.11.0
+## What's New in This Version (4000)
 
-• The Gemara page view sets each amud line for line as the Vilna Shas prints it, where the line maps are ready.
-• Search finds a masechta or daf by number ("Berachos 2a", "ברכות ב:"), a perek of Mishnah ("Avos 3"), and prayer text by its words.
-• Editing Home shows the cards as they look, with a live preview of each card's settings.
-• The Torah tab has a Download everything button.
-• Learning progress, Shnayim Mikra and Tehillim can sync between devices.
-• iOS: San Francisco text at Apple's sizes, the glass tab bar on iOS 26, native alerts.
-• Fixed: the siddur's compass now points east; Kaddish headings in Koren, Sefard and Edot HaMizrach are grouped correctly; "The chazzan says:" no longer appears twice.
+Taken from `release-notes/<version>.md` when `.github/workflows/store.yml` submits the version.
 
 ## URLs
 
@@ -112,4 +106,4 @@ The two creative assets follow Apple's Forest Explorer examples and keep their k
 
 App Store Connect takes up to 10 screenshots per device; the first three show in search results.
 
-The iPhone screenshots follow Apple's marketing guidelines (developer.apple.com/app-store/marketing/guidelines): the app as it runs, in Apple's own bezel (Apple Design Resources → Product Bezels, iPhone 18 Pro and Pro Max) used as is, with no shadow, cropping or tilt, and a status bar with full signal, Wi-Fi and battery. To redo them: `tool/store/capture_screens.sh` captures each screen on a simulator, and `tool/store/compose_screenshots.swift` adds the caption and bezel; each says how at its top.
+The iPhone screenshots follow Apple's marketing guidelines (developer.apple.com/app-store/marketing/guidelines): the app as it runs, in Apple's own bezel (Apple Design Resources → Product Bezels, iPhone 18 Pro and Pro Max) used as is, with no shadow, cropping or tilt, and a status bar with full signal, Wi-Fi and battery. To redo them, run the Store screenshots workflow (`.github/workflows/store-screenshots.yml`), which does this on a Mac runner: `tool/store/capture_screens.sh` captures each screen on a simulator, and `tool/store/compose_screenshots.swift` adds the caption and bezel; each says how at its top.

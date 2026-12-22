@@ -184,7 +184,7 @@ class _ReaderFrameState extends ConsumerState<ReaderFrame> {
         left: 0,
         right: 0,
         child: FocusModeBars(
-          child: _MeasureHeight(
+          child: MeasureHeight(
             onHeight: _measured,
             child: Stack(children: [
               // One sheet of glass behind the bar and its strips; it keeps
@@ -258,15 +258,15 @@ class ReaderInset extends InheritedWidget {
 }
 
 /// Reports its child's height after layout, when it changes.
-class _MeasureHeight extends SingleChildRenderObjectWidget {
+class MeasureHeight extends SingleChildRenderObjectWidget {
   final ValueChanged<double> onHeight;
-  const _MeasureHeight({required this.onHeight, required super.child});
+  const MeasureHeight({super.key, required this.onHeight, required super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderMeasureHeight(onHeight);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderMeasureHeight renderObject) => renderObject.onHeight = onHeight;
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderMeasureHeight).onHeight = onHeight;
 }
 
 class _RenderMeasureHeight extends RenderProxyBox {

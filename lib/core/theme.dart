@@ -118,17 +118,33 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
   final black = dark && s.trueBlack;
   final w = black ? 0.0 : s.warmth.clamp(0.0, 1.0);
   var seeded = ColorScheme.fromSeed(seedColor: themeSeed(s, wallpaper: wallpaper), brightness: brightness);
-  // The theme's own page colour, its containers a step toward it.
-  if (s.palette.page case final (int, int) page when !black) {
-    final paper = Color(dark ? page.$2 : page.$1);
-    Color toward(Color c) => Color.lerp(c, paper, 0.55)!;
+  // Amud's own navy, truer than the seed's tones.
+  if (s.palette == AppPalette.amud) {
+    seeded = dark
+        ? seeded.copyWith(primary: const Color(0xFFAFC4F2), onPrimary: const Color(0xFF10224F), primaryContainer: const Color(0xFF2A4180), onPrimaryContainer: const Color(0xFFDFE8FF))
+        : seeded.copyWith(primary: const Color(0xFF23418C), onPrimary: Colors.white, primaryContainer: const Color(0xFFDDE6FB), onPrimaryContainer: const Color(0xFF172A5C));
+  }
+  // The second accent is the color of what's said today, never a third hue.
+  final gold = Color(dark ? s.palette.today.$2 : s.palette.today.$1);
+  seeded = seeded.copyWith(
+    tertiary: dark ? gold : Color.lerp(gold, Colors.black, 0.42)!,
+    tertiaryContainer: Color.lerp(dark ? const Color(0xFF14110A) : Colors.white, gold, dark ? 0.25 : 0.24)!,
+    onTertiaryContainer: dark ? const Color(0xFFFFEBC4) : const Color(0xFF3A2704),
+  );
+  if (!black) {
+    // Cards are sheets of white paper on a tinted desk (in the dark, a step
+    // lighter than it); fills inside them are a wash of ink.
+    final paper = switch (s.palette.page) { final (int, int) page => Color(dark ? page.$2 : page.$1), _ => seeded.surface };
+    Color step(double light, double night) =>
+        dark ? Color.lerp(paper, const Color(0xFFC9D6F5), night)! : Color.lerp(paper, seeded.onPrimaryContainer, light)!;
     seeded = seeded.copyWith(
       surface: paper,
-      surfaceContainerLowest: toward(seeded.surfaceContainerLowest),
-      surfaceContainerLow: toward(seeded.surfaceContainerLow),
-      surfaceContainer: toward(seeded.surfaceContainer),
-      surfaceContainerHigh: toward(seeded.surfaceContainerHigh),
-      surfaceContainerHighest: toward(seeded.surfaceContainerHighest),
+      surfaceContainerLowest: dark ? Color.lerp(paper, Colors.black, 0.3)! : Colors.white,
+      surfaceContainerLow: dark ? step(0, 0.07) : Color.lerp(paper, Colors.white, 0.92)!,
+      surfaceContainer: step(0.035, 0.1),
+      surfaceContainerHigh: step(0.06, 0.13),
+      surfaceContainerHighest: step(0.09, 0.18),
+      surfaceTint: Colors.transparent,
     );
   }
   if (black) {
@@ -213,6 +229,14 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
           : isMaterialPlatform
               ? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(32)))
               : null,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      indicatorColor: scheme.primaryContainer,
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      indicatorColor: scheme.primaryContainer,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(

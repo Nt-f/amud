@@ -44,6 +44,7 @@ class TorahScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
       appBar: GlassAppBar(
+        large: true,
         title: Text(context.tr('Torah')),
         actions: [OfflineStatus(works: all)],
         bottom: PreferredSize(
@@ -56,10 +57,10 @@ class TorahScreen extends ConsumerWidget {
               SearchResults(query: query.raw, hebrewFont: ref.watch(torahSettingsProvider).hebrewFont, groups: torahResults(context, ref, query)),
             ])
           : ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
-        const EverythingDownloadPanel(),
         const ShnayimMikraTile(),
+        const SizedBox(height: 10),
         const TehillimCard(),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Card(
           child: ListTile(
             leading: Icon(Icons.straighten, color: Theme.of(context).colorScheme.primary),
@@ -89,6 +90,9 @@ class TorahScreen extends ConsumerWidget {
                   available: c.available,
                   onTap: () => context.go('/torah/${c.id}'),
                 ),
+        // After the books: what to learn comes first.
+        const SizedBox(height: 10),
+        const EverythingDownloadPanel(),
       ])),
     );
   }
@@ -131,7 +135,7 @@ class TorahCategoryScreen extends ConsumerWidget {
   }
 }
 
-/// A category or book; unavailable ones are greyed and crossed out.
+/// A category or book; unavailable ones are greyed.
 class _WorkTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -152,7 +156,7 @@ class _WorkTile extends StatelessWidget {
         title: available
             ? Text(title)
             : SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Text(title, style: const TextStyle(decoration: TextDecoration.lineThrough, decorationThickness: 2)),
+                Text(title),
                 Chip(
                   avatar: const Icon(Icons.construction, size: 16),
                   label: Text(context.tr('Work in progress')),
@@ -164,7 +168,7 @@ class _WorkTile extends StatelessWidget {
         onTap: available ? onTap : null,
       ),
     );
-    return available ? tile : Opacity(opacity: 0.55, child: tile);
+    return Padding(padding: const EdgeInsets.only(top: 10), child: available ? tile : Opacity(opacity: 0.6, child: tile));
   }
 }
 
@@ -285,8 +289,8 @@ class _DownloadCard extends StatelessWidget {
       ]);
     } else {
       body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        FilledButton.icon(
-          style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20)),
+        FilledButton.tonalIcon(
+          style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20)),
           icon: const Icon(Icons.download),
           label: Text('$label · ≈ ${formatBytes(estimate)}', textAlign: TextAlign.center),
           onPressed: onPressed,
@@ -302,7 +306,6 @@ class _DownloadCard extends StatelessWidget {
       ]);
     }
     return Card(
-      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
       child: Padding(padding: const EdgeInsets.all(14), child: body),
     );
   }

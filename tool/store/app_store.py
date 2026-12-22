@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Amud's App Store listing, by the App Store Connect API.
+
+    app_store.py status            what's there (changes nothing)
+    app_store.py submit 0.16.0     create or update that version and send it
+                                   to review
+
+Run by .github/workflows/store.yml, which has the key: ASC_KEY_ID,
+ASC_ISSUER_ID and ASC_KEY_P8 (base64 of the .p8 file).
+"""
+import base64
+import hashlib
+import os
+import pathlib
+import re
+import sys
+import time
+
+import jwt
+import requests
+
+API = 'https://api.appstoreconnect.apple.com'
+BUNDLE = 'page.amud'
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SHOTS = {'APP_IPHONE_67': 'iphone-6.9', 'APP_IPHONE_61': 'iphone-6.3', 'APP_IPAD_PRO_3GEN_129': 'ipad-13'}
+EDITABLE = {'PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'}
+
+
+def token():
+    key = base64.b64decode(os.environ['ASC_KEY_P8']).decode()
+    now = int(time.time())
+    return jwt.encode({'iss': os.environ['ASC_ISSUER_ID'], 'iat': now, 'exp': now + 900, 'aud': 'appstoreconnect-v1'},
+                      key, algorithm='ES256', headers={'kid': os.environ['ASC_KEY_ID']})
+
+
+def call(method, path, body=None, **params):
+    url = path if path.startswith('http') else API + path
+    for attempt in range(5):
+        r = requests.request(method, url, params=params, json=body, headers={'Authorization': f'Bearer {token()}'}, timeout=90)
+        if r.status_code < 500 and r.status_code != 429:
+            break
+        time.sleep(5 * (attempt + 1))
+    if not r.ok:
+        sys.exit(f'{method} {path}: {r.status_code}\n{r.text}')
+    return r.json() if r.content else {}
+
+
+def data(kind, attributes=None, id=None, **rel):
+    d = {'type': kind}
+    if id:
+        d['id'] = id
+    if attributes:
+        d['attributes'] = attributes
+    if rel:
+        d['relationships'] = {k: {'data': {'type': t, 'id': i}} for k, (t, i) in rel.items()}
+    return {'data': d}
+
+
+def app_id():
+    return call('GET', '/v1/apps', **{'filter[bundleId]': BUNDLE})['data'][0]['id']
+
+
+def versions(app):
+    return call('GET', f'/v1/apps/{app}/appStoreVersions', **{'filter[platform]': 'IOS', 'limit': 10})['data']
+
+
+def state(v):
+    return v['attributes'].get('appVersionState') or v['attributes'].get('appStoreState')
+
+
+def status():
+    app = app_id()
+    for v in versions(app):
+        a = v['attributes']
+        print('version', a['versionString'], state(v), a.get('releaseType'), a['createdDate'])
+    v = versions(app)
+    if v:
+        for loc in call('GET', f"/v1/appStoreVersions/{v[0]['id']}/appStoreVersionLocalizations")['data']:
+            a = loc['attributes']
+            print('locale', a['locale'], "| what's new:", bool(a.get('whatsNew')), '| description:', len(a.get('description') or ''))
+            for s in call('GET', f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")['data']:
+                n = len(call('GET', f"/v1/appScreenshotSets/{s['id']}/appScreenshots")['data'])
+                print('  screenshots', s['attributes']['screenshotDisplayType'], n)
+    for s in call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 5})['data']:
+        print('review submission', s['attributes'])
+    for b in call('GET', '/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': 5, 'include': 'preReleaseVersion'})['data']:
+        a = b['attributes']
+        print('build', a['version'], a['processingState'], a['uploadedDate'], 'encryption:', a.get('usesNonExemptEncryption'))
+
+
+def whats_new(version):
+    """The release notes as plain text, their headings and bullets kept."""
+    text = (ROOT / f'release-notes/{version}.md').read_text()
+    text = re.sub(r'^#+\s*(.+)$', lambda m: m[1].upper(), text, flags=re.M)
+    text = re.sub(r'^- ', '• ', text, flags=re.M)
+    return re.sub(r'\*\*|__|`', '', text).strip()[:4000]
+
+
+def wait_for_build(app, version, minutes=60):
+    for _ in range(minutes):
+        found = call('GET', '/v1/builds', **{'filter[app]': app, 'filter[preReleaseVersion.version]': version,
+                                             'filter[preReleaseVersion.platform]': 'IOS', 'sort': '-uploadedDate', 'limit': 1})['data']
+        st = found[0]['attributes']['processingState'] if found else 'not uploaded'
+        print('build:', st, flush=True)
+        if st == 'VALID':
+            return found[0]
+        if st in ('INVALID', 'FAILED'):
+            sys.exit(f'Apple could not process the build: {st}')
+        time.sleep(60)
+    sys.exit('The build never became ready.')
+
+
+def upload_shots(loc):
+    have = {s['attributes']['screenshotDisplayType']: s['id']
+            for s in call('GET', f'/v1/appStoreVersionLocalizations/{loc}/appScreenshotSets')['data']}
+    for kind, folder in SHOTS.items():
+        files = sorted((ROOT / 'store/app-store' / folder).glob('*.png'))
+        assert files, folder
+        sid = have.get(kind) or call('POST', '/v1/appScreenshotSets', data(
+            'appScreenshotSets', {'screenshotDisplayType': kind},
+            appStoreVersionLocalization=('appStoreVersionLocalizations', loc)))['data']['id']
+        # A set holds ten, so the old ones go first. They stay in the repo's
+        # history, and on the version now in the store.
+        for old in call('GET', f'/v1/appScreenshotSets/{sid}/appScreenshots')['data']:
+            call('DELETE', f"/v1/appScreenshots/{old['id']}")
+        ids = []
+        for f in files[:10]:
+            raw = f.read_bytes()
+            shot = call('POST', '/v1/appScreenshots', data(
+                'appScreenshots', {'fileName': f.name, 'fileSize': len(raw)}, appScreenshotSet=('appScreenshotSets', sid)))['data']
+            for op in shot['attributes']['uploadOperations']:
+                part = raw[op['offset']:op['offset'] + op['length']]
+                requests.request(op['method'], op['url'], data=part, timeout=180,
+                                 headers={h['name']: h['value'] for h in op['requestHeaders']}).raise_for_status()
+            call('PATCH', f"/v1/appScreenshots/{shot['id']}", data(
+                'appScreenshots', {'uploaded': True, 'sourceFileChecksum': hashlib.md5(raw).hexdigest()}, id=shot['id']))
+            ids.append(shot['id'])
+        for i in ids:
+            for _ in range(60):
+                st = call('GET', f'/v1/appScreenshots/{i}')['data']['attributes']['assetDeliveryState']
+                if st['state'] in ('COMPLETE', 'FAILED'):
+                    break
+                time.sleep(5)
+            if st['state'] != 'COMPLETE':
+                sys.exit(f'Screenshot not accepted ({kind}): {st}')
+        call('PATCH', f'/v1/appScreenshotSets/{sid}/relationships/appScreenshots',
+             {'data': [{'type': 'appScreenshots', 'id': i} for i in ids]})
+        print('screenshots', kind, len(ids), flush=True)
+
+
+def submit(version):
+    app = app_id()
+    all_versions = versions(app)
+    mine = next((v for v in all_versions if v['attributes']['versionString'] == version), None)
+    if mine and state(mine) not in EDITABLE:
+        sys.exit(f'{version} is {state(mine)}; nothing to submit.')
+    blocking = [v for v in all_versions if v is not mine and state(v) not in EDITABLE | {'READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'REMOVED_FROM_SALE', 'DEVELOPER_REMOVED_FROM_SALE'}]
+    if blocking:
+        sys.exit('Another version is with Apple: ' + ', '.join(f"{v['attributes']['versionString']} {state(v)}" for v in blocking))
+    build = wait_for_build(app, version)
+    if not mine:
+        draft = next((v for v in all_versions if state(v) in EDITABLE), None)
+        if draft:  # App Store Connect allows one draft: it becomes this version
+            mine = call('PATCH', f"/v1/appStoreVersions/{draft['id']}", data('appStoreVersions', {'versionString': version}, id=draft['id']))['data']
+        else:
+            mine = call('POST', '/v1/appStoreVersions', data('appStoreVersions', {
+                'platform': 'IOS', 'versionString': version, 'releaseType': 'AFTER_APPROVAL'}, app=('apps', app)))['data']
+    vid = mine['id']
+    call('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', {'data': {'type': 'builds', 'id': build['id']}})
+    first = not any(state(v) in ('READY_FOR_SALE', 'READY_FOR_DISTRIBUTION') for v in all_versions)
+    for loc in call('GET', f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']:
+        name = loc['attributes']['locale']
+        if not first:  # Apple takes no "what's new" for an app's first version
+            call('PATCH', f"/v1/appStoreVersionLocalizations/{loc['id']}",
+                 data('appStoreVersionLocalizations', {'whatsNew': whats_new(version)}, id=loc['id']))
+        print('locale', name, flush=True)
+        if name.startswith('en'):
+            upload_shots(loc['id'])
+    open_ = call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'filter[platform]': 'IOS', 'filter[state]': 'READY_FOR_REVIEW'})['data']
+    sub = open_[0] if open_ else call('POST', '/v1/reviewSubmissions', data('reviewSubmissions', {'platform': 'IOS'}, app=('apps', app)))['data']
+    items = call('GET', f"/v1/reviewSubmissions/{sub['id']}/items", include='appStoreVersion')['data']
+    if not any((i.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id') == vid for i in items):
+        call('POST', '/v1/reviewSubmissionItems', data('reviewSubmissionItems', None,
+             reviewSubmission=('reviewSubmissions', sub['id']), appStoreVersion=('appStoreVersions', vid)))
+    done = call('PATCH', f"/v1/reviewSubmissions/{sub['id']}", data('reviewSubmissions', {'submitted': True}, id=sub['id']))
+    print('submitted:', done['data']['attributes'])
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['status']:
+        status()
+    elif len(sys.argv) == 3 and sys.argv[1] == 'submit':
+        submit(sys.argv[2])
+    else:
+        sys.exit(__doc__)

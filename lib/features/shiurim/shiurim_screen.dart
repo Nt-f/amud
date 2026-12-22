@@ -104,7 +104,7 @@ class _ShiurimScreenState extends ConsumerState<ShiurimScreen> {
           onPressed: () => _showSettings(context),
         ),
         const SizedBox(height: 4),
-        if (_converter) const ShiurimConverter() else for (final c in commonShiurim) _CommonShiurCard(c),
+        if (_converter) const ShiurimConverter() else for (final c in commonShiurim) Padding(padding: const EdgeInsets.only(top: 10), child: _CommonShiurCard(c)),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
           child: Text(context.tr('These are published opinions, for reference. Ask your rav how to act.'),
@@ -129,10 +129,10 @@ class _CommonShiurCard extends ConsumerWidget {
     return Card(
       child: ExpansionTile(
         shape: const Border(),
-        title: Text(_name(context, shiur.en, shiur.he), style: theme.textTheme.titleMedium),
+        title: Text(_name(context, shiur.en, shiur.he), style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(formatRuling(context, lead.value, lead.unit),
-              style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           Text('${_name(context, lead.en, lead.he)} · ${context.tr(shiur.use)}', style: theme.textTheme.bodySmall),
         ]),
         children: [

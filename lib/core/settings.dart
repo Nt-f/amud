@@ -117,7 +117,7 @@ enum JumpDetail { keyPoints, parts, sections }
 /// [AppSettings.seedColor]; [wallpaper] from the phone's own colours (Android
 /// 12 and later).
 enum AppPalette {
-  amud('Amud', 0xFF3B5BA5, today: (0xFFE09F1F, 0xFFFFC857)),
+  amud('Amud', 0xFF3B5BA5, page: (0xFFF3F5FA, 0xFF0D1322), today: (0xFFE09F1F, 0xFFFFC857)),
   techelet('Techelet', 0xFF1C6EA4, page: (0xFFF7FAFD, 0xFF0F1720), today: (0xFFE8A33D, 0xFFFFC66E)),
   stone('Jerusalem stone', 0xFF8C6D46, page: (0xFFF3EBDD, 0xFF221C15), today: (0xFFB5651D, 0xFFE9A066)),
   olive('Olive', 0xFF5B7A3A, page: (0xFFF2F3E8, 0xFF1A1E15), today: (0xFFC29A1E, 0xFFE6C55A)),

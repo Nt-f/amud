@@ -15,6 +15,7 @@ import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../alerts/alert_editor.dart';
 import 'custom_zman_editor.dart';
+import 'day_sky.dart';
 import 'zman_catalog.dart';
 import '../../core/glass.dart';
 
@@ -157,6 +158,7 @@ class ZmanimScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
       appBar: GlassAppBar(
+        large: true,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.tr('Zmanim')),
           Text(loc.getName() ?? '', style: theme.textTheme.bodySmall),
@@ -700,7 +702,7 @@ class _SunArcCardState extends State<_SunArcCard> with SingleTickerProviderState
     final alot = z.alotHaShachar();
     final tzeit = defaultTzeit(z, widget.opinion);
     final theme = Theme.of(context);
-    final sky = _Sky.at(now ?? (rise != null && set != null ? rise.add(set.difference(rise) ~/ 2) : null), alot: alot, rise: rise, set: set, tzeit: tzeit);
+    final sky = DaySky.at(now ?? (rise != null && set != null ? rise.add(set.difference(rise) ~/ 2) : null), alot: alot, rise: rise, set: set, tzeit: tzeit);
     final dayLen = rise != null && set != null ? set.difference(rise) : null;
     String t(DateTime? d) => formatTime(d, widget.loc, hour12: widget.hour12);
     return Card(
@@ -709,7 +711,7 @@ class _SunArcCardState extends State<_SunArcCard> with SingleTickerProviderState
         Positioned.fill(
           child: RepaintBoundary(
             child: CustomPaint(
-              painter: _SkyPainter(sky: sky, moonPhase: now == null ? null : _moonPhase(now), clock: _clock, motion: !MediaQuery.disableAnimationsOf(context)),
+              painter: _SkyPainter(sky: sky, moonPhase: now == null ? null : moonPhaseAt(now), clock: _clock, motion: !MediaQuery.disableAnimationsOf(context)),
             ),
           ),
         ),
@@ -759,90 +761,8 @@ class _SunArcCardState extends State<_SunArcCard> with SingleTickerProviderState
       );
 }
 
-/// The moon's age as a fraction of its month: 0 new, 0.5 full. From the
-/// mean synodic month and a known new moon; close enough to draw it.
-double _moonPhase(DateTime t) {
-  const synodic = 29.530588853;
-  final days = t.toUtc().difference(DateTime.utc(2000, 1, 6, 18, 14)).inMinutes / 1440;
-  return (days / synodic) % 1;
-}
-
-/// Where the sky is at a moment: its colors, and where the sun or moon is
-/// on its arc (0 at the eastern horizon, 1 at the western).
-class _Sky {
-  final Color top;
-  final Color bottom;
-
-  /// A glow along the horizon at dawn and dusk.
-  final Color glow;
-
-  /// The sun's place on its arc, by day; null at night.
-  final double? sun;
-
-  /// The moon's place across the night; null by day.
-  final double? moon;
-
-  /// How dark it is: 0 by day, 1 at night, for the stars and the text.
-  final double night;
-  const _Sky(this.top, this.bottom, this.glow, {this.sun, this.moon, required this.night});
-
-  bool get dark => night > 0.45;
-
-  static const _night = (Color(0xFF050A24), Color(0xFF16204A));
-  static const _dawn = (Color(0xFF283271), Color(0xFFE79A86));
-  static const _sunrise = (Color(0xFF5C8FD8), Color(0xFFFFCB8E));
-  static const _day = (Color(0xFF3F97E3), Color(0xFFBFE4FF));
-  static const _golden = (Color(0xFF5E86CC), Color(0xFFFFC77D));
-  static const _sunset = (Color(0xFF3A3A86), Color(0xFFFF8358));
-  static const _dusk = (Color(0xFF151A48), Color(0xFF5B3C7E));
-
-  factory _Sky.at(DateTime? now, {DateTime? alot, DateTime? rise, DateTime? set, DateTime? tzeit}) {
-    if (now == null || rise == null || set == null) return _Sky(_day.$1, _day.$2, Colors.transparent, night: 0);
-    final a = alot ?? rise.subtract(const Duration(minutes: 72));
-    final tz = tzeit ?? set.add(const Duration(minutes: 40));
-    final hour = const Duration(hours: 1);
-    // Key moments and their colors; the sky blends between neighbours.
-    final stops = <(DateTime, (Color, Color), Color, double)>[
-      (a.subtract(hour), _night, Colors.transparent, 1),
-      (a, _night, const Color(0x00E79A86), 1),
-      (rise.subtract(const Duration(minutes: 20)), _dawn, const Color(0x66FF9A7A), 0.6),
-      (rise, _sunrise, const Color(0x55FFB36B), 0.15),
-      (rise.add(hour), _day, Colors.transparent, 0),
-      (set.subtract(hour), _day, Colors.transparent, 0),
-      (set.subtract(const Duration(minutes: 25)), _golden, const Color(0x44FFB45C), 0.05),
-      (set, _sunset, const Color(0x77FF6E4A), 0.3),
-      (tz, _dusk, const Color(0x337A4AA0), 0.8),
-      (tz.add(hour), _night, Colors.transparent, 1),
-    ];
-    var colors = _night;
-    var glow = Colors.transparent;
-    var night = 1.0;
-    for (var i = 0; i < stops.length - 1; i++) {
-      final (t0, c0, g0, n0) = stops[i];
-      final (t1, c1, g1, n1) = stops[i + 1];
-      if (!now.isBefore(t0) && now.isBefore(t1)) {
-        final f = now.difference(t0).inSeconds / t1.difference(t0).inSeconds;
-        colors = (Color.lerp(c0.$1, c1.$1, f)!, Color.lerp(c0.$2, c1.$2, f)!);
-        glow = Color.lerp(g0, g1, f)!;
-        night = n0 + (n1 - n0) * f;
-        break;
-      }
-    }
-    final day = set.difference(rise).inSeconds;
-    final sun = now.difference(rise).inSeconds / day;
-    double? moon;
-    if (sun < 0 || sun > 1) {
-      // Across the night, from shkiah to the next netz (a day on).
-      final dusk = sun > 1 ? set : set.subtract(const Duration(days: 1));
-      final dawn = sun > 1 ? rise.add(const Duration(days: 1)) : rise;
-      moon = now.difference(dusk).inSeconds / dawn.difference(dusk).inSeconds;
-    }
-    return _Sky(colors.$1, colors.$2, glow, sun: sun >= -0.06 && sun <= 1.06 ? sun : null, moon: moon, night: night);
-  }
-}
-
 class _SkyPainter extends CustomPainter {
-  final _Sky sky;
+  final DaySky sky;
   final double? moonPhase;
   final Animation<double> clock;
   final bool motion;

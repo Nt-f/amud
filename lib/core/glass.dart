@@ -18,19 +18,26 @@ class GlassAppBar extends AppBar {
     super.key,
     super.leading,
     super.automaticallyImplyLeading,
-    super.title,
+    Widget? title,
     List<Widget>? actions,
     super.bottom,
     Color? backgroundColor,
     super.foregroundColor,
     super.primary,
-    super.centerTitle,
-    super.titleSpacing,
-    super.toolbarHeight,
+    bool? centerTitle,
+    double? titleSpacing,
+    double? toolbarHeight,
     // Off in a [ReaderFrame], whose glass is behind the bar and the strips
     // below it together.
     bool backdrop = true,
+    // A tab's own first page, whose title is large, as Apple and Material
+    // both set it, so it says where you are.
+    bool large = false,
   }) : super(
+          title: large && title != null ? _LargeTitle(child: title) : title,
+          centerTitle: large ? false : centerTitle,
+          titleSpacing: large ? 20 : titleSpacing,
+          toolbarHeight: large ? 64 : toolbarHeight,
           actions: isLiquidGlass && actions != null && actions.isNotEmpty
               ? [GlassCapsule(children: actions), const SizedBox(width: 8)]
               : actions,
@@ -42,17 +49,36 @@ class GlassAppBar extends AppBar {
         );
 }
 
+class _LargeTitle extends StatelessWidget {
+  final Widget child;
+  const _LargeTitle({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DefaultTextStyle.merge(
+      style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface),
+      // With a line under it (Zmanim's place) and large text, it shrinks to
+      // the bar rather than running off it.
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child),
+    );
+  }
+}
+
 /// The glass behind a bar: what scrolls under it, blurred, in the page's
 /// colour, fading out toward the content.
 class GlassBackdrop extends StatelessWidget {
   /// How much of the page's colour is left at the lower edge: a taller
   /// sheet of glass, with text on it near that edge, keeps more.
   final double fadeTo;
-  const GlassBackdrop({super.key, this.fadeTo = 0.35});
+
+  /// The page's colour, unless what's under the bar has its own (Home's sky).
+  final Color? color;
+  const GlassBackdrop({super.key, this.fadeTo = 0.35, this.color});
 
   @override
   Widget build(BuildContext context) {
-    final surface = Theme.of(context).colorScheme.surface;
+    final surface = color ?? Theme.of(context).colorScheme.surface;
     // Reduce Transparency, or increased contrast: a solid bar.
     final solid = MediaQuery.highContrastOf(context);
     return ClipRect(

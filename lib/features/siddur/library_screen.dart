@@ -53,6 +53,7 @@ class LibraryScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
       appBar: GlassAppBar(
+        large: true,
         title: Text(context.tr('Siddur')),
         actions: [
           IconButton(tooltip: context.tr('Siddur for a date'), icon: const Icon(Icons.event_note), onPressed: () => openDayGuide(context, ref.read(readerDaytimeDateProvider))),
@@ -202,9 +203,9 @@ class _ServiceTile extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final theme = Theme.of(context);
     final found = ref.watch(sectionRefProvider((sectionKey, date))).value;
-    final fg = now ? theme.colorScheme.onPrimaryContainer : theme.colorScheme.onSurface;
+    final fg = now ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
     return Material(
-      color: now ? theme.colorScheme.primaryContainer : theme.colorScheme.surfaceContainerHighest,
+      color: now ? theme.colorScheme.primary : theme.colorScheme.surfaceContainer,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -352,7 +353,7 @@ class _CommentarySection extends ConsumerWidget {
 }
 
 /// Short prayers for through the day, each opening straight in the reader:
-/// a grid of tiles per part of the day, tinted by group.
+/// a grid of tiles per part of the day.
 class _QuickPrayers extends ConsumerWidget {
   const _QuickPrayers();
 
@@ -370,11 +371,6 @@ class _QuickPrayers extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final s = ref.watch(settingsProvider);
-    final accents = [
-      (cs.primaryContainer, cs.onPrimaryContainer),
-      (cs.tertiaryContainer, cs.onTertiaryContainer),
-      (cs.secondaryContainer, cs.onSecondaryContainer),
-    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Card(
@@ -404,14 +400,14 @@ class _QuickPrayers extends ConsumerWidget {
               if (!icons) cols = 2;
               final w = width(cols);
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final (gi, (label, items)) in _groups.indexed) ...[
+                for (final (label, items) in _groups) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 12, bottom: 6, left: 2),
                     child: Text(context.tr(label), style: theme.textTheme.labelMedium?.copyWith(color: cs.outline)),
                   ),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final (key, icon) in items)
-                      SizedBox(width: w, child: _QuickTile(prayerKey: key, icon: icons ? icon : null, bg: accents[gi].$1, fg: accents[gi].$2)),
+                      SizedBox(width: w, child: _QuickTile(prayerKey: key, icon: icons ? icon : null)),
                   ]),
                 ],
               ]);
@@ -428,9 +424,7 @@ class _QuickTile extends ConsumerWidget {
 
   /// None where the name needs the room.
   final IconData? icon;
-  final Color bg;
-  final Color fg;
-  const _QuickTile({required this.prayerKey, required this.icon, required this.bg, required this.fg});
+  const _QuickTile({required this.prayerKey, required this.icon});
 
   /// A prayer's English and Hebrew names.
   static (String, String) names(String key) {
@@ -446,7 +440,8 @@ class _QuickTile extends ConsumerWidget {
 
   /// The tile's width beside its name: padding, icon and gap; and without
   /// the icon.
-  static const chrome = 10 + 34 + 10 + 10.0;
+  static const chrome = 10 + _iconSize + 10 + 10;
+  static const _iconSize = 20.0;
   static const bare = 10 + 10.0;
 
   @override
@@ -464,7 +459,7 @@ class _QuickTile extends ConsumerWidget {
       onTap = () => context.push(readerPath(found.book, found.id));
     }
     return Material(
-      color: bg.withValues(alpha: 0.55),
+      color: Theme.of(context).colorScheme.surfaceContainer,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -476,12 +471,7 @@ class _QuickTile extends ConsumerWidget {
             constraints: const BoxConstraints(minHeight: 34),
             child: Row(children: [
               if (icon != null) ...[
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-                  child: Icon(icon, size: 18, color: fg),
-                ),
+                Icon(icon, size: _iconSize, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
               ],
               Expanded(

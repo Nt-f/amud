@@ -51,6 +51,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
       appBar: GlassAppBar(
+        large: true,
         title: Text(context.tr('Settings')),
         actions: [
           IconButton(

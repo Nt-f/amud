@@ -316,7 +316,10 @@ class ListFilter extends InheritedWidget {
 class PageSearchBar extends ConsumerStatefulWidget {
   final String page;
   final String hint;
-  const PageSearchBar({super.key, required this.page, required this.hint});
+
+  /// On Home's sky: white, in a field a shade darker than the sky.
+  final bool onSky;
+  const PageSearchBar({super.key, required this.page, required this.hint, this.onSky = false});
 
   /// Height to reserve under an app bar.
   static const height = 64.0;
@@ -358,9 +361,11 @@ class _PageSearchBarState extends ConsumerState<PageSearchBar> {
         controller: _controller,
         hintText: widget.hint,
         elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: WidgetStatePropertyAll(theme.colorScheme.surfaceContainerHigh),
+        backgroundColor: WidgetStatePropertyAll(widget.onSky ? Colors.black.withValues(alpha: 0.24) : theme.colorScheme.surfaceContainerHigh),
+        textStyle: widget.onSky ? WidgetStatePropertyAll(theme.textTheme.bodyLarge?.copyWith(color: Colors.white)) : null,
+        hintStyle: widget.onSky ? WidgetStatePropertyAll(theme.textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.88))) : null,
         constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
-        leading: const Icon(Icons.search),
+        leading: Icon(Icons.search, color: widget.onSky ? Colors.white : null),
         trailing: [
           if (_controller.text.isNotEmpty)
             IconButton(

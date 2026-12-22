@@ -32,6 +32,7 @@ import 'next_up_card.dart';
 import '../../torah/shnayim_mikra_screen.dart';
 import '../../torah/torah_screen.dart' show kitzurTarget;
 import 'card_frame.dart';
+import 'day_sky_card.dart';
 
 void registerBuiltInCards(CardRegistry r) {
   r
@@ -194,30 +195,31 @@ class _HebrewDateCard extends ConsumerWidget {
         : context.tr('{parsha} · Shabbat {date}',
             {'parsha': p.name, 'date': formatPlainDate(p.shabbat.plainDate(), weekday: false, year: false)});
     final holidays = getHolidaysOnDate(hd, s.location.il).where((e) => !e.hasFlag(Flags.yomKippurKatan) && !e.hasFlag(Flags.behab));
-    return CardFrame(
+    return DaySkyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SplitRow(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(formatPlainDate(t.civil), style: theme.textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Text(hd.render(context.hebcalLocale), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-          ]),
-          Text(hd.renderGematriya(),
+        Text(formatPlainDate(t.civil), style: theme.textTheme.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.88))),
+        const SizedBox(height: 2),
+        // The date as a siddur prints it, large.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(hd.renderGematriya(),
               textDirection: TextDirection.rtl,
-              style: theme.textTheme.headlineSmall?.copyWith(fontFamily: s.hebrewFont, color: theme.colorScheme.primary)),
-        ]),
+              maxLines: 1,
+              style: theme.textTheme.displayMedium?.copyWith(fontFamily: s.hebrewFont, fontWeight: FontWeight.w700, letterSpacing: 0, height: 1.25, color: Colors.white)),
+        ),
+        if (context.uiLanguage == UiLanguage.en)
+          Text(hd.render(context.hebcalLocale), style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
         if (t.afterSunset)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(context.tr('After sunset · the day of {date} has ended', {'date': t.hdate.render(context.hebcalLocale)}),
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.tertiary)),
+                style: theme.textTheme.bodySmall?.copyWith(color: Color(AppPalette.amud.today.$2))),
           ),
-        const SizedBox(height: 8),
-        Row(children: [
-          Icon(Icons.auto_stories, size: 16, color: theme.colorScheme.primary),
-          const SizedBox(width: 6),
-          Expanded(child: Text(parsha, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-        ]),
+        const SizedBox(height: 12),
+        const DayLine(),
+        const SizedBox(height: 14),
+        Text(parsha, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
         const SizedBox(height: 4),
         const ShnayimMikraLine(),
         if (holidays.isNotEmpty) ...[
@@ -227,6 +229,7 @@ class _HebrewDateCard extends ConsumerWidget {
               Chip(
                 label: Text('${h.getEmoji()} ${h.render(context.hebcalLocale)}'),
                 backgroundColor: colors.chipToday,
+                labelStyle: TextStyle(color: theme.colorScheme.onSurface),
                 visualDensity: VisualDensity.compact,
               ),
           ]),

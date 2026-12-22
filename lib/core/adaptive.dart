@@ -178,7 +178,7 @@ class AdaptiveSection extends StatelessWidget {
     Widget? title;
     if (header != null) {
       final text = Text(
-        cupertino ? header!.toUpperCase() : header!,
+        header!,
         style: cupertino ? null : theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
       );
       title = !foldable
@@ -218,6 +218,8 @@ class AdaptiveSection extends StatelessWidget {
               header: title,
               footer: footer == null ? null : Text(footer!),
               backgroundColor: theme.scaffoldBackgroundColor,
+              // The app's cards, not UIKit's neutral grey.
+              decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(22)),
               children: children,
             );
     } else {

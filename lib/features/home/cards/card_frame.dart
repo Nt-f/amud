@@ -18,7 +18,7 @@ class CardFrame extends StatelessWidget {
   static const padding = 16.0;
 
   static TextStyle? _nameStyle(ThemeData theme) =>
-      theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, letterSpacing: 0.3);
+      theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700);
 
   /// Whether a [trailing] [width] wide goes beside [title] and its icon in
   /// a card [cardWidth] wide, rather than under them.
@@ -34,7 +34,7 @@ class CardFrame extends StatelessWidget {
     // Two lines, so a compact card on a narrow phone keeps its whole name
     // ("Shabbat & Yom Tov").
     final name = Text(context.tr(title!), style: _nameStyle(theme), maxLines: 2, overflow: TextOverflow.ellipsis);
-    final lead = [if (icon != null) ...[Icon(icon, size: 18, color: theme.colorScheme.primary), const SizedBox(width: 8)]];
+    final lead = [if (icon != null) ...[Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant), const SizedBox(width: 8)]];
     if (trailing == null) return Row(children: [...lead, Expanded(child: name)]);
     return SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
       Row(mainAxisSize: MainAxisSize.min, children: [...lead, Flexible(child: name)]),
