@@ -167,6 +167,7 @@ class AdaptiveSection extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: CupertinoListSection.insetGrouped(
           backgroundColor: theme.scaffoldBackgroundColor,
+          decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(22)),
           margin: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 14),
           topMargin: 0,
           footer: shown && footer != null ? Text(footer!) : null,

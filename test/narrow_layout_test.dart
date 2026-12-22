@@ -710,4 +710,20 @@ void main() {
       });
     }
   }
+
+  testWidgets('a large title with a line under it stays inside its bar at 1.3×', (t) async {
+    t.view.physicalSize = const Size(320, 700);
+    t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(const AppSettings(), Brightness.light),
+      home: Scaffold(
+        appBar: GlassAppBar(large: true, title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Zmanim'), Text('New York')])),
+      ),
+    ));
+    expect(t.getRect(find.text('Zmanim')).top, greaterThanOrEqualTo(4));
+    expect(t.getRect(find.text('New York')).bottom, lessThanOrEqualTo(60));
+  });
 }

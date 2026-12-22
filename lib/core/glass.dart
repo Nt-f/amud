@@ -60,7 +60,12 @@ class _LargeTitle extends StatelessWidget {
       style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface),
       // With a line under it (Zmanim's place) and large text, it shrinks to
       // the bar rather than running off it.
-      child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child),
+      // (An app bar measures its title without a height limit, so the limit
+      // is set here.)
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 56),
+        child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child),
+      ),
     );
   }
 }
