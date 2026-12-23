@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'adaptive.dart';
 import 'l10n.dart';
 import 'settings.dart';
 import 'split_row.dart';
@@ -57,6 +58,11 @@ class PrayerTitleText extends ConsumerWidget {
   /// Hebrew shown alone sits at the end of the line, like the Hebrew text
   /// under a reader heading, rather than at the start.
   final bool hebrewAtEnd;
+
+  /// Large titles: set smaller where one word is wider than the whole line,
+  /// rather than breaking it. (Lays out with a [LayoutBuilder], so not for
+  /// where intrinsic sizes are asked for.)
+  final bool fitWords;
   const PrayerTitleText(this.en, this.he,
       {super.key,
       this.enStyle,
@@ -64,11 +70,26 @@ class PrayerTitleText extends ConsumerWidget {
       this.gap = 8,
       this.crossAxisAlignment = CrossAxisAlignment.end,
       this.maxLines,
-      this.hebrewAtEnd = false});
+      this.hebrewAtEnd = false,
+      this.fitWords = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
+    if (!fitWords) return _title(context, s, enStyle, heStyle);
+    return LayoutBuilder(builder: (context, c) {
+      TextStyle? fit(String text, TextStyle? style, [String? font]) {
+        final size = style?.fontSize;
+        if (size == null) return style;
+        final widest = widestWord(context, [text], font == null ? style : style!.copyWith(fontFamily: font));
+        return widest <= c.maxWidth ? style : style!.copyWith(fontSize: size * c.maxWidth / (widest + 1));
+      }
+
+      return _title(context, s, fit(context.term(en), enStyle), fit(he, heStyle, s.hebrewFont));
+    });
+  }
+
+  Widget _title(BuildContext context, AppSettings s, TextStyle? enStyle, TextStyle? heStyle) {
     final f = context.titleFormsFor(s);
     final enW = Text(context.term(en), style: enStyle, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis);
     final heW = Text(he,

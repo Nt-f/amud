@@ -71,3 +71,9 @@ String formatMonth(int year, int month) {
   }
   return '${monthNames[month - 1]} $year';
 }
+
+/// "1.1 MB"
+String formatBytes(int bytes) {
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).ceil()} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}

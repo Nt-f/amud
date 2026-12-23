@@ -1,5 +1,4 @@
 import 'package:amud/core/search.dart';
-import 'package:amud/features/gemara/gemara_home_screen.dart' show parseDafQuery;
 import 'package:amud/features/search/prayer_names.dart';
 import 'package:amud/features/search/search_sources.dart';
 import 'package:flutter/material.dart';
@@ -138,22 +137,15 @@ void main() {
     expect(score('afikoman', ['Tzafun', 'צפון', ...prayerNamesFor('Tzafun', 'צפון').names]), 0);
   });
 
-  test('a daf or perek by number, however the name is spelled', () {
-    String refs(String q) => [for (final r in studyRefs(q)) '${r.book.id} ${r.unit}'].join(', ');
-    expect(refs('Berachos 2a'), contains('Berakhot 2a'));
-    expect(refs('shabbos 31b'), contains('Shabbat 31b'));
-    expect(refs('ברכות ב:'), contains('Berakhot 2b'));
-    expect(refs('Kesubos 10'), contains('Ketubot 10a'));
-    expect(refs('avos 3'), contains('Pirkei Avot 3'));
+  test('a daf by number, however the tractate is spelled', () {
+    String refs(String q) => [for (final r in dafRefs(q)) r.book.daf(r.amud)].join(', ');
+    expect(refs('Berachos 2a'), contains('daf/berachos/2a'));
+    expect(refs('shabbos 31b'), contains('daf/shabbos/31b'));
+    expect(refs('ברכות ב:'), contains('daf/berachos/2b'));
+    expect(refs('Kesubos 10'), contains('daf/kesubos/10a'));
     // Bava Kamma, not a daf of a Bava.
-    expect(studyRefs('בבא קמא'), isEmpty);
-    expect(studyRefs('Berachos 200'), isEmpty);
-  });
-
-  test('the Gemara page box takes other spellings', () {
-    final p = parseDafQuery('Berachos 5b');
-    expect((p?.tractate, p?.amud), ('Berakhot', '5b'));
-    expect(parseDafQuery('Bava Basra 2')?.tractate, 'Bava Batra');
+    expect(dafRefs('בבא קמא'), isEmpty);
+    expect(dafRefs('Berachos 200'), isEmpty);
   });
 
   testWidgets('the group with the best match comes first', (tester) async {

@@ -25,8 +25,6 @@ const features = [
       'Hoshanot, Lulav, Selichot, Chanukah candles and other holiday prayers in one place, with the ones for today marked. Find it in the Siddur tab.'),
   Feature(4, Icons.title, 'Prayer title language',
       'Show prayer titles in English, Hebrew or both, whatever the app language. Under Settings → Siddur, or Text settings in the reader.'),
-  Feature(5, Icons.local_library, 'Torah tab',
-      "Download the Kitzur Shulchan Aruch from Sefaria to learn offline, with today's Kitzur Yomi marked. More books are on the way. The calendar is now a card on Home."),
   Feature(6, Icons.help_outline, 'Why today?', 'See why prayers are added or omitted for a chosen date, with your location and customs.'),
   Feature(8, Icons.nights_stay_outlined, 'Prepare for tomorrow', 'Preview tomorrow’s prayer changes from Home, or add the Prepare for tomorrow dashboard card.'),
   Feature(9, Icons.print, 'Print siddur for any date', 'Choose a date and services in the Siddur tab, then preview, print or save a PDF with Hebrew and optional translation.'),

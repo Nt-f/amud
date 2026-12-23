@@ -9,7 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'storage.dart';
 
-/// Where content updates and the interlinear texts come from
+/// Where content updates come from
 /// (tool/content_site/build.py builds it).
 const contentServer = 'https://text.amud.page';
 
@@ -74,9 +74,7 @@ Map<String, String> _patches(Storage s) =>
 
 /// Downloads newer content from [contentServer], at most every six hours
 /// unless [force]. Returns how many files changed (in use from the next
-/// start). Interlinear texts and printed-page line maps that changed are
-/// dropped from the device, so the next time one is opened the new version
-/// is fetched.
+/// start).
 Future<int> updateContent(Storage s, http.Client client, {bool force = false, String appBuild = ''}) async {
   // The web app is redeployed with its assets; there is nothing to patch.
   if (kIsWeb) return 0;
@@ -87,9 +85,7 @@ Future<int> updateContent(Storage s, http.Client client, {bool force = false, St
   final sameBuild = s.readJson(_checkedBuildKey, (j) => j as String) == appBuild;
   if (!force && sameBuild && last != null && now - last < _checkEvery.inMilliseconds) return 0;
 
-  var changed = await _updateInterlinear(s, client);
-  changed += await _updateDafPrint(s, client);
-
+  var changed = 0;
   final res = await client.get(Uri.parse('$contentServer/content/v$_format/manifest.json')).timeout(const Duration(seconds: 20));
   if (res.statusCode != 200) return changed;
   final manifest = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, Object?>;
@@ -171,66 +167,18 @@ class _BundledShas {
   }
 }
 
-/// The interlinear index: each work's bundle and its hash.
-Future<Map<String, Map<String, Object?>>?> fetchInterlinearIndex(http.Client client, String server) async {
-  final res = await client.get(Uri.parse('${server.replaceAll(RegExp(r'/+$'), '')}/interlinear/v1/index.json')).timeout(const Duration(seconds: 20));
-  if (res.statusCode != 200) return null;
-  final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, Object?>;
-  return {for (final MapEntry(:key, :value) in (j['works'] as Map).cast<String, Object?>().entries) key: (value as Map).cast<String, Object?>()};
-}
-
-/// Saved per work: which bundle (by hash) its saved units came from.
-String interlinearShaKey(String spine, String work) => 'interlinearSha:$spine/$work';
-
-Future<int> _updateInterlinear(Storage s, http.Client client) async {
-  final saved = s.jsonKeys.where((k) => k.startsWith('interlinearSha:')).toList();
-  if (saved.isEmpty) return 0;
-  final index = await fetchInterlinearIndex(client, contentServer);
-  if (index == null) return 0;
-  var changed = 0;
-  for (final key in saved) {
-    final id = key.substring('interlinearSha:'.length);
-    final have = s.readJson(key, (j) => j as String);
-    if (index[id]?['sha256'] == have) continue;
-    final work = id.substring(id.indexOf('/') + 1);
-    for (final b in s.blobKeys.where((k) => k.startsWith('interlinear:$work:')).toList()) {
-      await s.deleteBlob(b);
-    }
-    await s.deleteJson(key);
-    changed++;
+/// Frees the room taken by texts saved for the Gemara, Mishnah and Kitzur
+/// readers, which the app no longer has: nothing can open them, and all of
+/// them are on Sefaria. What the reader wrote there ('gemaraMarks') is kept.
+Future<void> dropRetiredTexts(Storage s) async {
+  final blobs = RegExp(r'^(?:(?:gemara|study)\d*:|interlinear:|dafPrint\d*:|torah:)');
+  final records = RegExp(r'^(?:interlinearSha:|dafPrint\d*Sha:)');
+  for (final k in s.blobKeys.where(blobs.hasMatch).toList()) {
+    await s.deleteBlob(k);
   }
-  return changed;
-}
-
-/// Where on the content site the printed pages are
-/// (lib/features/gemara/daf_print.dart).
-const dafPrintPath = 'daf/v2';
-
-/// Saved per tractate: which bundle (by hash) its printed pages came from.
-String dafPrintShaKey(String book) => 'dafPrint2Sha:$book';
-
-/// Saved per amud: its printed page, under this and the amud.
-String dafPrintBlobPrefix(String book) => 'dafPrint2:$book:';
-
-/// Drops saved printed pages whose tractate's bundle changed on the site,
-/// so the next amud opened fetches the new one.
-Future<int> _updateDafPrint(Storage s, http.Client client) async {
-  final saved = s.jsonKeys.where((k) => k.startsWith('dafPrint2Sha:')).toList();
-  if (saved.isEmpty) return 0;
-  final res = await client.get(Uri.parse('$contentServer/$dafPrintPath/index.json')).timeout(const Duration(seconds: 20));
-  if (res.statusCode != 200) return 0;
-  final works = ((jsonDecode(utf8.decode(res.bodyBytes)) as Map)['works'] as Map?)?.cast<String, Object?>() ?? const {};
-  var changed = 0;
-  for (final key in saved) {
-    final book = key.substring('dafPrint2Sha:'.length);
-    if ((works[book] as Map?)?['sha256'] == s.readJson(key, (j) => j as String)) continue;
-    for (final b in s.blobKeys.where((k) => k.startsWith(dafPrintBlobPrefix(book))).toList()) {
-      await s.deleteBlob(b);
-    }
-    await s.deleteJson(key);
-    changed++;
+  for (final k in s.jsonKeys.where(records.hasMatch).toList()) {
+    await s.deleteJson(k);
   }
-  return changed;
 }
 
 /// This build, as [updateContent] and [Content.attach] name it.

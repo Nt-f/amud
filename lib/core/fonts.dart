@@ -235,10 +235,8 @@ class FontRepository extends Notifier<List<FontEntry>> {
       final bytes = _storage.readBlob('font:${f.family}');
       if (bytes != null) await _register(f.family, bytes);
     }
-    // The siddur's fonts and the Torah tab's (stored separately).
-    final torah = _storage.readJson('torahSettings', (j) => (j as Map)['hebrewFont'] as String?);
     final s = ref.read(settingsProvider);
-    for (final chosen in {s.hebrewFont, s.sefardiFont, ?torah}) {
+    for (final chosen in {s.hebrewFont, s.sefardiFont}) {
       if (chosen.startsWith('gf_')) await ref.read(remoteFontsProvider.notifier).loadCached(chosen);
     }
   }
@@ -357,3 +355,11 @@ class RemoteFonts extends Notifier<Map<String, FontLoadState>> {
 }
 
 final remoteFontsProvider = NotifierProvider<RemoteFonts, Map<String, FontLoadState>>(RemoteFonts.new);
+
+/// Bundled fonts with Latin letters, for English text.
+const latinFontChoices = [
+  (null, 'Default'),
+  ('FrankRuhlLibre', 'Frank Ruhl Libre'),
+  ('DavidLibre', 'David Libre'),
+  ('EzraSIL', 'Ezra SIL'),
+];

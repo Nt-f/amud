@@ -14,7 +14,6 @@ mkdir -p "$out"
 screens=(
   "01-home|amud:///"
   "02-pray_shacharit|amud://pray/shacharit"
-  "03-torah_gemara_read|amud://torah/read?b=Berakhot&u=2a"
   "04-zmanim|amud://zmanim"
   "05-siddur|amud://siddur"
   "06-learning|amud://learning"

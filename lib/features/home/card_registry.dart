@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,17 +84,33 @@ const defaultDashboard = [
   CardConfig(id: 'd12', type: 'levanaWindow', span: 2, settings: {'onlyWhenOpen': true}),
   CardConfig(id: 'd4', type: 'todayInSiddur', span: 2),
   CardConfig(id: 'd9', type: 'quickPrayers', span: 2),
-  CardConfig(id: 'd6', type: 'learning', span: 1, settings: {'schedules': ['dafYomi', 'mishnaYomi', 'rambam1']}),
-  CardConfig(id: 'd10', type: 'minyan', span: 1),
-  CardConfig(id: 'd3', type: 'candles', span: 1),
-  CardConfig(id: 'd2', type: 'nextZman', span: 1),
-  CardConfig(id: 'd11', type: 'calendar', span: 2),
+  CardConfig(id: 'd3', type: 'candles', span: 2),
+  CardConfig(id: 'd6', type: 'learning', span: 2, settings: {'schedules': ['dafYomi', 'mishnaYomi', 'rambam1']}),
   CardConfig(id: 'd7', type: 'zmanimList', span: 2),
+  CardConfig(id: 'd11', type: 'calendar', span: 2),
   CardConfig(id: 'd8', type: 'upcoming', span: 2),
+  CardConfig(id: 'd10', type: 'minyan', span: 2),
 ];
 
 /// Bumped when saved dashboards should adopt a new arrangement.
-const _dashboardVersion = 5;
+const _dashboardVersion = 6;
+
+/// The default arrangement of v5, as (type, span).
+const _defaultV5 = [
+  ('hebrewDate', 2), ('nextUp', 2), ('omer', 2), ('levanaWindow', 2), ('todayInSiddur', 2), ('quickPrayers', 2), ('learning', 1),
+  ('minyan', 1), ('candles', 1), ('nextZman', 1), ('calendar', 2), ('zmanimList', 2), ('upcoming', 2), //
+];
+
+/// v6: Shabbat, learning and the minyan each take the full width, and the next zman,
+/// which "Next up" and the zmanim list both show, is left out. Only for a
+/// dashboard still in the old default arrangement: one the user arranged
+/// stays as they left it.
+List<CardConfig> _migrateV6(List<CardConfig> l) {
+  if (!listEquals([for (final c in l) (c.type, c.span)], _defaultV5)) return l;
+  final byType = {for (final c in l) c.type: c};
+  // Their own settings (which schedules, which zmanim) come along.
+  return [for (final d in defaultDashboard) byType[d.type]!.copyWith(span: d.span)];
+}
 
 /// v5: "Next up", the prayer for this time of day, right under the date.
 List<CardConfig> _migrateV5(List<CardConfig> l) {
@@ -131,6 +148,7 @@ List<CardConfig> _migrate(List<CardConfig> l, int from) {
   l = _migrateBefore4(l, from);
   if (from < 4) l = _migrateV4(l);
   if (from < 5) l = _migrateV5(l);
+  if (from < 6) l = _migrateV6(l);
   return l;
 }
 

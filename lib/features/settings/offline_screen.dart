@@ -6,13 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/adaptive.dart';
 import '../../core/fonts.dart';
+import '../../core/format.dart';
 import '../../core/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../js_cards/js_card.dart';
 import '../torah/shnayim_mikra.dart';
-import '../torah/torah_library.dart';
-import '../torah/torah_settings.dart';
 import '../voice/offline_voice.dart';
 import '../voice/voice_model.dart';
 import '../../core/glass.dart';
@@ -92,24 +91,15 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
   @override
   Widget build(BuildContext context) {
     final storage = ref.watch(storageProvider);
-    final states = ref.watch(torahLibraryProvider);
-    final library = ref.read(torahLibraryProvider.notifier);
     final settings = ref.watch(settingsProvider);
     final userFonts = ref.watch(fontsProvider);
-    final torah = ref.watch(torahSettingsProvider);
     final mikra = ref.watch(shnayimMikraSettingsProvider);
     // The fonts any reader is set to: they stay, so its text doesn't change.
     final inUse = {
-      settings.hebrewFont, settings.latinFont, torah.hebrewFont, torah.latinFont,
+      settings.hebrewFont, settings.latinFont,
       if (mikra.ownStyle) ...[mikra.hebrewFont, mikra.latinFont],
     };
     final theme = Theme.of(context);
-    final heUi = context.uiLanguage != UiLanguage.en;
-
-    final works = [for (final c in torahCategories) ...c.availableWorks];
-    int stored(TorahWork w) => switch (states[w.id]) { Downloaded(:final bytes) => bytes, _ => 0 };
-    final missing = [for (final w in works) if (states[w.id] is! Downloaded) w];
-    final downloading = works.any((w) => states[w.id] is Downloading);
     final fonts = [
       for (final k in storage.blobKeys)
         if (k.startsWith('font:')) (family: k.substring(5), bytes: storage.readBlob(k)?.length ?? 0),
@@ -119,10 +109,10 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
     final chumash = ref.watch(chumashDownloadProvider);
     final rashi = ref.watch(rashiDownloadProvider);
     final showRashi = rashi.bytes > 0 || mikra.needsRashi;
-    // The texts listed here: the books, Shnayim Mikra and Rashi if shown.
+    // The texts listed here: Shnayim Mikra, and Rashi if shown.
     final fiveBooks = [ref.read(chumashDownloadProvider.notifier), if (showRashi) ref.read(rashiDownloadProvider.notifier)];
-    final allTexts = missing.fold<int>(0, (n, w) => n + w.estimatedBytes) + fiveBooks.fold<int>(0, (n, b) => n + b.missingBytes);
-    final total = works.fold<int>(0, (n, w) => n + stored(w)) + chumash.bytes + rashi.bytes + _voiceBytes + fonts.fold<int>(0, (n, f) => n + f.bytes) + cardBytes;
+    final allTexts = fiveBooks.fold<int>(0, (n, b) => n + b.missingBytes);
+    final total = chumash.bytes + rashi.bytes + _voiceBytes + fonts.fold<int>(0, (n, f) => n + f.bytes) + cardBytes;
 
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
@@ -143,29 +133,6 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           ]),
         ),
         AdaptiveSection(header: context.tr('Texts'), children: [
-          for (final w in works)
-            ListTile(
-              leading: Icon(states[w.id] is Downloaded ? Icons.offline_pin : Icons.menu_book_outlined,
-                  color: states[w.id] is Downloaded ? theme.colorScheme.primary : null),
-              title: Text(heUi ? w.he : w.en),
-              subtitle: Text(switch (states[w.id]) {
-                Downloaded(:final bytes) => context.tr('Downloaded · {size}', {'size': formatBytes(bytes)}),
-                Downloading() => context.tr('Downloading…'),
-                DownloadFailed() => context.tr('Download failed. Check your connection and try again.'),
-                _ => context.tr('≈ {size} download', {'size': formatBytes(w.estimatedBytes)}),
-              }),
-              trailing: switch (states[w.id]) {
-                Downloaded(:final bytes) => IconButton(
-                    tooltip: context.tr('Remove'),
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await _confirm(heUi ? w.he : w.en, formatBytes(bytes))) await library.delete(w);
-                    },
-                  ),
-                Downloading() => const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                _ => IconButton(tooltip: context.tr('Download'), icon: const Icon(Icons.download), onPressed: () => library.download(w)),
-              },
-            ),
           _FiveBooksTile(
             title: context.tr('Shnayim Mikra'),
             detail: context.tr('All five books, with Onkelos and English.'),
@@ -183,14 +150,13 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
               remove: () => ref.read(rashiDownloadProvider.notifier).remove(),
               confirm: _confirm,
             ),
-          if (allTexts > 0 && !downloading && !chumash.busy && !rashi.busy)
+          if (allTexts > 0 && !chumash.busy && !rashi.busy)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: FilledButton.icon(
                 icon: const Icon(Icons.download_for_offline_outlined),
                 label: Text(context.tr('Download all texts · ≈ {size}', {'size': formatBytes(allTexts)})),
                 onPressed: () async {
-                  await library.downloadAll(missing);
                   for (final b in fiveBooks) {
                     await b.downloadAll().catchError((_) {});
                   }

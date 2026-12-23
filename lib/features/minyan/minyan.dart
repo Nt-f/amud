@@ -77,7 +77,6 @@ class MinyanCard extends ConsumerWidget {
       final room = c.maxWidth - 2 * CardFrame.padding;
       return CardFrame(
         title: title,
-        icon: Icons.groups_outlined,
         trailing: inHeading ? link : null,
         onTap: () => launchUrl(p.webSearchUri(loc.latitude, loc.longitude), mode: LaunchMode.externalApplication),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

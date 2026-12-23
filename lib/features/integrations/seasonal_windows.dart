@@ -244,7 +244,6 @@ class _LevanaCard extends ConsumerWidget {
         '${formatPlainDate(PlainDate.fromDateTime(tz.TZDateTime.from(t, loc.tzLocation)), year: false)} · ${formatTime(t, loc, hour12: s.hour12)}';
     return CardFrame(
       title: 'Kiddush Levana window',
-      icon: Icons.nights_stay_outlined,
       onTap: () => context.push('/pray/kiddushLevana'),
       accent: open ? scheme.primaryContainer : (soon ? colors.chipToday : null),
       child: Column(
@@ -295,7 +294,6 @@ class _HachamaCard extends ConsumerWidget {
     }
     return CardFrame(
       title: 'Birkat HaChama',
-      icon: Icons.wb_sunny_outlined,
       onTap: () => context.push('/pray/birkatHaChama'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

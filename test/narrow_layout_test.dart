@@ -8,11 +8,6 @@ import 'package:amud/core/search.dart';
 import 'package:amud/core/settings.dart';
 import 'package:amud/core/storage.dart';
 import 'package:amud/core/theme.dart';
-import 'package:amud/features/gemara/daf_video.dart';
-import 'package:amud/features/gemara/gemara_home_screen.dart';
-import 'package:amud/features/gemara/gemara_reader_screen.dart';
-import 'package:amud/features/gemara/gemara_user.dart';
-import 'package:amud/features/gemara/study_book.dart';
 import 'package:amud/features/home/card_registry.dart';
 import 'package:amud/features/home/cards/builtin_cards.dart';
 import 'package:amud/features/home/cards/day_sky_card.dart';
@@ -20,10 +15,12 @@ import 'package:amud/features/home/home_screen.dart';
 import 'package:amud/features/integrations/seasonal_windows.dart';
 import 'package:amud/features/siddur/book_kind.dart';
 import 'package:amud/features/siddur/leining_block.dart';
+import 'package:amud/features/siddur/library_screen.dart';
 import 'package:amud/features/siddur/meein_shalosh_screen.dart';
 import 'package:amud/features/siddur/reader_choices.dart';
 import 'package:amud/features/siddur/reader_screen.dart';
 import 'package:amud/features/torah/shnayim_mikra.dart';
+import 'package:amud/features/torah/torah_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -347,17 +344,6 @@ void main() {
       expect(t.getRect(find.byType(GlassBars)).bottom, lessThanOrEqualTo(0));
     });
 
-    testWidgets("Gemara: the bar's buttons on a capsule, on the frame's glass alone", (t) async {
-      await _phone(t, 320, 1.3, _ny(2026, 10, 19, 12), const GemaraReaderScreen(tractate: 'Bekhorot', amud: '31a'));
-      await t.pump();
-      expect(t.takeException(), isNull);
-      expect(find.descendant(of: find.byType(GlassBars), matching: find.byType(GlassCapsule)), findsOneWidget);
-      // The bar has no glass of its own: one sheet behind it, not two.
-      expect(find.descendant(of: find.byType(GlassBars), matching: find.byType(GlassBackdrop)), findsNothing);
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 20));
-    });
-
     testWidgets("Me'ein Shalosh: the bar stays, glass over the text", (t) async {
       await _phone(t, 360, 1.3, _ny(2026, 11, 3, 12), const MeeinShaloshScreen(), height: 780);
       expect(t.takeException(), isNull);
@@ -396,15 +382,20 @@ void main() {
     testWidgets('Next up at ${width}dp, $scale× text: the service whole, its buttons on the card', (t) async {
       await _phone(t, width, scale, _ny(2026, 12, 17, 8), _card('nextUp'));
       expect(t.takeException(), isNull);
-      expect(find.text('Next up'), findsOneWidget);
+      // The other two services under it, each with its time.
+      expect(find.text('Minchah'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^From \d')), findsOneWidget);
+      expect(find.text('Maariv'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^Tzeis \d')), findsOneWidget);
       final card = t.getRect(find.byType(Card));
       for (final b in t.widgetList(find.byWidgetPredicate((w) => w is ButtonStyleButton))) {
         final r = t.getRect(find.byWidget(b));
         expect(r.right, lessThanOrEqualTo(card.right));
         expect(r.bottom, lessThanOrEqualTo(card.bottom));
       }
-      // The title and the button both say it.
-      for (final e in find.text('Shacharis').evaluate()) {
+      expect(find.text('Shacharis'), findsOneWidget);
+      expect(find.text('Open Shacharis'), findsOneWidget);
+      for (final e in [...find.text('Shacharis').evaluate(), ...find.text('Open Shacharis').evaluate()]) {
         final p = e.renderObject! as RenderParagraph;
         expect(p.size.width, greaterThanOrEqualTo(p.getMinIntrinsicWidth(double.infinity)));
         expect(p.didExceedMaxLines, isFalse);
@@ -427,7 +418,7 @@ void main() {
     });
   }
 
-  group('Kiddush Levana, Daf Yomi video', () {
+  group('Kiddush Levana', () {
     testWidgets('the card’s name is whole, with no status badge beside it', (t) async {
       // Thursday before Tammuz 5787's window, which opens Motzei Shabbos.
       // (The test font's letters are about twice as wide as Roboto's, so
@@ -442,47 +433,54 @@ void main() {
       await t.pump(const Duration(seconds: 20));
     });
 
-    testWidgets("the Gemara's Continue and Daf Yomi stack where they don't fit side by side", (t) async {
-      dafVideoIndex.value = {'bekhorot': {'31'}};
-      addTearDown(() => dafVideoIndex.value = const {});
-      Future<double> rise(double width, double scale) async {
-        final c = await _phone(t, width, scale, _ny(2026, 10, 19, 12), const StudyHomeScreen(kind: StudyKind.bavli));
-        c.read(gemaraMarksProvider.notifier).visit(const DafPlace('Bekhorot', '30b'));
-        await t.pump();
-        expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
-        return t.getTopLeft(find.text('Daf Yomi')).dy - t.getTopLeft(find.text('Continue')).dy;
-      }
-
-      expect(await rise(320, 1.3), greaterThan(20));
-      expect(await rise(900, 1), 0);
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 20));
-    });
-
-    testWidgets("the reader's bar keeps the daf's name, the rest in a menu", (t) async {
-      dafVideoIndex.value = {'bekhorot': {'31'}};
-      addTearDown(() => dafVideoIndex.value = const {});
-      await _phone(t, 320, 1.3, _ny(2026, 10, 19, 12), const GemaraReaderScreen(tractate: 'Bekhorot', amud: '31a'));
-      expect(_menu, findsOneWidget);
-      expect(find.byIcon(Icons.link), findsNothing);
-      // A wide window has room for everything, the video among them.
-      await _phone(t, 1200, 1, _ny(2026, 10, 19, 12), const GemaraReaderScreen(tractate: 'Bekhorot', amud: '31a'));
-      expect(_menu, findsNothing);
-      expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.link), findsOneWidget);
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 20));
-    });
-
-    testWidgets('on a compact learning card the video goes under Daf Yomi', (t) async {
-      dafVideoIndex.value = {'bekhorot': {'31'}};
-      addTearDown(() => dafVideoIndex.value = const {});
-      await _phone(t, 320, 1.3, _ny(2026, 10, 19, 12), _card('learning', span: 1, settings: const {'schedules': ['dafYomi']}));
-      expect(t.getTopLeft(find.byIcon(Icons.movie_outlined)).dy, greaterThan(t.getTopLeft(find.text('Daf Yomi (Bavli)')).dy + 10));
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 20));
-    });
   });
+
+  for (final (width, scale) in [(360.0, 1.3), (320.0, 1.3)]) {
+    testWidgets('the Torah tab at ${width}dp, $scale× text: Chumash, Tehillim, the sefarim with the day\'s learning, and the measures', (t) async {
+      await _phone(t, width, scale, _ny(2026, 12, 17, 8), const TorahScreen(), height: 2800);
+      expect(t.takeException(), isNull);
+      for (final name in ['Shnayim Mikra', 'Tehillim', 'OpenScroll', 'Gemara', 'Mishnah', 'Kitzur Shulchan Aruch', 'Rambam', 'Mussar', 'Shiurim']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+        expect(_whole(t, name), isTrue, reason: name);
+        // The test font is twice as wide as a real one: too wide for the narrowest.
+        if (width > 320) expect(_unbroken(t, name), isTrue, reason: name);
+      }
+      expect(find.textContaining(RegExp(r'^Today: Arachin \d+$')), findsOneWidget);
+      expect(find.byIcon(Icons.today), findsNWidgets(5));
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+    });
+  }
+
+  // The Siddur tab reads as a contents page: English one side, Hebrew the other.
+  for (final (width, scale) in [(360.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+    testWidgets('the Siddur tab at ${width}dp, $scale× text: every name whole, in English and Hebrew', (t) async {
+      final c = await _phone(t, width, scale, _ny(2026, 12, 17, 8), const LibraryScreen(), height: 4000);
+      // The siddurim are read from the bundle.
+      final until = DateTime.now().add(const Duration(seconds: 60));
+      while (find.text('שחרית').evaluate().isEmpty && DateTime.now().isBefore(until)) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await t.pump();
+      }
+      expect(t.takeException(), isNull);
+      for (final name in ['Shacharis', 'שחרית', 'Minchah', 'Maariv', 'Modeh Ani', 'מודה אני', 'Tefillin', 'Mi Sheberach for the sick', 'Bedtime Shema', 'Holidays & Seasons', 'Siddur Edot HaMizrach']) {
+        expect(find.text(name), findsOneWidget, reason: name);
+        expect(_whole(t, name) && _unbroken(t, name), isTrue, reason: name);
+        expect(t.getRect(find.text(name)).right, lessThanOrEqualTo(width - 16), reason: name);
+      }
+      // Hebrew names alone: the services still run the width of the page.
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(titleLanguage: TitleLanguage.hebrew));
+      await t.pump();
+      // The tests here share one open box: put the setting back for the next.
+      addTearDown(() => c.read(settingsProvider.notifier).update((s) => s.copyWith(titleLanguage: TitleLanguage.auto)));
+      expect(find.text('Modeh Ani'), findsNothing);
+      for (final name in ['שחרית', 'מנחה', 'ערבית']) {
+        expect(t.getSize(find.ancestor(of: find.text(name), matching: find.byType(InkWell)).first).width, width - 48, reason: name);
+      }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 20));
+    });
+  }
 
   testWidgets('a compact minyan card shrinks GoDaven rather than breaking it, the link beside it', (t) async {
     await _phone(t, 320, 1.3, _ny(2026, 10, 19, 12), _card('minyan', span: 1));

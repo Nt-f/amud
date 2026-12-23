@@ -16,7 +16,6 @@ import '../search/search_sources.dart';
 import '../siddur/prayer_catalog.dart';
 import '../siddur/reader_screen.dart';
 import '../siddur/siddur_providers.dart';
-import '../torah/torah_library.dart';
 import '../tehillim/tehillim_data.dart' show Portion, Passage;
 import '../tehillim/tehillim_reader.dart';
 import 'offline_voice.dart';
@@ -261,70 +260,34 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
         return;
       }
     }
-    final reference = kitzurVoiceReference(query);
-    if (reference == null) {
-      if (query.isEmpty) return;
-      try {
-        final index = await ref.read(prayerIndexProvider.future);
-        final manifest = await ref.read(manifestProvider.future);
-        final defaultBook = await ref.read(defaultBookProvider.future);
-        if (!mounted || query != _query) return;
-        final matches = voicePrayerMatches(
-          query,
-          index,
-          bookSearchOrder(manifest, defaultBook),
-        );
-        // Only unambiguous, strong matches open automatically. Other matches
-        // remain choices, with the service and siddur shown for each one.
-        final strong = matches.where((match) => match.score < 10).toList();
-        if (strong.length == 1) {
-          final entry = strong.single.entry;
-          context.pushReplacement(
-            readerPath(entry.book, entry.node.id, standalone: true),
-          );
-        }
-      } catch (_) {
-        if (mounted) {
-          setState(
-            () =>
-                _message = 'Unable to load siddur sections. Please try again.',
-          );
-        }
-      }
-      return;
-    }
-    final book = await ref.read(torahBookProvider(kitzur.id).future);
-    if (!mounted) return;
-    if (book == null) {
-      setState(
-        () => _message =
-            'Download Kitzur Shulchan Aruch in the Torah library before opening a section offline.',
+    if (query.isEmpty) return;
+    try {
+      final index = await ref.read(prayerIndexProvider.future);
+      final manifest = await ref.read(manifestProvider.future);
+      final defaultBook = await ref.read(defaultBookProvider.future);
+      if (!mounted || query != _query) return;
+      final matches = voicePrayerMatches(
+        query,
+        index,
+        bookSearchOrder(manifest, defaultBook),
       );
-      return;
+      // Only unambiguous, strong matches open automatically. Other matches
+      // remain choices, with the service and siddur shown for each one.
+      final strong = matches.where((match) => match.score < 10).toList();
+      if (strong.length == 1) {
+        final entry = strong.single.entry;
+        context.pushReplacement(
+          readerPath(entry.book, entry.node.id, standalone: true),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () =>
+              _message = 'Unable to load siddur sections. Please try again.',
+        );
+      }
     }
-    final chapter = reference.chapter;
-    if (chapter > book.length) {
-      setState(() => _message = 'That siman is not in this book.');
-      return;
-    }
-    final paragraph = reference.paragraph;
-    final count = math.max(
-      book.he[chapter - 1].length,
-      chapter <= book.en.length ? book.en[chapter - 1].length : 0,
-    );
-    if (paragraph != null && paragraph > count) {
-      setState(() => _message = 'That seif is not in this siman.');
-      return;
-    }
-    context.pushReplacement(
-      Uri(
-        path: '/torah/halacha/kitzur/read',
-        queryParameters: {
-          'siman': '$chapter',
-          if (paragraph != null) ...{'from': '$paragraph', 'to': '$paragraph'},
-        },
-      ).toString(),
-    );
   }
 
   List<SearchHit> _prayers(List<PrayerEntry> index, List<String> order) {
@@ -363,7 +326,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
           const SizedBox(height: 8),
           Text(
             context.tr(
-              'Try “open Shema”, “פתח עלינו”, or “Kitzur סימן three סעיף two”.',
+              'Try “open Shema”, “פתח עלינו”, or “Tehillim twenty three”.',
             ),
           ),
           const SizedBox(height: 8),

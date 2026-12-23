@@ -3,7 +3,7 @@
 A free siddur that knows what day it is. Amud shows each day's davening the
 way it's said: Ya'aleh VeYavo, Hallel, Tachanun and the Omer appear in their
 place, and what isn't said today is hidden. Zmanim, a Jewish calendar,
-Tehillim and daily learning come with it. It works offline, with no account
+Tehillim, Chumash and the day's learning come with it. It works offline, with no account
 and no ads, in English, Hebrew or Yiddish.
 
 **Get it:** [amud.page](https://amud.page) ([בעברית](https://amud.page/he/))
@@ -52,8 +52,11 @@ and no ads, in English, Hebrew or Yiddish.
 
 - **Tehillim** by the month or the week, with Shir shel Yom and your place
   saved.
-- **Torah texts** from Sefaria, downloaded once and kept offline. This
-  includes the Kitzur Shulchan Aruch with today's Kitzur Yomi.
+- **Shnayim Mikra:** the week's parsha an aliyah a day, with Onkelos, Rashi
+  and English, downloaded once from Sefaria and kept offline.
+- **Daily learning:** Daf Yomi, Mishnah Yomi, Rambam, Kitzur Yomi and more,
+  and the Gemara, Mishnah and other sefarim, each opening at its place in
+  [OpenScroll](https://openscroll.ink).
 - **Shiurim:** kezayis, revi'is, amah and the other measures, by each posek,
   with a converter and the source of each figure.
 

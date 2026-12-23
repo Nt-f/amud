@@ -5,12 +5,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/gemara/gemara_user.dart';
 import '../../features/personal_dates/personal_dates.dart';
 import '../../features/shiurim/shiurim_settings.dart';
 import '../../features/tehillim/tehillim_progress.dart';
 import '../../features/torah/shnayim_mikra.dart';
-import '../../features/torah/torah_settings.dart';
 import '../../features/zmanim/zman_catalog.dart';
 import '../providers.dart';
 import '../settings.dart';
@@ -190,8 +188,6 @@ class SyncController extends Notifier<SyncStatus> {
       switch (k) {
         case 'settings':
           ref.invalidate(settingsProvider);
-        case 'torahSettings':
-          ref.invalidate(torahSettingsProvider);
         case 'shiurimSettings':
           ref.invalidate(shiurimSettingsProvider);
         case 'shnayimMikraSettings':
@@ -202,8 +198,6 @@ class SyncController extends Notifier<SyncStatus> {
           ref.invalidate(customRulesProvider);
         case 'customZmanim':
           ref.invalidate(customZmanimProvider);
-        case 'gemaraMarks':
-          ref.invalidate(gemaraMarksProvider);
         case 'shnayimMikraDone':
           ref.invalidate(shnayimMikraProgressProvider);
         case 'tehillim':

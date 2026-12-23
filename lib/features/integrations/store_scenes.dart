@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
-import '../gemara/gemara_settings.dart';
 import '../setup/whats_new.dart';
 
 /// App Store screenshots (tool/store/capture_screens.sh) need the app in a
@@ -111,8 +110,6 @@ String? takeStoreScene(Ref ref, Uri uri) {
           setupDone: true,
           seenFeatures: latestFeature,
         ));
-    // The Gemara as its caption promises it.
-    ref.read(gemaraSettingsProvider.notifier).update((g) => g.copyWith(view: GemaraView.daf));
   });
   final rest = {...uri.queryParameters}..remove('scene');
   return Uri(path: uri.path.isEmpty ? '/' : uri.path, queryParameters: rest.isEmpty ? null : rest).toString();

@@ -27,24 +27,11 @@ void main() {
     );
   });
 
-  test('Kitzur references accept mixed spoken numbers and Hebrew notation', () {
-    final mixed = kitzurVoiceReference('open Kitzur סימן three סעיף two')!;
-    expect(mixed.chapter, 3);
-    expect(mixed.paragraph, 2);
-    final hebrew = kitzurVoiceReference(
-      'פתח קיצור שולחן ערוך סימן עשרים ושלוש סעיף ארבע',
-    )!;
-    expect(hebrew.chapter, 23);
-    expect(hebrew.paragraph, 4);
-    expect(
-      kitzurVoiceReference('Kitzur chapter one hundred twenty three')!.chapter,
-      123,
-    );
-    expect(kitzurVoiceReference('קיצור סימן כ״ג סעיף ב')!.chapter, 23);
-    expect(kitzurVoiceReference('Kitzur chapter 0'), isNull);
-    expect(kitzurVoiceReference('Kitzur chapter 3 seif 0'), isNull);
-    expect(kitzurVoiceReference('Kitzur chapter banana'), isNull);
-    expect(kitzurVoiceReference('Kitzur 3 seif 2 seif 4'), isNull);
+  test('numbers are heard in English, Hebrew and Hebrew notation', () {
+    expect(voiceNumber('one hundred twenty three'), 123);
+    expect(voiceNumber('עשרים ושלוש'), 23);
+    expect(voiceNumber('כ״ג'), 23);
+    expect(voiceNumber('banana'), isNull);
   });
 
   test('PCM decoding preserves signed little-endian microphone samples', () {

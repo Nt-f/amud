@@ -128,12 +128,15 @@ Docker image above still works for self-hosting.
 
 ## Daf video shiurim
 
+Only versions up to 0.16 play these: learning moved to OpenScroll. Keep the
+bucket up while those are in use.
+
 The daf videos stream as HLS from the `amud-video` R2 bucket, served at
 `https://video.amud.page` (the bucket's custom domain, with a CORS rule for
 `https://amud.page`). The app reads `daf/{tractate}/{daf}/{hevc|avc}/index.m3u8`,
 the tractate as Sefaria names it in lower case with dashes, and lights a
 daf's video mark only when the daf is in `daf/index.json`
-(`{"bekhorot": [30], …}`); see `lib/features/gemara/daf_video.dart`. Each
+(`{"bekhorot": [30], …}`). Each
 daf has a 1080p HEVC stream and a 720p H.264 one, in 10-second fMP4
 segments; the learning-music-video kit's `hls.sh` encodes them.
 

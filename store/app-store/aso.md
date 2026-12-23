@@ -28,8 +28,7 @@ written there, earn nothing.
 
     Chanukah starts Friday night, December 4. Amud adds Al HaNissim and Hallel on the right days and shows candle lighting for where you are, Friday's early lighting too.
 
-(166) Replace it after Chanukah, for example with the line from `metadata.md`
-about the Gemara page.
+(166) Replace it after Chanukah, for example with the line from `metadata.md`.
 
 ## 2. Next version: name, subtitle, keywords (all indexed; no word repeated across them; now in metadata.md)
 

@@ -62,6 +62,8 @@ void main() {
     final texts = [
       for (final d in JumpDetail.values) jumpDetailHint(d),
       for (final f in features) ...[f.title, f.body],
+      // Home's and the Siddur tab's labels passed on by name.
+      'Why today?', 'Prepare for tomorrow', 'Morning', 'Blessings', 'Closing & night', 'Siddurim', 'Default', 'Make default', 'Netz', 'Tzeit', 'Notifications & learning',
     ];
     for (final t in texts) {
       expect(he.tr(t), isNot(t), reason: t);

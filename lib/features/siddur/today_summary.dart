@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:siddur_engine/siddur_engine.dart';
 import 'package:hebcal/hebcal.dart';
 
@@ -95,28 +94,27 @@ class TodayInSiddurCard extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     return CardFrame(
       title: 'Today in the siddur',
-      icon: Icons.auto_awesome,
-      // The service for this time of day, with its jump bar.
-      onTap: () => context.push('/pray/${currentServiceKey(ref.read(todaySnapshotProvider))}'),
+      // Why each is said or left out today.
+      onTap: () => openDayGuide(context, hd),
       trailing: Icon(Icons.chevron_right, size: 18, color: theme.colorScheme.outline),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final c in changes) _row(context, s, theme, colors, c),
         if (changes.isEmpty) Text(context.tr('A regular weekday.')),
-        TextButton.icon(onPressed: () => openDayGuide(context, hd), icon: const Icon(Icons.help_outline, size: 18), label: Text(context.tr("Why today?"))),
-        TextButton.icon(onPressed: () => openDayGuide(context, HDate.fromAbs(ref.read(todayProvider).abs + 1)), icon: const Icon(Icons.nights_stay_outlined, size: 18), label: Text(context.tr("Prepare for tomorrow"))),
-        const SizedBox(height: 6),
-        Text(
-            context.tr('Tap to open {service}', {
-              'service': context.tr(switch (currentServiceKey(ref.watch(todaySnapshotProvider))) {
-                'shacharit' => 'Shacharit',
-                'mincha' => 'Mincha',
-                _ => 'Maariv',
-              }),
-            }),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          _guide(context, theme, 'Why today?', hd),
+          _guide(context, theme, 'Prepare for tomorrow', HDate.fromAbs(ref.read(todayProvider).abs + 1)),
+        ]),
       ]),
     );
   }
+
+  Widget _guide(BuildContext context, ThemeData theme, String label, HDate day) => FilledButton.tonal(
+        style: FilledButton.styleFrom(
+            backgroundColor: theme.colorScheme.surfaceContainerHigh, foregroundColor: theme.colorScheme.onSurface, padding: const EdgeInsets.symmetric(horizontal: 16)),
+        onPressed: () => openDayGuide(context, day),
+        child: Text(context.tr(label)),
+      );
 
   Widget _row(BuildContext context, AppSettings s, ThemeData theme, SiddurColors colors, LiturgyChange c) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),

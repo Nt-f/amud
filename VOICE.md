@@ -23,16 +23,12 @@ Examples:
 - `open Shema in Shacharit` / `פתח שמע בשחרית`
 - `פתח Shemoneh Esrei בשחרית`
 - `פתח עלינו`
-- `Kitzur סימן three סעיף two`
-- `פתח קיצור שולחן ערוך סימן עשרים ושלוש סעיף ארבע`
 - `תהילים פרק עשרים ושלוש`
 
 Siddur matching uses the existing complete section index: Hebrew and English
 titles, prayer aliases, transliteration matching, and parent service names.
 Unambiguous strong matches open directly; ambiguous ones show the book and
-service for selection. Torah numeric commands currently address Kitzur
-Shulchan Aruch, the library's available work. That book must already be
-downloaded. Other Torah works remain the app's existing placeholders.
+service for selection. Tehillim opens by chapter number.
 
 ## Platforms
 

@@ -128,8 +128,8 @@ class _GroundPainter extends CustomPainter {
   bool shouldRepaint(_GroundPainter old) => old.top != top || old.bottom != bottom || old.night != night || old.above != above;
 }
 
-/// The day from netz to shkiah as a line with the sun where it is now; after
-/// shkiah, the night to netz, with the moon.
+/// The day from netz to shkiah as the sun's path over the horizon, with the
+/// sun where it is now; after shkiah, the night to netz, with the moon.
 class DayLine extends ConsumerWidget {
   const DayLine({super.key});
 
@@ -156,7 +156,7 @@ class DayLine extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ExcludeSemantics(
         child: SizedBox(
-          height: 22,
+          height: 52,
           child: CustomPaint(painter: _DayLinePainter(at, night: night, rtl: Directionality.of(context) == TextDirection.rtl)),
         ),
       ),
@@ -177,19 +177,32 @@ class _DayLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const r = 7.0;
-    final y = size.height / 2;
+    const r = 7.0, glow = 5.0;
+    // A shallow arc between the two ends of the horizon, the sun's glow
+    // staying inside the box all along it.
+    final ground = size.height - r - glow;
+    final path = Path()
+      ..moveTo(r, ground)
+      ..quadraticBezierTo(size.width / 2, 2 * (r + glow) - ground, size.width - r, ground);
     final x = r + (rtl ? 1 - at : at) * (size.width - 2 * r);
-    final start = rtl ? size.width : 0.0, end = rtl ? 0.0 : size.width;
-    Paint line(double alpha) => Paint()
+    // The point of the arc over [x]: along it, x goes evenly with t.
+    final t = (x - r) / (size.width - 2 * r);
+    final sun = Offset(x, ground - 4 * t * (1 - t) * (ground - r - glow));
+    Paint line(double alpha, [double width = 2.5]) => Paint()
+      ..style = PaintingStyle.stroke
       ..color = Colors.white.withValues(alpha: alpha)
-      ..strokeWidth = 2.5
+      ..strokeWidth = width
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(x, y), Offset(end, y), line(0.32));
-    canvas.drawLine(Offset(start, y), Offset(x, y), line(0.9));
+    canvas.drawLine(Offset(0, ground), Offset(size.width, ground), line(0.28, 1));
+    canvas.drawPath(path, line(0.32));
+    // The part gone by, brighter.
+    canvas.save();
+    canvas.clipRect(rtl ? Rect.fromLTRB(x, 0, size.width, size.height) : Rect.fromLTRB(0, 0, x, size.height));
+    canvas.drawPath(path, line(0.9));
+    canvas.restore();
     final body = night ? const Color(0xFFF1F4FF) : Color(AppPalette.amud.today.$2);
-    canvas.drawCircle(Offset(x, y), r + 4, Paint()..color = body.withValues(alpha: 0.28));
-    canvas.drawCircle(Offset(x, y), r, Paint()..color = body);
+    canvas.drawCircle(sun, r + glow, Paint()..color = body.withValues(alpha: 0.28));
+    canvas.drawCircle(sun, r, Paint()..color = body);
   }
 
   @override

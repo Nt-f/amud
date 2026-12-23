@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hebcal/hebcal.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,7 +7,7 @@ import '../../core/l10n.dart';
 import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
-import '../gemara/gemara_home_screen.dart';
+import 'openscroll.dart';
 import '../../core/glass.dart';
 
 final _learnDateProvider = StateProvider<PlainDate?>((ref) => null);
@@ -60,15 +59,13 @@ class LearningScreen extends ConsumerWidget {
                     Text(ev.render(context.hebcalLocale), style: theme.textTheme.bodyLarge),
                     Text(ev.render('he'), textDirection: TextDirection.rtl, style: TextStyle(fontFamily: s.hebrewFont, fontSize: 16)),
                   ]),
-            trailing: switch (learningPath(key, date, ev)) {
-              // Daf Yomi, Mishnah Yomi and Kitzur Yomi open in the app's
-              // reader with the day's portion marked.
-              final path? => IconButton(
-                  tooltip: context.tr('Open'),
+            trailing: switch (learningPage(key, date)) {
+              final page? when ev != null => IconButton(
+                  tooltip: context.tr('Open in OpenScroll'),
                   icon: const Icon(Icons.menu_book_outlined),
-                  onPressed: () => context.push(path),
+                  onPressed: () => openOpenScroll(page),
                 ),
-              null => ev?.url() == null
+              _ => ev?.url() == null
                   ? null
                   : IconButton(icon: const Icon(Icons.open_in_new), onPressed: () => launchUrl(Uri.parse(ev!.url()!))),
             },
@@ -80,7 +77,7 @@ class LearningScreen extends ConsumerWidget {
           ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(context.tr('Long-press to star a schedule. Links open the text on Sefaria.'), style: theme.textTheme.bodySmall),
+          child: Text(context.tr('Long-press to star a schedule. The book opens the day’s learning in OpenScroll; the arrow, on Sefaria.'), style: theme.textTheme.bodySmall),
         ),
       ]),
     );

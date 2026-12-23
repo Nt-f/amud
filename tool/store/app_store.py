@@ -122,6 +122,17 @@ def whats_new(version, locale):
     return re.sub(r'\*\*|__|`', '', text).strip()[:4000]
 
 
+def description(locale):
+    """The listing's description, from store/app-store/metadata.md (Hebrew:
+    metadata.he.md), so it never promises what the version doesn't have."""
+    name = 'metadata.md' if locale.startswith('en') else f'metadata.{locale}.md'
+    text = (ROOT / 'store/app-store' / name).read_text()
+    m = re.search(r'^## Description.*?\n(.*?)(?=^## )', text, re.S | re.M)
+    if not m or not 0 < len(m[1].strip()) <= 4000:
+        sys.exit(f'No description of up to 4000 characters in {name}')
+    return m[1].strip()
+
+
 def wait_for_build(app, version, minutes=60):
     for _ in range(minutes):
         found = call('GET', '/v1/builds', **{'filter[app]': app, 'filter[preReleaseVersion.version]': version,
@@ -187,6 +198,7 @@ def submit(version):
     if live:
         for loc in call('GET', f"/v1/appStoreVersions/{live['id']}/appStoreVersionLocalizations")['data']:
             whats_new(version, loc['attributes']['locale'])  # stops here if one isn't written
+            description(loc['attributes']['locale'])
             save_shots(loc['attributes']['locale'], loc['id'])
     build = wait_for_build(app, version)
     if not mine:
@@ -204,6 +216,10 @@ def submit(version):
         if not first:  # Apple takes no "what's new" for an app's first version
             call('PATCH', f"/v1/appStoreVersionLocalizations/{loc['id']}",
                  data('appStoreVersionLocalizations', {'whatsNew': whats_new(version, name)}, id=loc['id']))
+        # Kept in the run's log: it may have been edited at Apple only.
+        print(f'--- description before ({name})\n{loc["attributes"].get("description")}\n---')
+        call('PATCH', f"/v1/appStoreVersionLocalizations/{loc['id']}",
+             data('appStoreVersionLocalizations', {'description': description(name)}, id=loc['id']))
         print('locale', name, flush=True)
         if name.startswith('en'):
             upload_shots(loc['id'])

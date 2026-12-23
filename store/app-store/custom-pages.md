@@ -26,12 +26,10 @@ swift tool/store/compose_screenshots.swift iphone BEZEL FONTDIR \
 
 - Scenes set the siddur, language, zmanim opinion and moment (`at`, in the
   Mac's time zone). The location is whatever the simulator's Amud has saved.
-- The Torah tab must have Berakhot downloaded, as for the main
-  screenshots.
 - **iPad:** capture the same pages on the iPad simulator (raw, no captions,
   as `ipad-13/` is now), into `raw/ipad/<page>`.
-- Look at each capture before uploading. Check the Gemara page is in the
-  page view (tzuras hadaf) and the Omer screens show day 20.
+- Look at each capture before uploading. Check the Omer
+  screens show day 20.
 
 ## Ashkenaz
 

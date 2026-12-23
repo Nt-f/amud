@@ -51,33 +51,6 @@ String? voicePrayer(String query) {
   return null;
 }
 
-class VoiceReference {
-  final int chapter;
-  final int? paragraph;
-  const VoiceReference(this.chapter, this.paragraph);
-}
-
-/// Kitzur is currently the Torah library's available work.
-VoiceReference? kitzurVoiceReference(String query) {
-  var text = voiceQuery(query);
-  final prefix = RegExp(
-    r'^(?:kitzur(?: shulchan (?:aruch|arukh))?|קיצור(?: שולחן ערוך| שלחן ערוך)?)\s+',
-  );
-  if (!prefix.hasMatch(text)) return null;
-  text = text.replaceFirst(prefix, '');
-  text = text.replaceFirst(RegExp(r'^(?:siman|chapter|סימן|פרק)\s+'), '');
-  final parts = text.split(RegExp(r'\s+(?:seif|seifim|paragraph|סעיף)\s+'));
-  if (parts.length > 2) return null;
-  final chapter = voiceNumber(parts[0]);
-  final paragraph = parts.length == 2 ? voiceNumber(parts[1]) : null;
-  if (chapter == null ||
-      chapter < 1 ||
-      (parts.length == 2 && (paragraph == null || paragraph < 1))) {
-    return null;
-  }
-  return VoiceReference(chapter, paragraph);
-}
-
 /// Spoken English and Hebrew numbers, and Hebrew numeral notation.
 int? voiceNumber(String input) {
   final text = searchFold(input).replaceAll('-', ' ');

@@ -9,6 +9,7 @@ import '../../core/adaptive.dart';
 import '../../core/providers.dart';
 import '../../core/search.dart';
 import '../../core/settings.dart';
+import '../../core/split_row.dart';
 import '../../core/theme.dart';
 import '../../core/titles.dart';
 import '../search/search_sources.dart';
@@ -77,10 +78,8 @@ class LibraryScreen extends ConsumerWidget {
               ])
             : ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
           if (defaultBook.hasValue) _TodayServices(book: defaultBook.value!),
-          const _QuickPrayers(),
-          const _SeasonsCard(),
-          _SiddurimDrawer(books: m.books, defaultBook: defaultBook.value),
-          _CommentarySection(books: [for (final b in m.books) if (bookKind(b.title) == BookKind.commentary) b]),
+          const _Contents(),
+          _Books(books: m.books, defaultBook: defaultBook.value),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Text(
@@ -94,22 +93,115 @@ class LibraryScreen extends ConsumerWidget {
   }
 }
 
-/// Today at a glance: the three services (the one for this time of day
-/// marked), the day's other prayers, and what changes in davening today.
+/// One of the page's sheets of paper, no wider than reads well.
+class _Sheet extends StatelessWidget {
+  final Widget child;
+  const _Sheet({required this.child});
+
+  static const maxWidth = 1080.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: Card(clipBehavior: Clip.antiAlias, child: child),
+          ),
+        ),
+      );
+}
+
+/// A line of the contents: a prayer's English name at the start and its
+/// Hebrew at the end, as a siddur's contents page sets them.
+class _Entry extends StatelessWidget {
+  final String en;
+  final String he;
+
+  /// Null while the prayer is still being looked up.
+  final VoidCallback? onTap;
+
+  /// Under the name: when it's said, what's in it.
+  final Widget? note;
+
+  /// Said today and not on an ordinary day.
+  final bool today;
+
+  /// A line above, apart from the entry before.
+  final bool rule;
+  final Widget? trailing;
+  const _Entry({required this.en, required this.he, required this.onTap, this.note, this.today = false, this.rule = true, this.trailing});
+
+  static const side = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = today ? theme.colorScheme.tertiary : theme.colorScheme.onSurface;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      if (rule) Divider(height: 1, indent: side, endIndent: side, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55)),
+      InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(side, 8, trailing == null ? side : 8, 8),
+            child: Row(children: [
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  PrayerTitleText(
+                    en,
+                    he,
+                    gap: 16,
+                    fitWords: true,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    enStyle: theme.textTheme.bodyLarge?.copyWith(color: color, fontWeight: today ? FontWeight.w600 : FontWeight.w500, letterSpacing: 0),
+                    heStyle: theme.textTheme.titleLarge?.copyWith(color: color, fontWeight: FontWeight.w400, height: 1.3, letterSpacing: 0),
+                  ),
+                  ?note,
+                ]),
+              ),
+              ?trailing,
+            ]),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// A heading over a group of the contents' lines.
+class _GroupName extends StatelessWidget {
+  final String text;
+  const _GroupName(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_Entry.side, 20, _Entry.side, 6),
+      child: Text(context.tr(text), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+/// Today: the three services (the one for this time of day marked), the
+/// day's other prayers, and what changes in davening today.
 class _TodayServices extends ConsumerWidget {
   final String book;
   const _TodayServices({required this.book});
 
   static const _services = [
-    ('shacharit', 'Shacharit', 'שחרית', Icons.wb_sunny_outlined),
-    ('mincha', 'Mincha', 'מנחה', Icons.light_mode_outlined),
-    ('maariv', 'Maariv', 'ערבית', Icons.nights_stay_outlined),
+    ('shacharit', 'Shacharit', 'שחרית'),
+    ('mincha', 'Mincha', 'מנחה'),
+    ('maariv', 'Maariv', 'ערבית'),
   ];
 
+  /// Said only on some days: shown then.
   static const _more = [
-    ('omer', 'Sefirat HaOmer', 'ספירת העומר', Icons.filter_7),
-    ('hallel', 'Hallel', 'הלל', Icons.celebration_outlined),
-    ('kiddushLevana', 'Kiddush Levana', 'קידוש לבנה', Icons.brightness_3_outlined),
+    ('omer', 'Sefirat HaOmer', 'ספירת העומר'),
+    ('hallel', 'Hallel', 'הלל'),
+    ('kiddushLevana', 'Kiddush Levana', 'קידוש לבנה'),
   ];
 
   @override
@@ -124,7 +216,6 @@ class _TodayServices extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     if (!root.hasValue) return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator.adaptive()));
 
-    // Said only on some days: shown then, and marked.
     final today = {
       'omer': ctx['omer'] || night['omer'],
       'hallel': ctx['hallel'],
@@ -136,39 +227,65 @@ class _TodayServices extends ConsumerWidget {
     final omitted = [for (final c in changes) if (c.kind == ChangeKind.omit) context.prayerTitle(s, c.en, c.he)];
     final labels = context.uiLanguage == UiLanguage.en ? ctx.labels.map(context.term).toList() : ctx.labelsHe;
     final bookTitle = context.prayerTitle(s, book, ref.watch(bookProvider(book)).value?.heTitle ?? book);
+    final quiet = theme.colorScheme.onSurfaceVariant;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    return _Sheet(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(_Entry.side, 16, _Entry.side, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(context.tr('Today'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            Text([...labels, bookTitle].join(' · '), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 14),
-            Row(children: [
-              for (final (i, (key, en, he, icon)) in _services.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _ServiceTile(sectionKey: key, en: en, he: he, icon: icon, date: date.abs(), now: key == current)),
-              ],
+            SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Text(picked ? date.render(context.hebcalLocale) : context.tr('Today'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              // Everything in the siddur davened from.
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => context.push('/siddur/book/${Uri.encodeComponent(book)}'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(bookTitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.primary, fontWeight: FontWeight.w600, fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null)),
+                    ),
+                    Icon(Icons.chevron_right, size: 20, color: theme.colorScheme.primary),
+                  ]),
+                ),
+              ),
             ]),
-            const SizedBox(height: 8),
-            LayoutBuilder(builder: (context, c) {
-              final w = c.maxWidth >= 360 ? (c.maxWidth - 8) / 2 : c.maxWidth;
-              return Wrap(spacing: 8, children: [
-                for (final (key, en, he, icon) in _more)
-                  if (today[key] ?? true)
-                    SizedBox(width: w, child: _ShortcutRow(sectionKey: key, en: en, he: he, icon: icon, date: date.abs(), today: today.containsKey(key))),
-              ]);
-            }),
-            if (added.isNotEmpty || omitted.isNotEmpty) ...[
-              const Divider(height: 20),
-              if (added.isNotEmpty) _changeLine(context, context.tr('Added today'), added, colors.todayBar),
-              if (omitted.isNotEmpty) _changeLine(context, context.tr('Not said today'), omitted, theme.colorScheme.outline),
-            ],
+            if (labels.isNotEmpty) Text(labels.join(', '), style: theme.textTheme.bodyMedium?.copyWith(color: quiet)),
           ]),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: LayoutBuilder(builder: (context, c) {
+            final lines = [
+              for (final (key, en, he) in _services) _ServiceLine(sectionKey: key, en: en, he: he, date: date.abs(), now: key == current),
+            ];
+            // Side by side on a wide screen.
+            if (c.maxWidth < 640) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: lines);
+            return Row(spacing: 8, children: [for (final l in lines) Expanded(child: l)]);
+          }),
+        ),
+        const SizedBox(height: 8),
+        for (final (i, (key, en, he)) in _more.where((m) => today[m.$1]!).indexed)
+          _SectionEntry(sectionKey: key, en: en, he: he, date: date.abs(), rule: i > 0),
+        if (added.isNotEmpty || omitted.isNotEmpty) ...[
+          Divider(height: 1, indent: _Entry.side, endIndent: _Entry.side, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_Entry.side, 10, _Entry.side, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (added.isNotEmpty) _changeLine(context, context.tr('Added today'), added, colors.todayBar),
+              // These say themselves that they're left out ("No Tachanun at Mincha").
+              if (omitted.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Text(omitted.join(' · '), style: theme.textTheme.bodyMedium?.copyWith(color: quiet)),
+                ),
+            ]),
+          ),
+        ],
+      ]),
     );
   }
 
@@ -186,164 +303,141 @@ class _TodayServices extends ConsumerWidget {
   }
 }
 
-/// A service in the top card: opens it in the reader (with its jump bar).
-class _ServiceTile extends ConsumerWidget {
+/// A service, in the largest type on the page: opens it in the reader (with
+/// its jump bar).
+class _ServiceLine extends ConsumerWidget {
   final String sectionKey;
   final String en;
   final String he;
-  final IconData icon;
   final int date;
 
   /// The service for this time of day.
   final bool now;
-  const _ServiceTile({required this.sectionKey, required this.en, required this.he, required this.icon, required this.date, required this.now});
+  const _ServiceLine({required this.sectionKey, required this.en, required this.he, required this.date, required this.now});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
     final theme = Theme.of(context);
     final found = ref.watch(sectionRefProvider((sectionKey, date))).value;
     final fg = now ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface;
-    return Material(
-      color: now ? theme.colorScheme.primary : theme.colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: found == null ? null : () => context.push(readerPath(found.book, found.id)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          child: Column(children: [
-            Icon(icon, color: now ? fg : theme.colorScheme.primary),
-            const SizedBox(height: 6),
-            // Three to a row: on a narrow phone or with large text the name
-            // shrinks to fit rather than being cut off ("Shach…").
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(context.prayerTitle(s, en, he),
-                  maxLines: 1,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                      color: fg, fontWeight: FontWeight.w700, fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null)),
+    return Semantics(
+      selected: now,
+      child: Material(
+        color: now ? theme.colorScheme.primary : theme.colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: found == null ? null : () => context.push(readerPath(found.book, found.id)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: PrayerTitleText(
+              en,
+              he,
+              fitWords: true,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              enStyle: theme.textTheme.titleLarge?.copyWith(color: fg, fontWeight: FontWeight.w600),
+              heStyle: theme.textTheme.headlineMedium?.copyWith(color: fg, fontWeight: FontWeight.w700, height: 1.3, letterSpacing: 0),
             ),
-            Text(now ? context.tr('Now') : ' ', style: theme.textTheme.labelSmall?.copyWith(color: fg)),
-          ]),
+          ),
         ),
       ),
     );
   }
 }
 
-/// One of the day's other prayers: a plain row, marked when it's for today.
-class _ShortcutRow extends ConsumerWidget {
+/// One of the day's other prayers, from another siddur when this one lacks
+/// it (Shabbat in a weekday siddur).
+class _SectionEntry extends ConsumerWidget {
   final String sectionKey;
   final String en;
   final String he;
-  final IconData icon;
   final int date;
-  final bool today;
-  const _ShortcutRow({required this.sectionKey, required this.en, required this.he, required this.icon, required this.date, required this.today});
+  final bool rule;
+  const _SectionEntry({required this.sectionKey, required this.en, required this.he, required this.date, required this.rule});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
-    final theme = Theme.of(context);
-    final colors = SiddurColors.of(context);
-    // From another siddur when this one lacks it (Shabbat in a weekday siddur).
     final found = ref.watch(sectionRefProvider((sectionKey, date))).value;
     if (found == null) return const SizedBox.shrink();
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () => context.push(readerPath(found.book, found.id)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-        child: Row(children: [
-          Icon(icon, size: 18, color: theme.colorScheme.primary),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Text(context.prayerTitle(s, en, he),
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null)),
-          ),
-          if (today) ...[
-            const SizedBox(width: 6),
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: colors.todayBar, shape: BoxShape.circle)),
-          ],
-        ]),
-      ),
-    );
+    return _Entry(en: en, he: he, today: true, rule: rule, onTap: () => context.push(readerPath(found.book, found.id)));
   }
 }
 
-/// The nusachim to pray from, folded into one card that shows the default;
-/// Shabbat siddurim sit at the bottom, smaller, since they're only found
-/// after the others (see [bookSearchOrder]).
-class _SiddurimDrawer extends ConsumerWidget {
+/// Short prayers for through the day, each opening straight in the reader,
+/// under the part of the day they belong to.
+class _Contents extends StatelessWidget {
+  const _Contents();
+
+  static const _groups = [
+    ('Morning', ['modehAni', 'netilat', 'asherYatzar', 'torahBlessings', 'tallit', 'tefillin']),
+    ('Blessings', ['birkat', 'brachot', 'meeinShalosh', 'derech', 'refuah', 'blessChildren']),
+    ('Closing & night', ['bedtime', 'aleinu', 'adonOlam', 'yigdal']),
+  ];
+
+  @override
+  Widget build(BuildContext context) => _Sheet(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: LayoutBuilder(builder: (context, c) {
+            Widget group((String, List<String>) g) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _GroupName(g.$1),
+                  for (final (i, key) in g.$2.indexed) _PrayerEntry(prayerKey: key, rule: i > 0),
+                ]);
+            // The parts of the day in columns on a wide screen.
+            if (c.maxWidth < 840) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final g in _groups) group(g)]);
+            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final g in _groups) Expanded(child: group(g))]);
+          }),
+        ),
+      );
+}
+
+class _PrayerEntry extends ConsumerWidget {
+  final String prayerKey;
+  final bool rule;
+  const _PrayerEntry({required this.prayerKey, required this.rule});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Me'ein Shalosh has a screen of its own; the rest are found in the
+    // reader's siddurim.
+    if (prayerKey == 'meeinShalosh') {
+      return _Entry(en: "Me'ein Shalosh", he: 'מעין שלוש', rule: rule, onTap: () => context.push('/meein-shalosh'));
+    }
+    final item = catalogItem(prayerKey)!;
+    final ref0 = ref.watch(prayerRefProvider(prayerKey));
+    final found = ref0.value;
+    // In no siddur. While it's looked up its line is already there, so the
+    // page doesn't move under a finger.
+    if (found == null && !ref0.isLoading) return const SizedBox.shrink();
+    return _Entry(en: item.en, he: item.he, rule: rule, onTap: found == null ? null : () => context.push(readerPath(found.book, found.id)));
+  }
+}
+
+/// The siddurim: Holidays & Seasons, each nusach (the star is the one
+/// davened from), then Shabbat siddurim, found only after the others (see
+/// [bookSearchOrder]), and the English commentary.
+class _Books extends ConsumerWidget {
   final List<BookInfo> books;
   final String? defaultBook;
-  const _SiddurimDrawer({required this.books, required this.defaultBook});
+  const _Books({required this.books, required this.defaultBook});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
     final theme = Theme.of(context);
-    final nusachim = [for (final b in books) if (bookKind(b.title) == BookKind.nusach) b];
-    final shabbat = [for (final b in books) if (bookKind(b.title) == BookKind.shabbat) b];
-    final current = books.where((b) => b.title == defaultBook).firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: ExpansionTile(
-          key: const PageStorageKey('siddur-drawer'),
-          shape: const Border(),
-          collapsedShape: const Border(),
-          leading: Icon(Icons.auto_stories_outlined, color: theme.colorScheme.primary),
-          title: Text(context.tr('Siddurim'), style: theme.textTheme.titleMedium),
-          subtitle: current == null
-              ? null
-              : Text(context.prayerTitle(s, current.title, current.heTitle),
-                  style: theme.textTheme.bodySmall?.copyWith(fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null)),
-          children: [
-            for (final b in nusachim) _BookTile(book: b, isDefault: b.title == defaultBook),
-            if (shabbat.isNotEmpty) ...[
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(context.tr('Shabbat siddurim'), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.outline)),
-                ),
-              ),
-              for (final b in shabbat) _BookTile(book: b, isDefault: b.title == defaultBook, minor: true),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// English commentary on the siddur, apart from the siddurim themselves.
-class _CommentarySection extends ConsumerWidget {
-  final List<BookInfo> books;
-  const _CommentarySection({required this.books});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (books.isEmpty) return const SizedBox.shrink();
-    final s = ref.watch(settingsProvider);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          for (final b in books)
-            ListTile(
-              leading: Icon(Icons.chrome_reader_mode_outlined, color: theme.colorScheme.primary),
-              title: Text(context.prayerTitle(s, b.title, b.heTitle),
-                  style: context.prayerTitleIsHebrew(s) ? TextStyle(fontFamily: s.hebrewFont) : null),
-              subtitle: Text(context.tr('Commentary · opens in English')),
-              trailing: Icon(Icons.chevron_right, color: theme.colorScheme.outline),
+    List<BookInfo> of(BookKind kind) => [for (final b in books) if (bookKind(b.title) == kind) b];
+    return _Sheet(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const _GroupName('Siddurim'),
+          const _SeasonsEntry(),
+          for (final b in [...of(BookKind.nusach), ...of(BookKind.shabbat)]) _BookEntry(book: b, isDefault: b.title == defaultBook),
+          for (final b in of(BookKind.commentary))
+            _Entry(
+              en: b.title,
+              he: b.heTitle,
+              note: Text(context.tr('Commentary · opens in English'),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               onTap: () => context.push('/siddur/book/${Uri.encodeComponent(b.title)}'),
             ),
         ]),
@@ -352,173 +446,26 @@ class _CommentarySection extends ConsumerWidget {
   }
 }
 
-/// Short prayers for through the day, each opening straight in the reader:
-/// a grid of tiles per part of the day.
-class _QuickPrayers extends ConsumerWidget {
-  const _QuickPrayers();
-
-  static const _groups = [
-    ('Morning', [('modehAni', Icons.wb_sunny_outlined), ('netilat', Icons.water_drop_outlined), ('asherYatzar', Icons.accessibility_new),
-      ('torahBlessings', Icons.menu_book_outlined), ('tallit', Icons.checkroom_outlined), ('tefillin', Icons.sports_martial_arts)]),
-    ('Blessings', [('birkat', Icons.restaurant), ('brachot', Icons.local_dining_outlined), ('meeinShalosh', Icons.bakery_dining),
-      ('derech', Icons.directions_walk), ('refuah', Icons.healing_outlined), ('blessChildren', Icons.child_care)]),
-    ('Closing & night', [('bedtime', Icons.bedtime_outlined), ('aleinu', Icons.flag_outlined), ('adonOlam', Icons.music_note_outlined),
-      ('yigdal', Icons.music_note_outlined)]),
-  ];
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final s = ref.watch(settingsProvider);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Text(context.tr('Quick prayers'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-            child: LayoutBuilder(builder: (context, c) {
-              // Two or three to a row; where a name would break mid-word
-              // (narrow phones, large text), two without their icons, then
-              // one.
-              final names = [
-                for (final (_, items) in _groups)
-                  for (final (key, _) in items) context.prayerTitle(s, _QuickTile.names(key).$1, _QuickTile.names(key).$2),
-              ];
-              final widest = widestWord(context, names, _QuickTile.labelStyle(context, s));
-              double width(int cols) => (c.maxWidth - 8 * (cols - 1)) / cols;
-              var cols = c.maxWidth >= 520 ? 3 : 2;
-              while (cols > 1 && width(cols) - _QuickTile.chrome < widest) {
-                cols--;
-              }
-              final icons = cols > 1 || width(2) - _QuickTile.bare < widest;
-              if (!icons) cols = 2;
-              final w = width(cols);
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final (label, items) in _groups) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, bottom: 6, left: 2),
-                    child: Text(context.tr(label), style: theme.textTheme.labelMedium?.copyWith(color: cs.outline)),
-                  ),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final (key, icon) in items)
-                      SizedBox(width: w, child: _QuickTile(prayerKey: key, icon: icons ? icon : null)),
-                  ]),
-                ],
-              ]);
-            }),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _QuickTile extends ConsumerWidget {
-  final String prayerKey;
-
-  /// None where the name needs the room.
-  final IconData? icon;
-  const _QuickTile({required this.prayerKey, required this.icon});
-
-  /// A prayer's English and Hebrew names.
-  static (String, String) names(String key) {
-    if (key == 'meeinShalosh') return ("Me'ein Shalosh", 'מעין שלוש');
-    final item = catalogItem(key)!;
-    return (item.en, item.he);
-  }
-
-  static TextStyle? labelStyle(BuildContext context, AppSettings s) => Theme.of(context)
-      .textTheme
-      .labelLarge
-      ?.copyWith(fontWeight: FontWeight.w600, fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null);
-
-  /// The tile's width beside its name: padding, icon and gap; and without
-  /// the icon.
-  static const chrome = 10 + _iconSize + 10 + 10;
-  static const _iconSize = 20.0;
-  static const bare = 10 + 10.0;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
-    final (en, he) = names(prayerKey);
-    // Me'ein Shalosh has a screen of its own; the rest are found in the
-    // reader's siddurim.
-    final VoidCallback onTap;
-    if (prayerKey == 'meeinShalosh') {
-      onTap = () => context.push('/meein-shalosh');
-    } else {
-      final found = ref.watch(prayerRefProvider(prayerKey)).value;
-      if (found == null) return const SizedBox.shrink();
-      onTap = () => context.push(readerPath(found.book, found.id));
-    }
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          // As tall without the icon as with it.
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 34),
-            child: Row(children: [
-              if (icon != null) ...[
-                Icon(icon, size: _iconSize, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Text(context.prayerTitle(s, en, he), maxLines: 3, overflow: TextOverflow.ellipsis, style: labelStyle(context, s)),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BookTile extends ConsumerWidget {
+class _BookEntry extends ConsumerWidget {
   final BookInfo book;
   final bool isDefault;
-
-  /// Set smaller and quieter (the Shabbat siddurim).
-  final bool minor;
-  const _BookTile({required this.book, required this.isDefault, this.minor = false});
+  const _BookEntry({required this.book, required this.isDefault});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(settingsProvider);
-    final he = book.byLanguage('he').length;
-    final en = book.byLanguage('en').length;
-    final other = context.prayerSubtitle(s, book.title, book.heTitle);
-    final versions = context.tr('{he} Hebrew · {en} translation versions', {'he': he, 'en': en});
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return ListTile(
-      dense: true,
-      visualDensity: minor ? VisualDensity.compact : null,
-      leading: CircleAvatar(
-          radius: minor ? 14 : 18,
-          child: Text(book.heTitle.characters.first, style: TextStyle(fontFamily: s.hebrewFont, fontSize: minor ? 13 : null))),
-      title: Text(context.prayerTitle(s, book.title, book.heTitle),
-          style: (context.prayerTitleIsHebrew(s) ? TextStyle(fontFamily: s.hebrewFont) : const TextStyle()).copyWith(color: minor ? muted : null)),
-      // Bidi isolates keep a Hebrew title from reordering the English text.
-      subtitle: minor ? null : Text(other == null ? versions : '\u2068$other\u2069 · $versions'),
-      trailing: isDefault
-          ? Chip(label: Text(context.tr('Default')), visualDensity: VisualDensity.compact)
-          : IconButton(
-              tooltip: context.tr('Make default'),
-              icon: const Icon(Icons.star_outline),
-              onPressed: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultBook: () => book.title)),
-            ),
+    final scheme = Theme.of(context).colorScheme;
+    return _Entry(
+      en: book.title,
+      he: book.heTitle,
       onTap: () => context.push('/siddur/book/${Uri.encodeComponent(book.title)}'),
+      trailing: IconButton(
+        tooltip: context.tr(isDefault ? 'Default' : 'Make default'),
+        isSelected: isDefault,
+        icon: Icon(isDefault ? Icons.star : Icons.star_outline, color: isDefault ? scheme.primary : scheme.outline),
+        onPressed: () {
+          if (!isDefault) ref.read(settingsProvider.notifier).update((s) => s.copyWith(defaultBook: () => book.title));
+        },
+      ),
     );
   }
 }
@@ -615,8 +562,8 @@ class _TocNode extends ConsumerWidget {
 bool readsAsOne(SchemaNode node) => node.children.every((c) => c.children.every((g) => g.isLeaf));
 
 /// The Holidays & Seasons siddur, with what from it is said today.
-class _SeasonsCard extends ConsumerWidget {
-  const _SeasonsCard();
+class _SeasonsEntry extends ConsumerWidget {
+  const _SeasonsEntry();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -625,37 +572,21 @@ class _SeasonsCard extends ConsumerWidget {
     final day = ref.watch(dayContextProvider((hd.abs(), Service.shacharit)));
     final night = ref.watch(dayContextProvider((hd.abs(), Service.maariv)));
     final theme = Theme.of(context);
-    final colors = SiddurColors.of(context);
     final now = [
       for (final g in catalogGroups)
         for (final i in g.items)
           if (itemTime(i, day, night) != ItemTime.none) i,
     ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push('/siddur/seasons'),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Icon(Icons.event_note, size: 30, color: theme.colorScheme.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.tr('Holidays & Seasons'), style: theme.textTheme.titleMedium),
-                  now.isEmpty
-                      ? Text(context.tr('Hoshanot, Lulav, Selichot, Chanukah candles and more'), style: theme.textTheme.bodySmall)
-                      : Text('${context.tr('Today')}: ${now.map((i) => context.prayerTitle(s, i.en, i.he)).join(' · ')}',
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.todayBar)),
-                ]),
-              ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.outline),
-            ]),
-          ),
-        ),
-      ),
+    return _Entry(
+      en: 'Holidays & Seasons',
+      he: 'מועדים וזמנים',
+      rule: false,
+      onTap: () => context.push('/siddur/seasons'),
+      note: now.isEmpty
+          ? Text(context.tr('Hoshanot, Lulav, Selichot, Chanukah candles and more'),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+          : Text('${context.tr('Today')}: ${now.map((i) => context.prayerTitle(s, i.en, i.he)).join(', ')}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.tertiary)),
     );
   }
 }

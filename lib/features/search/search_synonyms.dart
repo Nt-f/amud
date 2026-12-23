@@ -3,21 +3,13 @@
 // Drafted by a model and reviewed; generic English words that would match
 // unrelated things ("Vessels", "Court") are left out.
 
-/// Torah tab categories and works, by id.
+/// The kinds of sefarim the Torah tab opens in OpenScroll, by id.
 const torahSynonyms = <String, List<String>>{
-  'chumash': ['Humash', 'Five Books of Moses', 'Pentateuch', 'Chamishah Chumshei Torah', 'Chumash Torah'],
-  'rashi': ["Rashi's commentary", 'Rashi on Chumash', 'Rashi on the Torah', 'Perush Rashi', 'Pirush Rashi', 'פירוש רשי'],
-  'nach': ['Tanakh', 'Tanach', "Tanach Nevi'im Ketuvim", 'Prophets and Writings', 'Navi', "Nevi'im", 'Ketuvim', 'תנך'],
   'mishnah': ['Mishna', 'Mishnayos', 'Mishnayot', 'Six Orders', 'Shisha Sidrei Mishna'],
   'gemara': ['Gemorah', 'Gemarah', 'Gemoro', 'Gemora', 'Talmud', 'Shas'],
-  'bavli': ['Babylonian Talmud', 'Bavli', 'Shas', 'Babli', 'Gemara Bavli', 'Talmud Babli'],
-  'halacha': ['Halakha', 'Halachah', 'Halakhah', 'Halachos', 'Halakhot', 'Jewish law'],
   'kitzur': ['Kitzur SA', 'Kitzur Shulchan Arukh', 'Short Shulchan Aruch', 'Condensed Shulchan Aruch', 'Shulchan Aruch Kitzur', 'Kitzur', 'קצור שולחן ערוך'],
-  'mb': ['Mishna Berura', 'Mishna Berurah', 'Mishnah Brurah', "Mishnah B'rurah", 'Chofetz Chaim Mishnah Berurah', 'משנה ברורה'],
-  'sa': ['Shulchan Arukh', 'Shulchan Oruch', 'Shulchan Aruch', 'Code of Jewish Law', 'שלחן ערוך'],
   'rambam': ['Rambam', 'Maimonides', "Maimonides' Code", 'Yad HaChazakah', 'Yad Hachazakah', 'Yad Chazakah', "Rambam's Code"],
   'mussar': ['Musar'],
-  'chassidus': ['Chasidus', 'Hasidut', 'Chassidut', 'Hasidus', 'Hasidism', 'Hassidus', 'Chasidut'],
 };
 
 /// The app's pages, by English name.

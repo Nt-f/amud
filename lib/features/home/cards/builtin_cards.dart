@@ -10,8 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/adaptive.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n.dart';
-import '../../gemara/gemara_home_screen.dart' show DafVideoButton, dafOfAmud, learningPath;
-import '../../gemara/study_book.dart' show dafYomiPlace;
 import '../../../core/providers.dart';
 import '../../../core/settings.dart';
 import '../../../core/split_row.dart';
@@ -21,6 +19,7 @@ import '../../alerts/alerts.dart';
 import '../../calendar/calendar_screen.dart';
 import '../../integrations/omer_badge.dart';
 import '../../js_cards/js_card.dart';
+import '../../learning/openscroll.dart';
 import '../../minyan/minyan.dart';
 import '../../siddur/siddur_providers.dart';
 import '../../siddur/today_summary.dart';
@@ -30,7 +29,6 @@ import '../card_registry.dart';
 import '../today.dart';
 import 'next_up_card.dart';
 import '../../torah/shnayim_mikra_screen.dart';
-import '../../torah/torah_screen.dart' show kitzurTarget;
 import 'card_frame.dart';
 import 'day_sky_card.dart';
 
@@ -102,6 +100,7 @@ void registerBuiltInCards(CardRegistry r) {
       title: 'Daily learning',
       description: 'Daf Yomi, Mishna Yomi, Rambam and more (Hebcal)',
       icon: Icons.menu_book_outlined,
+      defaultSpan: 2,
       build: (c, ref, cfg) => _LearningCard(cfg),
       editor: (c, ref, cfg, onChanged) => _LearningEditor(cfg: cfg, onChanged: onChanged),
       defaults: const {'schedules': ['dafYomi']},
@@ -138,7 +137,6 @@ void registerBuiltInCards(CardRegistry r) {
       icon: Icons.sticky_note_2_outlined,
       build: (c, ref, cfg) => CardFrame(
         title: cfg.setting<String>('title', 'Note'),
-        icon: Icons.sticky_note_2_outlined,
         child: Text(cfg.setting<String>('text', 'Tap edit to write a note.'),
             style: Theme.of(c).textTheme.bodyLarge, textDirection: _dir(cfg.setting<String>('text', ''))),
       ),
@@ -218,7 +216,7 @@ class _HebrewDateCard extends ConsumerWidget {
           ),
         const SizedBox(height: 12),
         const DayLine(),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Text(parsha, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
         const SizedBox(height: 4),
         const ShnayimMikraLine(),
@@ -271,7 +269,6 @@ class _NextZmanCard extends ConsumerWidget {
     final theme = Theme.of(context);
     return CardFrame(
       title: 'Next zman',
-      icon: Icons.timer_outlined,
       onTap: () => context.go('/zmanim'),
       child: next == null
           ? Text(context.tr('No upcoming zmanim'))
@@ -305,7 +302,6 @@ class _ZmanimListCard extends ConsumerWidget {
     final next = t.nextZman(keys)?.$1;
     return CardFrame(
       title: '${context.tr('Zmanim')} · ${t.location.getShortName() ?? ''}',
-      icon: Icons.wb_twilight,
       onTap: () => context.go('/zmanim'),
       child: Column(children: [
         for (final k in keys)
@@ -382,25 +378,32 @@ class _CandlesCard extends ConsumerWidget {
     final theme = Theme.of(context);
     return CardFrame(
       title: 'Shabbat & Yom Tov',
-      icon: Icons.local_fire_department_outlined,
       child: events.isEmpty
           ? const Text('—')
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final e in events)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${e.getEmoji() ?? ''} ${e.renderBrief(context.hebcalLocale)}', style: theme.textTheme.bodyMedium),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(formatTime(e.eventTime, t.location, hour12: s.hour12),
-                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                    Text(formatPlainDate(e.getDate().plainDate()), style: theme.textTheme.bodySmall),
-                  ]),
-                ),
-            ]),
+          : LayoutBuilder(builder: (context, c) {
+              final name = theme.textTheme.bodyMedium;
+              final names = [for (final e in events) e.renderBrief(context.hebcalLocale)];
+              // In and out side by side where both names fit on a line.
+              final half = (c.maxWidth - 16) / 2;
+              final beside = names.every((n) => textWidth(context, n, name) <= half);
+              return Wrap(spacing: 16, runSpacing: 12, children: [
+                for (final (i, e) in events.indexed)
+                  SizedBox(
+                    width: beside ? half : c.maxWidth,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(names[i], style: name),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(formatTime(e.eventTime, t.location, hour12: s.hour12),
+                            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      ),
+                      Text(formatPlainDate(e.getDate().plainDate(), year: false),
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    ]),
+                  ),
+              ]);
+            }),
     );
   }
 }
@@ -411,7 +414,6 @@ class _CalendarCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => CardFrame(
         title: 'Calendar',
-        icon: Icons.calendar_month_outlined,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           TextButton(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -547,7 +549,6 @@ class _LearningCard extends ConsumerWidget {
     final theme = Theme.of(context);
     return CardFrame(
       title: 'Daily learning',
-      icon: Icons.menu_book_outlined,
       // Pushed, so the learning screen has a way back to Home.
       onTap: () => context.push('/learning'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -559,11 +560,11 @@ class _LearningCard extends ConsumerWidget {
             } catch (_) {}
             if (ev == null) return const SizedBox.shrink();
             final url = ev.url();
-            // The app's own reader where it has the text; Sefaria otherwise.
-            final inApp = learningPath(name, t.civil, ev);
-            final entry = InkWell(
-              onTap: inApp != null
-                  ? () => context.push(inApp)
+            // OpenScroll where it has the sefer; Sefaria otherwise.
+            final page = learningPage(name, t.civil);
+            return InkWell(
+              onTap: page != null
+                  ? () => openOpenScroll(page)
                   : url == null
                       ? null
                       : () => launchUrl(Uri.parse(url)),
@@ -575,21 +576,6 @@ class _LearningCard extends ConsumerWidget {
                 ]),
               ),
             );
-            // Daf Yomi's and Kitzur Yomi's video shiur, beside them.
-            final video = switch (name) {
-              'dafYomi' => switch (dafYomiPlace(t.civil)) {
-                  final daf? when dafOfAmud(daf.unit) != null => DafVideoButton(tractate: daf.book, daf: dafOfAmud(daf.unit)!),
-                  _ => null,
-                },
-              'kitzurShulchanAruch' => switch (ev is KitzurShulchanAruchEvent ? kitzurTarget(ev) : null) {
-                  final k? => DafVideoButton.kitzur(siman: k.siman, seif: k.from),
-                  null => null,
-                },
-              _ => null,
-            };
-            if (video == null) return entry;
-            // Beside the name where both fit; on a narrow card, under it.
-            return SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [entry, video]);
           }),
       ]),
     );
@@ -643,7 +629,6 @@ class _UpcomingCard extends ConsumerWidget {
     final theme = Theme.of(context);
     return CardFrame(
       title: 'Upcoming',
-      icon: Icons.event_note,
       onTap: () => context.push('/calendar'),
       child: Column(children: [
         for (final e in events)
@@ -674,7 +659,8 @@ class _UpcomingCard extends ConsumerWidget {
 }
 
 /// Shortcuts into the siddur, grouped by when they're said. They open
-/// above the tabs, so back returns Home.
+/// above the tabs, so back returns Home. The three services are left to
+/// "Next up" when it's on the dashboard, and the few others need no headings.
 class _QuickPrayersCard extends ConsumerWidget {
   const _QuickPrayersCard();
 
@@ -698,14 +684,15 @@ class _QuickPrayersCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final s = ref.watch(settingsProvider);
+    final services = !ref.watch(dashboardProvider).any((c) => c.type == 'nextUp');
+    final groups = services ? _groups : [('', [for (final (_, items) in _groups.skip(1)) ...items])];
     return CardFrame(
       title: 'Quick prayers',
-      icon: Icons.bolt,
       child: LayoutBuilder(builder: (context, c) {
         final label = theme.textTheme.bodyMedium?.copyWith(fontFamily: context.prayerTitleIsHebrew(s) ? s.hebrewFont : null);
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final (i, (heading, items)) in _groups.indexed) ...[
-            Padding(
+          for (final (i, (heading, items)) in groups.indexed) ...[
+            if (services) Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : 10, bottom: 2),
               child: Text(context.tr(heading), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.outline)),
             ),
@@ -715,7 +702,7 @@ class _QuickPrayersCard extends ConsumerWidget {
               // when there's room).
               final names = [for (final (en, he, _, _) in items) context.prayerTitle(s, en, he)];
               final widest = names.fold(0.0, (w, n) => math.max(w, textWidth(context, n, label)));
-              var cols = math.min(3, items.length);
+              var cols = services ? math.min(3, items.length) : 2;
               while (cols > 1 && (c.maxWidth - 8 * (cols - 1)) / cols - 26 < widest) {
                 cols--;
               }

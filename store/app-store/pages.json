@@ -4,7 +4,6 @@
     "main": [
       {"name": "01-home", "url": "amud:///?scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["The siddur that knows", "what day it is"], "sub": "Today’s changes, zmanim and learning at a glance"},
       {"name": "02-pray_shacharit", "url": "amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["Hebrew and English,", "line by line"], "sub": "Ashkenaz, Sefard, Edot HaMizrach and Chabad"},
-      {"name": "03-torah_gemara_read", "url": "amud:///torah/read?b=Berakhot&u=6b&scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["The daf, as the", "Vilna Shas prints it"], "sub": "Gemara, Rashi and Tosafos, with English"},
       {"name": "04-zmanim", "url": "amud:///zmanim?scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["Zmanim for", "where you are"], "sub": "GRA, Magen Avraham or Baal HaTanya"},
       {"name": "05-siddur", "url": "amud:///siddur?scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["Every tefillah,", "one tap away"], "sub": "Brachos, Tefillas HaDerech, Krias Shema al HaMitah"},
       {"name": "06-learning", "url": "amud:///learning?scene=book:ashkenaz;at:2027-02-08T09:41", "head": ["Daily learning", "in one place"], "sub": "Daf Yomi, Mishnah Yomi, Rambam and more"},
@@ -61,7 +60,6 @@
     "he": [
       {"name": "01-home", "url": "amud:///?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הסידור שיודע", "איזה יום היום"], "sub": "מה משתנה היום, זמנים ולימוד במבט אחד"},
       {"name": "02-pray_shacharit", "url": "amud:///pray/shacharit?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["כל הנוסחים", "בסידור אחד"], "sub": "אשכנז, ספרד, עדות המזרח וחב״ד"},
-      {"name": "03-torah_gemara_read", "url": "amud:///torah/read?b=Berakhot&u=2a&scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הדף כפי שנדפס", "בש״ס וילנא"], "sub": "גמרא, רש״י ותוספות"},
       {"name": "04-zmanim", "url": "amud:///zmanim?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-15T12:00", "head": ["זמני היום", "במקום שלך"], "sub": "לפי הגר״א, המגן אברהם או בעל התניא"},
       {"name": "05-siddur", "url": "amud:///siddur?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["כל תפילה", "בלחיצה אחת"], "sub": "ברכות, תפילת הדרך, קריאת שמע שעל המיטה"},
       {"name": "06-learning", "url": "amud:///learning?scene=book:sefard;lang:he;spelling:israeli;layout:hebrewOnly;at:2027-01-12T08:30", "head": ["הלימוד היומי", "במקום אחד"], "sub": "דף יומי, משנה יומית, רמב״ם ועוד"},

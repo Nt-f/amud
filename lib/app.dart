@@ -40,10 +40,6 @@ import 'features/tehillim/tehillim_data.dart';
 import 'features/tehillim/tehillim_reader.dart';
 import 'features/tehillim/tehillim_screen.dart';
 import 'features/torah/shnayim_mikra_screen.dart';
-import 'features/gemara/daf_video.dart';
-import 'features/gemara/gemara_home_screen.dart';
-import 'features/gemara/study_book.dart';
-import 'features/gemara/gemara_reader_screen.dart';
 import 'features/torah/torah_screen.dart';
 import 'features/zmanim/zmanim_screen.dart';
 import 'features/integrations/ask_screen.dart';
@@ -170,88 +166,9 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
                   ),
                   // Opened from the Torah tab, so it doesn't add a tab to the bar.
                   GoRoute(path: 'shiurim', builder: (c, s) => const ShiurimScreen()),
-                  // The study reader: any unit of the Gemara, Mishnah or Kitzur.
-                  GoRoute(path: 'read', builder: (c, s) {
-                    final q = s.uri.queryParameters;
-                    return GemaraReaderScreen(
-                      key: ValueKey(s.uri.toString()),
-                      tractate: q['b'] ?? q['t'] ?? 'Berakhot',
-                      amud: q['u'] ?? q['a'] ?? '2a',
-                      segment: int.tryParse(q['s'] ?? ''),
-                      from: int.tryParse(q['from'] ?? ''),
-                      to: int.tryParse(q['to'] ?? ''),
-                    );
-                  }),
-                  GoRoute(
-                    path: 'gemara',
-                    builder: (c, s) => const StudyHomeScreen(kind: StudyKind.bavli),
-                    routes: [
-                      // Older links to the Gemara reader.
-                      GoRoute(path: 'read', builder: (c, s) {
-                    final q = s.uri.queryParameters;
-                    return GemaraReaderScreen(
-                      key: ValueKey(s.uri.toString()),
-                      tractate: q['b'] ?? q['t'] ?? 'Berakhot',
-                      amud: q['u'] ?? q['a'] ?? '2a',
-                      segment: int.tryParse(q['s'] ?? ''),
-                      from: int.tryParse(q['from'] ?? ''),
-                      to: int.tryParse(q['to'] ?? ''),
-                    );
-                  }),
-                      GoRoute(path: ':tractate', builder: (c, s) => StudyBookScreen(book: s.pathParameters['tractate']!)),
-                    ],
-                  ),
-                  GoRoute(
-                    path: 'mishnah',
-                    builder: (c, s) => const StudyHomeScreen(kind: StudyKind.mishnah),
-                    routes: [
-                      GoRoute(path: ':book', builder: (c, s) => StudyBookScreen(book: s.pathParameters['book']!)),
-                    ],
-                  ),
-                  GoRoute(
-                    path: ':category',
-                    builder: (c, s) => TorahCategoryScreen(category: s.pathParameters['category']!),
-                    routes: [
-                      GoRoute(
-                        path: ':work',
-                        builder: (c, s) => TorahWorkScreen(category: s.pathParameters['category']!, work: s.pathParameters['work']!),
-                        routes: [
-                          GoRoute(
-                            path: 'read',
-                            builder: (c, s) {
-                              final q = s.uri.queryParameters;
-                              // The Kitzur reads in the study reader (views, marks,
-                              // reader mode); its daily portion is 1-based here.
-                              // A single se'if (a search hit, a spoken
-                              // reference) opens at it rather than as a day's
-                              // portion.
-                              if (s.pathParameters['work'] == 'kitzur') {
-                                final from = int.tryParse(q['from'] ?? '');
-                                final to = int.tryParse(q['to'] ?? '');
-                                final one = from != null && from == to;
-                                return GemaraReaderScreen(
-                                  key: ValueKey(s.uri.toString()),
-                                  tractate: kitzurId,
-                                  amud: q['siman'] ?? '1',
-                                  segment: one ? from - 1 : null,
-                                  from: from == null || one ? null : from - 1,
-                                  to: to == null || one ? null : to - 1,
-                                );
-                              }
-                              return TorahReaderScreen(
-                                key: ValueKey(s.uri.toString()),
-                                category: s.pathParameters['category']!,
-                                work: s.pathParameters['work']!,
-                                siman: int.tryParse(q['siman'] ?? '') ?? 1,
-                                from: int.tryParse(q['from'] ?? ''),
-                                to: int.tryParse(q['to'] ?? ''),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                  // The Gemara, Mishnah, Kitzur and their books, which were here
+                  // until 0.16: links to them lead to the tab, with OpenScroll on it.
+                  GoRoute(path: ':retired(.*)', redirect: (c, s) => '/torah'),
                 ],
               ),
             ]),
@@ -301,14 +218,9 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
         GoRoute(path: '/alerts', parentNavigatorKey: _rootKey, builder: (c, s) => const AlertsScreen()),
         GoRoute(path: '/calendar', parentNavigatorKey: _rootKey, builder: (c, s) => const CalendarScreen()),
         GoRoute(path: '/learning', parentNavigatorKey: _rootKey, builder: (c, s) => const LearningScreen()),
+        // A daf's video, in the app until 0.16.
+        GoRoute(path: '/daf-video', redirect: (c, s) => '/torah'),
         GoRoute(path: '/meein-shalosh', parentNavigatorKey: _rootKey, builder: (c, s) => const MeeinShaloshScreen()),
-        GoRoute(
-            path: '/daf-video',
-            parentNavigatorKey: _rootKey,
-            builder: (c, s) => DafVideoScreen(
-                key: ValueKey(s.uri.toString()),
-                tractate: s.uri.queryParameters['t'] ?? 'Berakhot',
-                unit: s.uri.queryParameters['d'] ?? '2')),
       ],
     ));
 

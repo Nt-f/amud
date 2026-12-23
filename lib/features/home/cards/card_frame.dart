@@ -4,7 +4,9 @@ import '../../../core/adaptive.dart';
 import '../../../core/l10n.dart';
 import '../../../core/split_row.dart';
 
-/// Shared chrome for dashboard cards.
+/// Shared chrome for dashboard cards: the name, set plainly, over the
+/// content. An [icon] is for cards the user writes ([JsCard]), which ask for
+/// one.
 class CardFrame extends StatelessWidget {
   final String? title;
   final IconData? icon;
@@ -18,13 +20,13 @@ class CardFrame extends StatelessWidget {
   static const padding = 16.0;
 
   static TextStyle? _nameStyle(ThemeData theme) =>
-      theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700);
+      theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700);
 
-  /// Whether a [trailing] [width] wide goes beside [title] and its icon in
-  /// a card [cardWidth] wide, rather than under them.
+  /// Whether a [trailing] [width] wide goes beside [title] in a card
+  /// [cardWidth] wide, rather than under it.
   static bool fitsBesideTitle(BuildContext context, String title, double width, {required double cardWidth}) =>
-      // The icon and its space, the name, SplitRow's gap.
-      18 + 8 + textWidth(context, context.tr(title), _nameStyle(Theme.of(context))) + 8 + width <= cardWidth - 2 * padding;
+      // The name, then SplitRow's gap.
+      textWidth(context, context.tr(title), _nameStyle(Theme.of(context))) + 8 + width <= cardWidth - 2 * padding;
 
   /// The icon and name, and [trailing] at the other edge. Where they don't
   /// fit on one line, [trailing] goes under the name instead of cutting it

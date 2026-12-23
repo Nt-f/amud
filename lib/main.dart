@@ -77,7 +77,10 @@ Future<void> main(List<String> args) async {
   // Look for a new release in the background (daily; Android/desktop).
   Future<void>.delayed(const Duration(seconds: 5), () => container.read(updateProvider.notifier).autoCheck());
   // Content fixes between releases (texts, rules), in use from the next start.
-  Future<void>.delayed(const Duration(seconds: 8), () => checkContentUpdates(storage));
+  Future<void>.delayed(const Duration(seconds: 8), () async {
+    await dropRetiredTexts(storage);
+    await checkContentUpdates(storage);
+  });
 }
 
 /// Re-plans notifications when the app returns to the foreground (dates,

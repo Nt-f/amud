@@ -311,7 +311,6 @@ class PrepareTomorrowCard extends ConsumerWidget {
             .toList();
     return CardFrame(
       title: 'Prepare for tomorrow',
-      icon: Icons.nights_stay_outlined,
       onTap: () => openDayGuide(context, date),
       trailing: const Icon(Icons.chevron_right),
       child: Column(

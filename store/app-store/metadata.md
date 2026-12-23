@@ -18,7 +18,7 @@ Chanukah starts Friday night, December 4. Amud adds Al HaNissim and Hallel on th
 
 After:
 
-The Gemara page view now sets each amud line for line as the Vilna Shas prints it. Search finds a daf, a perek or a prayer by its words.
+Home opens on the day: the prayer for this hour, how long it's open, and what changes in davening today.
 
 ## Keywords (100 bytes, comma-separated, no spaces after commas)
 
@@ -50,9 +50,8 @@ ZMANIM AND CALENDAR
 • Reminders before any zman, like candle lighting or the latest Shema
 
 TORAH
-• The Gemara page as the Vilna Shas prints it, with Rashi and Tosafos, or elucidated in English, side by side, phrase by phrase or word by word
-• Mishnah with Bartenura, and the Kitzur Shulchan Aruch with today's Kitzur Yomi
-• Daily learning: Daf Yomi, Mishnah Yomi, Rambam, Yerushalmi, Chofetz Chaim and more
+• Shnayim Mikra: the week's parsha an aliyah a day, with Onkelos, Rashi and English
+• Daily learning: today's Daf Yomi, Mishnah Yomi, Rambam, Yerushalmi, Kitzur Yomi, Chofetz Chaim and more, each opening at its place in OpenScroll, a separate reader
 • Tehillim by the month or the week, Shir shel Yom, and your progress saved
 • Shiurim: kezayis, revi'is, amah and the rest by each posek, with a converter and sources
 
@@ -62,7 +61,7 @@ YOUR HOME SCREEN
 • English, Hebrew and Yiddish interface
 
 PRIVATE AND OFFLINE
-Every siddur text and font ships with the app. Your exact location stays on the device, where it works out zmanim, and is never sent. Torah books are a one-time download from Sefaria and then work offline.
+Every siddur text and font ships with the app. Your exact location stays on the device, where it works out zmanim, and is never sent. The Chumash for Shnayim Mikra is a one-time download from Sefaria and then works offline.
 
 Texts come from Sefaria; the calendar and zmanim from a full port of Hebcal.
 

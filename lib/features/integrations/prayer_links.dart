@@ -69,6 +69,8 @@ String? routeFromLink(Uri uri) {
     return null;
   }
   final p = target.path;
+  // A daf's video, in the app until 0.16.
+  if (p == '/daf-video') return '/torah';
   if (p.contains('..') || p.contains('\\') || p.startsWith('//')) return null;
   if (p.startsWith('/pray/')) {
     final parts = target.pathSegments;
@@ -99,8 +101,7 @@ String? routeFromLink(Uri uri) {
       p == '/siddur' ||
       p.startsWith('/read/') ||
       p.startsWith('/siddur/') ||
-      // The Torah tab: the Gemara, Mishnah and Kitzur, their books and the
-      // study reader; and the day's learning.
+      // The Torah tab and the day's learning.
       p == '/torah' ||
       p.startsWith('/torah/') ||
       p == '/learning') {
@@ -115,10 +116,6 @@ Uri sharePrayerLink(String prayer, {String? nusach}) => Uri.https(
       ? '/app/pray/${normalizePrayer(prayer)}'
       : '/app/siddur/$nusach/${normalizePrayer(prayer)}',
 );
-
-/// A link to a place in the Torah tab ([route] is the app's own path, with
-/// its query), that opens it in the app or on amud.page/app.
-Uri shareTorahLink(String route) => Uri.parse('https://amud.page/app$route');
 
 bool isReaderRoute(String path) =>
     path.startsWith('/pray/') ||

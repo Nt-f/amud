@@ -21,8 +21,6 @@ import '../../core/typeset/typeset.dart';
 import '../home/today.dart';
 import '../settings/font_gallery_screen.dart';
 import 'shnayim_mikra.dart';
-import 'torah_library.dart';
-import 'torah_settings.dart';
 import '../../core/glass.dart';
 
 String _day(BuildContext context, int aliyah) =>

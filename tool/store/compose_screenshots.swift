@@ -38,7 +38,6 @@ let devices: [String: Device] = [
 var captions: [(String, [String], String)] = [
   ("01-home", ["The siddur that knows", "what day it is"], "Today’s changes, zmanim and learning at a glance"),
   ("02-pray_shacharit", ["Hebrew and English,", "line by line"], "Ashkenaz, Sefard, Edot HaMizrach and Chabad"),
-  ("03-torah_gemara_read", ["The daf, as the", "Vilna Shas prints it"], "Gemara, Rashi and Tosafos, with English"),
   ("04-zmanim", ["Zmanim for", "where you are"], "GRA, Magen Avraham or Baal HaTanya"),
   ("05-siddur", ["Every tefillah,", "one tap away"], "Brachos, Tefillas HaDerech, Krias Shema al HaMitah"),
   ("06-learning", ["Daily learning", "in one place"], "Daf Yomi, Mishnah Yomi, Rambam and more"),

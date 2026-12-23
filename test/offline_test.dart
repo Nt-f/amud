@@ -7,7 +7,6 @@ import 'package:amud/core/theme.dart';
 import 'package:amud/features/js_cards/js_card.dart';
 import 'package:amud/features/js_cards/js_fetch.dart';
 import 'package:amud/features/settings/offline_screen.dart';
-import 'package:amud/features/torah/torah_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +67,6 @@ void main() {
     late Storage s;
     await tester.runAsync(() async {
       s = await storage();
-      await s.writeBlob('torah:kitzur', List.filled(2 * 1024 * 1024, 1));
       await s.writeBlob('font:gf_Rubik', List.filled(300 * 1024, 1));
       await s.writeBlob('font:gf_Heebo', List.filled(100 * 1024, 1));
       await saveCard(s, 'c1', 'script', {'title': 'One'});
@@ -87,9 +85,8 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump();
 
-    expect(find.textContaining('Downloaded on this device: 2.4 MB'), findsOneWidget);
-    expect(find.text('Kitzur Shulchan Aruch'), findsOneWidget);
-    expect(find.text('Downloaded · 2.0 MB'), findsOneWidget);
+    expect(find.textContaining('Downloaded on this device: 401 KB'), findsOneWidget);
+    expect(find.text('Shnayim Mikra'), findsOneWidget);
     // The font in use can't be removed; the other can.
     final heebo = find.ancestor(of: find.textContaining('In use'), matching: find.byType(ListTile));
     expect(find.descendant(of: heebo, matching: find.byIcon(Icons.delete_outline)), findsNothing);
@@ -107,15 +104,6 @@ void main() {
     await tester.pump();
     expect(s.jsonKeys.where((k) => k.startsWith(savedCardPrefix)), isEmpty);
 
-    // A text is removed after asking.
-    final kitzur = find.ancestor(of: find.text('Kitzur Shulchan Aruch'), matching: find.byType(ListTile));
-    await tester.tap(find.descendant(of: kitzur, matching: find.byIcon(Icons.delete_outline)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
-    expect(s.readBlob('torah:kitzur'), isNull);
-    expect(c.read(torahLibraryProvider)['kitzur'], isA<NotDownloaded>());
     expect(find.textContaining('Download all texts'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     c.dispose();

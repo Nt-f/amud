@@ -1,6 +1,5 @@
 import CoreLocation
 import Flutter
-import VideoToolbox
 import WidgetKit
 import WatchConnectivity
 
@@ -22,9 +21,6 @@ final class IntegrationBridge: NSObject, WCSessionDelegate {
                 WidgetCenter.shared.reloadAllTimelines()
                 self?.syncWatch(json)
                 result(nil)
-            case "hevcDecoder":
-                // The daf videos' 1080p HEVC stream, where the hardware decodes it.
-                result(VTIsHardwareDecodeSupported(kCMVideoCodecType_HEVC))
             default: result(FlutterMethodNotImplemented)
             }
         }

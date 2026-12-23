@@ -246,7 +246,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           footer: context.tr('Progress you include syncs and goes into settings files. Marks made on different devices add up.'),
           children: [
             for (final (group, title, subtitle) in const [
-              ('learning', 'Learning progress', 'Gemara, Mishnah and Kitzur: what you finished, where you were, bookmarks, notes and highlights'),
+              ('learning', 'Earlier learning notes', 'Bookmarks, notes and highlights from the Gemara, Mishnah and Kitzur, which used to be in Amud'),
               ('shnayimMikra', 'Shnayim Mikra progress', 'The aliyot you finished'),
               ('tehillim', 'Tehillim progress', 'Chapters read, completed cycles, your lists and how Tehillim is shown'),
             ])
@@ -268,7 +268,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         ),
         AdaptiveSection(header: context.tr('What syncs'), children: [
           pad(Text(
-            context.tr('Syncs: text, language and display settings, minhagim, learning text settings, shiurim settings, personal dates, custom zmanim and rules, and the progress you include. Stays on each device: location, reminders, fonts you added, and what you have shared about usage.'),
+            context.tr('Syncs: text, language and display settings, minhagim, shiurim settings, personal dates, custom zmanim and rules, and the progress you include. Stays on each device: location, reminders, fonts you added, and what you have shared about usage.'),
             style: theme.textTheme.bodySmall,
           )),
         ]),

@@ -72,13 +72,10 @@ void main() {
     );
     expect(routeFromLink(Uri.parse('amud://voice/zmanim')), '/zmanim');
     expect(routeFromLink(Uri.parse('amud://voice/omer')), '/pray/omer');
-    // The Torah tab: homes, books, the study reader with its query, learning.
-    expect(routeFromLink(Uri.parse('https://amud.page/app/torah/gemara')), '/torah/gemara');
-    expect(routeFromLink(Uri.parse('https://amud.page/app/torah/mishnah/Mishnah%20Berakhot')), '/torah/mishnah/Mishnah%20Berakhot');
-    expect(routeFromLink(Uri.parse('amud://torah/read?b=Berakhot&u=2a&s=3')), '/torah/read?b=Berakhot&u=2a&s=3');
-    expect(routeFromLink(Uri.parse('https://amud.page/app/#/torah/read?b=Pirkei%20Avot&u=1')), '/torah/read?b=Pirkei%20Avot&u=1');
-    expect(routeFromLink(shareTorahLink('/torah/read?b=Berakhot&u=2a')), '/torah/read?b=Berakhot&u=2a');
+    expect(routeFromLink(Uri.parse('https://amud.page/app/torah/tehillim')), '/torah/tehillim');
     expect(routeFromLink(Uri.parse('amud://learning')), '/learning');
+    // A page the app no longer has leads to the Torah tab.
+    expect(routeFromLink(Uri.parse('https://amud.page/app/daf-video?t=Berakhot&d=2')), '/torah');
     expect(routeFromLink(Uri.parse('https://amud.page/app/torah/../settings')), isNull);
   });
 
@@ -121,7 +118,6 @@ void main() {
         '/read/Siddur',
         '/siddur/book/Siddur/read',
         '/siddur/ashkenaz/mincha',
-        '/torah/halacha/work/read',
         '/torah/tehillim/read',
       ]) {
         expect(isReaderRoute(path), isTrue);
@@ -210,6 +206,7 @@ void main() {
     expect(en['candleTime'], isNotEmpty);
     expect(en['havdalahAt'] as num, greaterThan(en['candleLightingAt'] as num));
     expect(en['countdown'], matches(RegExp(r'^Tu BiShvat in \d+ days$')));
+
     expect((en['learning'] as List), isNotEmpty);
 
     final ashkenazi = at(const AppSettings(ashkenaziSpelling: true));

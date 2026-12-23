@@ -1,7 +1,5 @@
-import '../../features/gemara/gemara_user.dart';
 import '../../features/tehillim/tehillim_progress.dart';
 import '../../features/torah/shnayim_mikra.dart';
-import '../../features/torah/torah_settings.dart';
 import '../../features/shiurim/shiurim_settings.dart';
 import '../settings.dart';
 import 'sync_doc.dart';
@@ -74,17 +72,23 @@ const syncedSettingsFields = {
   'warmth', 'seedColor', 'palette', 'trueBlack', 'openLicensesOnly', 'learningSchedules', 'jumpDetail',
 };
 
+const _gemaraMarks = <String, Object?>{
+  'bookmarks': <Object?>[], 'notes': <String, Object?>{}, 'highlights': <String, Object?>{}, 'history': <Object?>[], 'completed': <Object?>[], //
+};
+
 final syncSources = <SyncSource>[
   SyncSource('settings', fields: syncedSettingsFields, defaults: () => const AppSettings().toJson()),
-  SyncSource('torahSettings', defaults: () => const TorahSettings().toJson()),
   SyncSource('shiurimSettings', defaults: () => const ShiurimSettings().toJson()),
   SyncSource('shnayimMikraSettings', defaults: () => const ShnayimMikraSettings().toJson()),
   const SyncSource.whole('personalDates'),
   const SyncSource.whole('customRules'),
   const SyncSource.whole('customZmanim'),
+  // Bookmarks, notes and highlights made in the Gemara, Mishnah and Kitzur
+  // readers, which the app no longer has. They're the reader's own, so they
+  // still sync and go into settings files.
   SyncSource.parts('gemaraMarks', group: 'learning',
-      split: (j) => splitRecord(j, const GemaraMarks().toJson(), sets: {'completed'}, maps: {'notes', 'highlights'}),
-      join: (p) => joinRecord(p, const GemaraMarks().toJson(), sets: {'completed'}, maps: {'notes', 'highlights'})),
+      split: (j) => splitRecord(j, _gemaraMarks, sets: {'completed'}, maps: {'notes', 'highlights'}),
+      join: (p) => joinRecord(p, _gemaraMarks, sets: {'completed'}, maps: {'notes', 'highlights'})),
   SyncSource.parts('shnayimMikraDone', group: 'shnayimMikra', split: _splitByYear, join: _joinByYear),
   SyncSource.parts('tehillim', group: 'tehillim',
       split: (j) => splitRecord(j, const TehillimState().toJson(), sets: {'read'}),
