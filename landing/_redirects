@@ -1,3 +1,19 @@
 # Cloudflare Pages (amud.page): /sefaria/manifest.json and
 # /sefaria/<file>.json.gz serve the texts the web app bundles.
 /sefaria/* /app/assets/assets/sefaria/:splat 200
+
+# App links (routeFromLink in lib/features/integrations/prayer_links.dart)
+# opened without the app installed: serve the web app, whose integrations.js
+# turns the path into its own #/ route. Listed one by one, as a rule for all
+# of /app/ would also catch the app's files.
+/app/pray/* /app/ 200
+/app/read/* /app/ 200
+/app/siddur/* /app/ 200
+/app/torah/* /app/ 200
+/app/siddur /app/ 200
+/app/torah /app/ 200
+/app/learning /app/ 200
+/app/zmanim /app/ 200
+/app/ask /app/ 200
+/app/calendar /app/ 200
+/app/personal-dates /app/ 200
