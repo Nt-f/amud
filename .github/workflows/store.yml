@@ -6,15 +6,22 @@ name: Store
 #   submit  creates or updates the App Store version (what's new from
 #           release-notes/, description and screenshots from store/app-store/), attaches the
 #           build and submits it for review
+#   pages-status, pages-submit  the same for the custom product pages
+#           (store/app-store/custom-pages.md); pages-replace also overwrites
+#           a draft that has content
 on:
   workflow_dispatch:
     inputs:
       action:
         type: choice
-        options: [status, submit]
+        options: [status, submit, pages-status, pages-submit, pages-replace]
         default: status
       version:
         description: For submit, like 0.16.0
+        type: string
+        required: false
+      pages:
+        description: For pages-submit, like "zmanim chabad", or all
         type: string
         required: false
 
@@ -26,12 +33,28 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m pip install --quiet 'pyjwt[crypto]' requests google-auth
       - name: App Store
+        if: ${{ !startsWith(inputs.action, 'pages') }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           VERSION: ${{ inputs.version }}
         run: python3 tool/store/app_store.py ${{ inputs.action }} ${VERSION:+"$VERSION"}
+      - name: Custom product pages
+        if: ${{ startsWith(inputs.action, 'pages') }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ACTION: ${{ inputs.action }}
+          PAGES: ${{ inputs.pages }}
+        run: |
+          read -ra pages <<< "$PAGES"
+          case "$ACTION" in
+            pages-status) python3 tool/store/product_pages.py status ;;
+            pages-submit) python3 tool/store/product_pages.py submit "${pages[@]}" ;;
+            pages-replace) python3 tool/store/product_pages.py submit --replace "${pages[@]}" ;;
+          esac
       - if: always()
         uses: actions/upload-artifact@v4
         with:

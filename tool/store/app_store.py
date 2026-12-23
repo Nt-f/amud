@@ -154,15 +154,18 @@ def wait_for_build(app, version, minutes=60):
     sys.exit('The build never became ready.')
 
 
-def upload_shots(loc):
+def upload_shots(loc, parent='appStoreVersionLocalization', folders=None):
+    """Replaces a listing's screenshots with the ones in store/app-store/ (or
+    in [folders], by display type); [parent] is what [loc] is."""
     have = {s['attributes']['screenshotDisplayType']: s['id']
-            for s in call('GET', f'/v1/appStoreVersionLocalizations/{loc}/appScreenshotSets')['data']}
+            for s in call('GET', f'/v1/{parent}s/{loc}/appScreenshotSets')['data']}
     for kind, folder in SHOTS.items():
-        files = sorted((ROOT / 'store/app-store' / folder).glob('*.png'))
-        assert files, folder
+        where = folders[kind] if folders else ROOT / 'store/app-store' / folder
+        files = sorted(where.glob('*.png'))
+        assert files, where
         sid = have.get(kind) or call('POST', '/v1/appScreenshotSets', data(
             'appScreenshotSets', {'screenshotDisplayType': kind},
-            appStoreVersionLocalization=('appStoreVersionLocalizations', loc)))['data']['id']
+            **{parent: (f'{parent}s', loc)}))['data']['id']
         # A set holds ten, so the old ones go first. They stay in the repo's
         # history, and on the version now in the store.
         for old in call('GET', f'/v1/appScreenshotSets/{sid}/appScreenshots')['data']:
