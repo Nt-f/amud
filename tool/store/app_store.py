@@ -99,8 +99,15 @@ def status():
             a = loc['attributes']
             print('locale', a['locale'], "| what's new:", bool(a.get('whatsNew')), '| description:', len(a.get('description') or ''))
             print('promotional text:', a.get('promotionalText'))
+            print('keywords:', a.get('keywords'))
             print(a.get('whatsNew') or '')
             save_shots(a['locale'], loc['id'])
+    pages = call('GET', f'/v1/apps/{app}/appCustomProductPages', limit=50)['data']
+    print('custom product pages:', len(pages))
+    for p in pages:
+        a = p['attributes']
+        states = [x['attributes']['state'] for x in call('GET', f"/v1/appCustomProductPages/{p['id']}/appCustomProductPageVersions")['data']]
+        print('  page', a['name'], '| visible:', a.get('visible'), '|', states, a.get('url'))
     for s in call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'limit': 5})['data']:
         print('review submission', s['attributes'])
     for b in call('GET', '/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': 5, 'include': 'preReleaseVersion'})['data']:
