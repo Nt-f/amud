@@ -66,7 +66,7 @@ def content(loc):
 
 def status():
     app = app_id()
-    print('keywords that can be given:', [k['id'] for k in call('GET', f'/v1/apps/{app}/searchKeywords', **{'filter[locale]': LOCALE, 'limit': 200})['data']])
+    print('keywords that can be given:', [k['id'] for k in call('GET', f'/v1/apps/{app}/searchKeywords', **{'filter[platform]': 'IOS', 'filter[locale]': LOCALE, 'limit': 200})['data']])
     for name, p in at_apple(app).items():
         for v in versions_of(p['id']):
             print('page', name, v['attributes'])
@@ -79,7 +79,7 @@ def make(app, page, replace):
     """The page as a draft with its words and screenshots; its version's id."""
     keywords, promo = words(page)
     folders = shots(page)
-    known = {k['id'] for k in call('GET', f'/v1/apps/{app}/searchKeywords', **{'filter[locale]': LOCALE, 'limit': 200})['data']}
+    known = {k['id'] for k in call('GET', f'/v1/apps/{app}/searchKeywords', **{'filter[platform]': 'IOS', 'filter[locale]': LOCALE, 'limit': 200})['data']}
     by_text = {k.lower(): k for k in known}
     missing = [k for k in keywords if k not in by_text]
     if missing:
