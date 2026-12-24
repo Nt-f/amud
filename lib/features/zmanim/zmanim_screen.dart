@@ -19,6 +19,7 @@ import 'day_sky.dart';
 import 'zman_catalog.dart';
 import '../../core/glass.dart';
 import '../../core/native.dart';
+import '../../core/split_row.dart';
 
 final _zmanimDateProvider = StateProvider<PlainDate?>((ref) => null);
 final _showAllProvider = StateProvider<bool>((ref) => false);
@@ -979,7 +980,7 @@ class _SpecialTimes extends ConsumerWidget {
           for (final (a, b) in rows)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(children: [Expanded(child: Text(a)), Flexible(child: Text(b, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w600)))]),
+              child: SplitRow(children: [Text(a), Text(b, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w600))]),
             ),
         ]),
       ),

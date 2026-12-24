@@ -25,7 +25,7 @@ class PersonalDatesScreen extends ConsumerWidget {
     final today = ref.watch(halachicTodayProvider);
     final settings = ref.watch(settingsProvider);
     return Scaffold(
-      appBar: GlassAppBar(title: Text(context.tr('Personal Hebrew dates'))),
+      appBar: GlassAppBar(title: FittedBox(fit: BoxFit.scaleDown, child: Text(context.tr('Personal Hebrew dates')))),
       floatingActionButton: NativeFab(
         label: context.tr('Add personal date'),
         icon: Icons.add,

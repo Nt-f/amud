@@ -6,6 +6,7 @@ import 'package:amud/core/l10n.dart';
 import 'package:amud/core/providers.dart';
 import 'package:amud/core/search.dart';
 import 'package:amud/core/settings.dart';
+import 'package:amud/core/split_row.dart';
 import 'package:amud/core/storage.dart';
 import 'package:amud/core/theme.dart';
 import 'package:amud/features/home/card_registry.dart';
@@ -13,6 +14,7 @@ import 'package:amud/features/home/cards/builtin_cards.dart';
 import 'package:amud/features/home/cards/day_sky_card.dart';
 import 'package:amud/features/home/home_screen.dart';
 import 'package:amud/features/integrations/seasonal_windows.dart';
+import 'package:amud/features/personal_dates/personal_dates_screen.dart';
 import 'package:amud/features/siddur/book_kind.dart';
 import 'package:amud/features/siddur/leining_block.dart';
 import 'package:amud/features/siddur/library_screen.dart';
@@ -285,6 +287,22 @@ void main() {
       expect(find.text('Teves'), findsOneWidget);
     });
   }
+
+  testWidgets('a special time stands at the card’s edge, beside its name or under it', (t) async {
+    await _phone(t, 320, 1.3, _ny(2026, 12, 24, 10), const ZmanimScreen(), height: 4000);
+    expect(t.takeException(), isNull);
+    final card = find.ancestor(of: find.text('Today\'s special times'), matching: find.byType(Card));
+    final time = find.descendant(of: card, matching: find.textContaining(RegExp(r'\d:\d\d')));
+    expect(t.getRect(time.last).right, moreOrLessEquals(t.getRect(find.descendant(of: card, matching: find.byType(SplitRow)).last).right, epsilon: 1));
+  });
+
+  testWidgets('the title of the personal dates isn’t cut', (t) async {
+    await _phone(t, 320, 1.3, _ny(2026, 12, 24, 10), const PersonalDatesScreen());
+    expect(t.takeException(), isNull);
+    final title = find.text('Personal Hebrew dates');
+    expect(t.getRect(title).right, lessThanOrEqualTo(320));
+    expect(t.renderObject<RenderParagraph>(find.descendant(of: title, matching: find.byType(RichText))).didExceedMaxLines, isFalse);
+  });
 
   testWidgets('on iOS 26 a page scrolls under its glass bar, starting below it, its buttons on one capsule', (t) async {
     debugLiquidGlass = true;
