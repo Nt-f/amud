@@ -1002,7 +1002,8 @@ Future<DateTime?> showNativeDatePicker({
         'done': context.tr('Done'),
         'locale': Localizations.localeOf(context).toLanguageTag(),
         'dark': theme.brightness == Brightness.dark,
-        'tint': theme.colorScheme.primary.toARGB32(),
+        // UIKit fills Done with it, under white words.
+        'tint': filledTint(theme.colorScheme.primary).toARGB32(),
       });
       return d == null ? null : DateTime.parse(d);
     } on MissingPluginException catch (_) {
