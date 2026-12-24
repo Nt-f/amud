@@ -174,6 +174,29 @@ void main() {
     expect(find.byType(NativeDialog), findsNothing);
   });
 
+  for (final native in [true, false]) {
+    testWidgets('a form closed while its keyboard is up: its fields live until it has gone (native: $native)', variant: _iOS, (t) async {
+      debugNativeControls = native;
+      await _phone(t, 360, const PersonalDatesScreen());
+      await t.tap(find.byType(NativeFab));
+      await t.pumpAndSettle();
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await t.enterText(find.byType(TextField).first, 'Test');
+      await t.pump();
+      await t.tap(find.text('Cancel'));
+      await t.pump();
+      // The keyboard goes down while the form does, and lays it out again.
+      for (final inset in [200.0, 100.0, 0.0]) {
+        t.view.viewInsets = FakeViewPadding(bottom: inset);
+        await t.pump(const Duration(milliseconds: 40));
+        expect(t.takeException(), isNull);
+      }
+      await t.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+  }
+
   testWidgets('choices: segments where the labels fit, a pop-up menu where they don\'t', variant: _iOS, (t) async {
     var picked = 'a';
     Widget page(List<(String, String)> options, String? selected) => Scaffold(

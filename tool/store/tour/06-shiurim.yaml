@@ -4,8 +4,10 @@ appId: page.amud
 - waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "06-shiurim-1"
 - tapOn: {text: "Converter", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "06-shiurim-2"
 - tapOn: {text: "Settings", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "06-shiurim-3"

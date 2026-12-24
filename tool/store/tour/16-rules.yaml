@@ -4,5 +4,6 @@ appId: page.amud
 - waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "16-rules-1"
 - tapOn: {text: "Build a rule", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "16-rules-2"

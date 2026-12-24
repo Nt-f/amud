@@ -101,6 +101,7 @@ class PersonalDatesScreen extends ConsumerWidget {
     String? error;
     final saved = await showNativeDialog<PersonalDate>(
       context: context,
+      controllers: [name, year, day],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) => NativeDialog(
           title: Text(
@@ -113,6 +114,8 @@ class PersonalDatesScreen extends ConsumerWidget {
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
                 children: [
                   TextField(
                     controller: name,
@@ -195,11 +198,13 @@ class PersonalDatesScreen extends ConsumerWidget {
                     ),
                   ),
                   NativeSwitchTile(
+                    contentPadding: EdgeInsets.zero,
                     title: Text(context.tr('Yearly reminder')),
                     value: reminder,
                     onChanged: (v) => update(() => reminder = v),
                   ),
                   NativeSwitchTile(
+                    contentPadding: EdgeInsets.zero,
                     title: Text(context.tr('At sunset the evening before')),
                     subtitle: Text(context.tr('Otherwise at 9 AM on the date')),
                     value: evening,
@@ -258,9 +263,6 @@ class PersonalDatesScreen extends ConsumerWidget {
         ),
       ),
     );
-    name.dispose();
-    year.dispose();
-    day.dispose();
     if (saved == null) return;
     if (saved.reminder) {
       await ref

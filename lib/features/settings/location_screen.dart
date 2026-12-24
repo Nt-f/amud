@@ -123,18 +123,18 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      controllers: [name, lat, lon, elev],
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
           child: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: [
                 TextField(controller: name, decoration: InputDecoration(labelText: context.tr('Name'))),
                 TextField(controller: lat, decoration: InputDecoration(labelText: context.tr('Latitude')), keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true)),
                 TextField(controller: lon, decoration: InputDecoration(labelText: context.tr('Longitude')), keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true)),
                 TextField(controller: elev, decoration: InputDecoration(labelText: context.tr('Elevation (m)')), keyboardType: TextInputType.number),
-                const SizedBox(height: 8),
                 Autocomplete<String>(
                   initialValue: TextEditingValue(text: tzid),
                   optionsBuilder: (v) => zones.where((z) => z.toLowerCase().contains(v.text.toLowerCase())).take(30),

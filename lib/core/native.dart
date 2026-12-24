@@ -351,15 +351,19 @@ class NativeSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => useNativeControls
-      ? CNSlider(
-          value: value.clamp(min, max).toDouble(),
-          min: min,
-          max: max,
-          step: divisions == null ? null : (max - min) / divisions!,
-          enabled: onChanged != null,
-          onChanged: (v) => onChanged?.call(v),
-          color: Theme.of(context).colorScheme.primary,
-          semanticLabel: semanticLabel)
+      // UIKit's track runs to the view's edges, against any words beside it.
+      ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: CNSlider(
+              value: value.clamp(min, max).toDouble(),
+              min: min,
+              max: max,
+              step: divisions == null ? null : (max - min) / divisions!,
+              enabled: onChanged != null,
+              onChanged: (v) => onChanged?.call(v),
+              color: Theme.of(context).colorScheme.primary,
+              semanticLabel: semanticLabel),
+        )
       : Slider.adaptive(value: value, min: min, max: max, divisions: divisions, label: label, onChanged: onChanged);
 }
 
@@ -699,9 +703,12 @@ void showNoticeOn(ScaffoldMessengerState messenger, NavigatorState navigator, St
 /// A sheet from the bottom: on iOS 26 a sheet of Liquid Glass with the
 /// page showing through, as UIKit's partial sheets are. (UIKit's own sheet
 /// can't hold Flutter content; the glass and the controls in it are UIKit's.)
+/// [controllers] are the sheet's own, disposed once it's gone: not when this
+/// returns, while its fields are still on their way off the screen.
 Future<T?> showNativeSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  List<ChangeNotifier> controllers = const [],
   bool isScrollControlled = false,
   bool useRootNavigator = false,
   bool? showDragHandle,
@@ -715,15 +722,38 @@ Future<T?> showNativeSheet<T>({
             showDragHandle: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
-            builder: (ctx) => _GlassSheet(full: isScrollControlled, child: Builder(builder: builder)),
+            builder: (ctx) => _GlassSheet(full: isScrollControlled, child: _Owner(controllers: controllers, builder: builder)),
           )
         : showModalBottomSheet<T>(
             context: context,
             isScrollControlled: isScrollControlled,
             useRootNavigator: useRootNavigator,
             showDragHandle: showDragHandle,
-            builder: builder,
+            builder: (_) => _Owner(controllers: controllers, builder: builder),
           );
+
+/// Disposes a modal's [controllers] when its page is taken down.
+class _Owner extends StatefulWidget {
+  final List<ChangeNotifier> controllers;
+  final WidgetBuilder builder;
+  const _Owner({required this.controllers, required this.builder});
+
+  @override
+  State<_Owner> createState() => _OwnerState();
+}
+
+class _OwnerState extends State<_Owner> {
+  @override
+  void dispose() {
+    for (final c in widget.controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
+}
 
 class _GlassSheet extends StatelessWidget {
   final bool full;
@@ -826,10 +856,11 @@ class NativeDialog extends StatelessWidget {
 }
 
 /// Shows a [NativeDialog], which [builder] makes (in a [StatefulBuilder]
-/// where it changes).
-Future<T?> showNativeDialog<T>({required BuildContext context, required WidgetBuilder builder}) => useNativeControls
-    ? showNativeSheet<T>(context: context, isScrollControlled: true, useRootNavigator: true, builder: builder)
-    : showDialog<T>(context: context, builder: builder);
+/// where it changes). [controllers] as in [showNativeSheet].
+Future<T?> showNativeDialog<T>({required BuildContext context, required WidgetBuilder builder, List<ChangeNotifier> controllers = const []}) =>
+    useNativeControls
+        ? showNativeSheet<T>(context: context, isScrollControlled: true, useRootNavigator: true, controllers: controllers, builder: builder)
+        : showDialog<T>(context: context, builder: (_) => _Owner(controllers: controllers, builder: builder));
 
 /// Picks a day: UIKit's calendar on iOS, Material's elsewhere.
 Future<DateTime?> showNativeDatePicker({

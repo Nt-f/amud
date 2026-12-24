@@ -1,0 +1,12 @@
+appId: page.amud
+---
+- runScript: {file: open.js, env: {URL: "amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41;focus:on"}}
+- runScript: {file: pause.js}
+- runScript: {file: pause.js}
+- runScript: {file: pause.js}
+- waitForAnimationToEnd: {timeout: 15000}
+- takeScreenshot: "17-focus-1"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "17-focus-2"

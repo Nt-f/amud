@@ -272,10 +272,11 @@ Future<Portion?> _editList(BuildContext context, Portion? existing) async {
   String? error;
   return showNativeDialog<Portion>(
     context: context,
+    controllers: [name, chapters],
     builder: (c) => StatefulBuilder(
       builder: (c, setState) => NativeDialog(
         title: Text(c.tr(existing == null ? 'New list' : 'Edit')),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: Column(mainAxisSize: MainAxisSize.min, spacing: 10, children: [
           TextField(controller: name, decoration: InputDecoration(labelText: c.tr('Name'))),
           TextField(
             controller: chapters,

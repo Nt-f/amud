@@ -559,17 +559,17 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
     var condition = 'true';
     var regex = false;
     var invert = false;
-    final result = await showNativeDialog<Map<String, Object?>>(context: context, builder: (c) => StatefulBuilder(builder: (c, update) => NativeDialog(
+    final result = await showNativeDialog<Map<String, Object?>>(context: context, controllers: [title, label], builder: (c) => StatefulBuilder(builder: (c, update) => NativeDialog(
       title: Text(context.tr('Build a rule')),
-      content: SizedBox(width: 400, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      content: SizedBox(width: 400, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: [
         TextField(controller: title, decoration: InputDecoration(labelText: context.tr('Section title'))),
-        NativeSwitchTile(title: Text(context.tr('Match with a regular expression')), value: regex, onChanged: (v) => update(() => regex = v)),
+        NativeSwitchTile(contentPadding: EdgeInsets.zero, title: Text(context.tr('Match with a regular expression')), value: regex, onChanged: (v) => update(() => regex = v)),
         NativeDropdown<String>(value: condition, items: [
           ('true', context.tr('Every day')),
           for (final variable in ['weekday', 'shabbat', 'yomTov', 'roshChodesh', 'chanukah', 'omer', 'minyan', 'mourner', 'tachanun'])
             (variable, DayContext.variableDocs[variable]!),
         ], onChanged: (v) => update(() => condition = v)),
-        NativeSwitchTile(title: Text(context.tr('Hide when this condition is true')), value: invert, onChanged: (v) => update(() => invert = v)),
+        NativeSwitchTile(contentPadding: EdgeInsets.zero, title: Text(context.tr('Hide when this condition is true')), value: invert, onChanged: (v) => update(() => invert = v)),
         TextField(controller: label, decoration: InputDecoration(labelText: context.tr('Explanation shown in the reader'))),
       ]))), actions: [NativeDialogAction(context.tr('Cancel'), onPressed: () => Navigator.pop(c)),
         NativeDialogAction(context.tr('Add rule'), primary: true, onPressed: () {
@@ -579,7 +579,6 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
           try { SectionRule.fromJson(rule).condition; Navigator.pop(c, rule); }
           catch (e) { showNotice(c, '$e'); }
         })])));
-    title.dispose(); label.dispose();
     if (result != null) _addRule(result);
   }
 

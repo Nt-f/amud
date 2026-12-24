@@ -4,12 +4,15 @@ appId: page.amud
 - waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "05-tehillim-1"
 - tapOn: {text: "Lists", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "05-tehillim-2"
 - tapOn: {text: "New list", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "05-tehillim-3"
 - tapOn: {text: "Cancel", optional: true}
 - tapOn: {text: "Search", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "05-tehillim-4"

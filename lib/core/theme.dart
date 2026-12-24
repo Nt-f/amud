@@ -284,7 +284,8 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
           ? InputDecorationThemeData(
               filled: true,
               fillColor: scheme.onSurface.withValues(alpha: dark ? 0.12 : 0.06),
-              border: const OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(Radius.circular(14))),
+              // Not an outline: that one puts the label half out of the field.
+              border: const UnderlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(Radius.circular(14))),
             )
           : null,
       checkboxTheme: useNativeControls ? const CheckboxThemeData(shape: CircleBorder()) : null,

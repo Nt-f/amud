@@ -43,6 +43,8 @@ class Server(BaseHTTPRequestHandler):
             # openurl, it opens without iOS's "Open in Amud?" prompt.
             simctl('spawn', device, 'defaults', 'write', prefs, 'amudPendingRoute', '-string', parse_qs(url.query)['url'][0])
             simctl('launch', device, 'page.amud')
+        elif url.path == '/pause':
+            time.sleep(3)
         elif url.path == '/taken':
             # The app removes the route when it takes it.
             waiting = simctl('spawn', device, 'defaults', 'read', prefs, 'amudPendingRoute').returncode == 0

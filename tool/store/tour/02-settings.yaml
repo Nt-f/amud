@@ -4,6 +4,7 @@ appId: page.amud
 - waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "02-settings-1"
 - tapOn: {text: "Appearance.*", optional: true}
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "02-settings-2"
 - swipe: {start: "50%,75%", end: "50%,35%"}

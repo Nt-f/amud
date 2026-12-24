@@ -25,6 +25,9 @@ class StoreScene {
   final bool ashkenaziSpelling;
   final TextLayout layout;
   final DateTime? at;
+
+  /// The reader goes into focus mode a little after it opens.
+  final bool focus;
   const StoreScene({
     this.book = 'Siddur Ashkenaz',
     this.language = UiLanguage.en,
@@ -32,13 +35,14 @@ class StoreScene {
     this.ashkenaziSpelling = true,
     this.layout = TextLayout.interleaved,
     this.at,
+    this.focus = false,
   });
 
   /// `key:value;key:value` with keys book (a corpus file's name: ashkenaz,
   /// sefard, edot_hamizrach, chabad), lang (en, he, yi), opinion (gra,
   /// mga, baalHatanya), spelling (ashkenazi, israeli), layout (a TextLayout;
-  /// interleaved unless given, since most captions promise the English) and
-  /// at (local time).
+  /// interleaved unless given, since most captions promise the English),
+  /// at (local time) and focus (on, off).
   /// What's left out takes the default, so one scene never leaks into the
   /// next. Null if anything can't be read.
   static StoreScene? parse(String s) {
@@ -71,6 +75,9 @@ class StoreScene {
           final t = DateTime.tryParse(value);
           if (t == null) return null;
           scene = scene._with(at: t);
+        case 'focus':
+          if (value != 'on' && value != 'off') return null;
+          scene = scene._with(focus: value == 'on');
         default:
           return null;
       }
@@ -78,7 +85,7 @@ class StoreScene {
     return scene;
   }
 
-  StoreScene _with({String? book, UiLanguage? language, ZmanimOpinion? opinion, bool? ashkenaziSpelling, TextLayout? layout, DateTime? at}) =>
+  StoreScene _with({String? book, UiLanguage? language, ZmanimOpinion? opinion, bool? ashkenaziSpelling, TextLayout? layout, DateTime? at, bool? focus}) =>
       StoreScene(
         book: book ?? this.book,
         language: language ?? this.language,
@@ -86,6 +93,7 @@ class StoreScene {
         ashkenaziSpelling: ashkenaziSpelling ?? this.ashkenaziSpelling,
         layout: layout ?? this.layout,
         at: at ?? this.at,
+        focus: focus ?? this.focus,
       );
 }
 
@@ -111,6 +119,8 @@ String? takeStoreScene(Ref ref, Uri uri) {
           seenFeatures: latestFeature,
         ));
   });
+  // Long enough to see the bars go: Maestro's double tap is too slow for one.
+  if (scene.focus) Timer(const Duration(seconds: 6), () => ref.read(focusModeProvider.notifier).state = true);
   final rest = {...uri.queryParameters}..remove('scene');
   return Uri(path: uri.path.isEmpty ? '/' : uri.path, queryParameters: rest.isEmpty ? null : rest).toString();
 }
