@@ -1,6 +1,5 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:cupertino_native_better/cupertino_native_better.dart' show CNGlassEffectShape, LiquidGlassConfig, LiquidGlassContainer;
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -118,20 +117,6 @@ class GlassCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    if (useNativeControls) {
-      return Center(
-        child: LiquidGlassContainer(
-          config: const LiquidGlassConfig(shape: CNGlassEffectShape.capsule, interactive: true),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: IconTheme.merge(
-              data: IconThemeData(color: theme.colorScheme.onSurface),
-              child: Row(mainAxisSize: MainAxisSize.min, children: children),
-            ),
-          ),
-        ),
-      );
-    }
     return Center(
       child: DecoratedBox(
         decoration: ShapeDecoration(

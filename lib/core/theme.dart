@@ -1,5 +1,4 @@
-import 'package:cupertino_native_better/cupertino_native_better.dart'
-    show CNGlassEffectShape, LiquidGlassConfig, LiquidGlassContainer, PlatformVersion;
+import 'package:cupertino_native_better/cupertino_native_better.dart' show PlatformVersion;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -91,11 +90,10 @@ bool get isLiquidGlass => debugLiquidGlass ?? (!kIsWeb && defaultTargetPlatform 
 @visibleForTesting
 bool? debugLiquidGlass;
 
-/// Whether the controls are UIKit's own (`native.dart`): iOS 26 and later.
+/// Whether the controls have the look of iOS 26 (`native.dart`).
 bool get useNativeControls => debugNativeControls ?? (isLiquidGlass && debugLiquidGlass == null);
 
-/// Tests set this to build the iOS 26 controls (their fallbacks: there's no
-/// UIKit in a test).
+/// Tests set this to build the iOS 26 controls.
 @visibleForTesting
 bool? debugNativeControls;
 
@@ -311,10 +309,19 @@ class _GlassBarIcon extends StatelessWidget {
   const _GlassBarIcon(this.icon);
 
   @override
-  Widget build(BuildContext context) => LiquidGlassContainer(
-        config: const LiquidGlassConfig(shape: CNGlassEffectShape.circle, interactive: true),
-        child: SizedBox.square(dimension: 40, child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurface)),
-      );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // The same glass as the capsule at the bar's other end (GlassCapsule).
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: CircleBorder(side: BorderSide(color: (dark ? Colors.white : Colors.black).withValues(alpha: dark ? 0.14 : 0.07))),
+        color: Colors.white.withValues(alpha: dark ? 0.08 : 0.55),
+        shadows: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.3 : 0.06), blurRadius: 12, offset: const Offset(0, 2))],
+      ),
+      child: SizedBox.square(dimension: 40, child: Icon(icon, size: 20, color: scheme.onSurface)),
+    );
+  }
 }
 
 /// Material's roles at the sizes of Apple's text styles (Body 17,

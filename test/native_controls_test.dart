@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:amud/core/adaptive.dart';
-import 'package:amud/core/glass.dart';
 import 'package:amud/core/l10n.dart';
 import 'package:amud/core/native.dart';
 import 'package:amud/core/providers.dart';
@@ -29,15 +28,15 @@ import 'package:amud/features/tehillim/tehillim_screen.dart';
 import 'package:amud/features/zmanim/custom_zman_editor.dart';
 import 'package:amud/features/zmanim/zmanim_screen.dart';
 import 'package:cupertino_native_better/cupertino_native_better.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hebcal/hebcal.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-// iOS 26's controls on phones. The test host draws the package's stand-ins
-// for UIKit's views; like them they can't be asked for an intrinsic size,
-// so these find a control where it can't be laid out, or that doesn't fit.
+// iOS 26's controls on phones.
 
 Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {double height = 900, UiLanguage lang = UiLanguage.en}) async {
   t.view.physicalSize = Size(width, height);
@@ -45,7 +44,6 @@ Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {do
   t.platformDispatcher.textScaleFactorTestValue = 1.3;
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-  _ignoreStandIns();
   late Storage storage;
   await t.runAsync(() async {
     final dir = await Directory.systemTemp.createTemp('native');
@@ -73,30 +71,19 @@ Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {do
   return c;
 }
 
-/// Two stand-ins aren't sized as UIKit's views are: a button with an icon
-/// and a label is a box as wide as it is high, and a segmented control
-/// enlarges its text twice. Their words running out of them say nothing
-/// about the page. Every other overflow counts.
-void _ignoreStandIns() {
-  final report = FlutterError.onError!;
-  FlutterError.onError = (d) {
-    final from = d.toString(minLevel: DiagnosticLevel.debug);
-    if (from.contains('overflowed') && RegExp(r'cupertino_native_better\S*/components/(button|segmented_control)\.dart').hasMatch(from)) return;
-    report(d);
-  };
-  addTearDown(() => FlutterError.onError = report);
-}
-
 Widget _opens(void Function(BuildContext, WidgetRef) open) => Scaffold(
       body: Consumer(builder: (context, ref, _) => Center(child: TextButton(onPressed: () => open(context, ref), child: const Text('open')))),
     );
 
-/// No Material control left on the page.
+/// No Material control left on the page, and no view of UIKit's in it: each
+/// one is composited apart from the page on every frame, and a page full of
+/// them stutters. (The tab bar is outside these pages.)
 void _onlyNative() {
   for (final type in [FilledButton, OutlinedButton, IconButton, Switch, Slider, SnackBar, AlertDialog, FloatingActionButton, TabBar, ActionChip, FilterChip, Checkbox]) {
     expect(find.byType(type), findsNothing, reason: '$type');
   }
   expect(find.byWidgetPredicate((w) => w is SegmentedButton || w is DropdownButton || w is PopupMenuButton || w is DropdownMenu), findsNothing);
+  expect(find.byWidgetPredicate((w) => w is UiKitView || w is LiquidGlassContainer || RegExp(r'^CN[A-Z]').hasMatch('${w.runtimeType}')), findsNothing);
 }
 
 final _iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
@@ -146,8 +133,6 @@ void main() {
     'Tehillim settings': (c, ref) => showTehillimSettings(c),
     'a report': (c, ref) => showNativeDialog<void>(
         context: c, builder: (_) => const TextReportDialog(text: 'ברוך', label: 'Shacharit', location: 'x')),
-    'a date': (c, ref) => showNativeDatePicker(
-        context: c, initialDate: DateTime(2026, 12, 18), firstDate: DateTime(1800), lastDate: DateTime(2200)),
   };
   for (final MapEntry(key: name, value: open) in modals.entries) {
     for (final (width, lang) in [(360.0, UiLanguage.en), (320.0, UiLanguage.yi)]) {
@@ -157,7 +142,7 @@ void main() {
         await t.pump();
         await t.pump(const Duration(milliseconds: 500));
         expect(t.takeException(), isNull);
-        expect(find.byType(LiquidGlassContainer), findsWidgets);
+        expect(find.byType(BackdropFilter), findsWidgets);
         _onlyNative();
         await t.pumpWidget(const SizedBox());
         await t.pump(const Duration(seconds: 20));
@@ -217,46 +202,82 @@ void main() {
     Widget page(List<(String, String)> options, String? selected) => Scaffold(
         body: ChoiceChips<String>(options: options, selected: selected, onChanged: (v) => picked = v));
     await _phone(t, 360, page([('a', 'Off'), ('b', 'On')], 'a'));
-    expect(find.byType(CNSegmentedControl), findsOneWidget);
+    expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
     await t.tap(find.text('On'));
+    await t.pumpAndSettle();
     expect(picked, 'b');
-    await _phone(t, 360, page([for (final l in ['a', 'b', 'c', 'd']) (l, 'A long label $l')], 'c'));
-    expect(t.widget<CNPopUpButton<int>>(find.byType(CNPopUpButton<int>)).value, 2);
+    final long = [for (final l in ['a', 'b', 'c', 'd']) (l, 'A long label $l')];
+    await _phone(t, 360, page(long, 'c'));
+    expect(find.text('A long label c'), findsOneWidget);
+    // UIKit's menu is asked for, and its choice comes back.
+    const channel = MethodChannel('cn_context_menu');
+    MethodCall? asked;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      asked = call;
+      return [3];
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    await t.tap(find.text('A long label c'));
+    await t.pumpAndSettle();
+    expect(asked?.method, 'show');
+    expect(picked, 'd');
     // None chosen: the menu says so rather than showing the first.
-    await _phone(t, 360, page([for (final l in ['a', 'b', 'c', 'd']) (l, 'A long label $l')], null));
-    final menu = t.widget<CNPopUpButton<int>>(find.byType(CNPopUpButton<int>));
-    expect(menu.value, -1);
-    expect((menu.items.first as CNPopUpButtonItem<int>).label, '—');
+    await _phone(t, 360, page(long, null));
+    expect(find.text('—'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
   testWidgets('the search field: what\'s typed is kept, and a search from elsewhere is shown', variant: _iOS, (t) async {
     final c = await _phone(t, 320, const Scaffold(body: PageSearchBar(page: 'x', hint: 'Search')));
-    expect(find.byType(CNSearchBar), findsOneWidget);
-    t.widget<CNSearchBar>(find.byType(CNSearchBar)).onChanged!('shema');
+    await t.enterText(find.byType(CupertinoSearchTextField), 'shema');
     await t.pump();
     expect(c.read(pageSearchProvider('x')), 'shema');
     c.read(pageSearchProvider('x').notifier).state = 'hallel';
     await t.pump();
     await t.pump();
     expect(find.text('hallel'), findsOneWidget);
+    await t.tap(find.byIcon(CupertinoIcons.xmark_circle_fill));
+    await t.pump();
+    expect(c.read(pageSearchProvider('x')), '');
     await t.pump(const Duration(seconds: 3));
   });
 
-  testWidgets("Home's search keeps the colours it's typed in, over what they were made for", variant: _iOS, (t) async {
+  testWidgets("Home's search is read over the sky and over the results, and keeps its keyboard", variant: _iOS, (t) async {
     final c = await _phone(t, 402, const HomeScreen());
-    CNSearchBar bar() => t.widget<CNSearchBar>(find.byType(CNSearchBar));
-    expect(bar().textColor, Colors.white);
-    final field = t.state(find.byType(CNSearchBar));
-    bar().onChanged!('hallel');
+    CupertinoSearchTextField bar() => t.widget(find.byType(CupertinoSearchTextField));
+    expect(bar().style!.color, Colors.white);
+    final field = t.state(find.byType(CupertinoSearchTextField));
+    await t.enterText(find.byType(CupertinoSearchTextField), 'hallel');
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(c.read(pageSearchProvider('home')), 'hallel');
-    expect(t.state(find.byType(CNSearchBar)), same(field), reason: 'the keyboard would go');
-    expect(bar().textColor, Colors.white);
-    expect(t.widget<GlassBackdrop>(find.byType(GlassBackdrop)).color!.computeLuminance(), lessThan(0.18));
+    expect(t.state(find.byType(CupertinoSearchTextField)), same(field), reason: 'the keyboard would go');
+    expect(bar().style!.color!.computeLuminance(), lessThan(0.18), reason: 'on the light page of results');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('a date: UIKit is asked for a day and answers with one, or with none', variant: _iOS, (t) async {
+    const channel = MethodChannel('amud/date_picker');
+    Map<Object?, Object?>? asked;
+    String? answer = '2026-03-08';
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      asked = call.arguments as Map<Object?, Object?>;
+      return answer;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    DateTime? got;
+    await _phone(t, 360, _opens((c, _) async => got = await showNativeDatePicker(
+        context: c, initialDate: DateTime(2026, 12, 18, 23, 30), firstDate: DateTime(1800), lastDate: DateTime(2200))));
+    await t.tap(find.text('open'));
+    await t.pump();
+    expect((asked!['day'], asked!['first'], asked!['last']), ('2026-12-18', '1800-01-01', '2200-01-01'));
+    expect(got, DateTime(2026, 3, 8));
+    answer = null;
+    await t.tap(find.text('open'));
+    await t.pump();
+    expect(got, isNull);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('elsewhere the controls are Material\'s', (t) async {
@@ -264,6 +285,6 @@ void main() {
     debugNativeControls = null;
     await _phone(t, 360, const AlertsScreen());
     expect(find.byType(FloatingActionButton), findsOneWidget);
-    expect(find.byType(CNButton), findsNothing);
+    expect(find.byType(CupertinoSwitch), findsNothing);
   });
 }

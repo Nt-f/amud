@@ -365,8 +365,6 @@ class _PageSearchBarState extends ConsumerState<PageSearchBar> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: NativeSearchField(
-          // UIKit's field keeps the colours it was made with.
-          key: ValueKey((widget.onSky, Theme.of(context).brightness)),
           text: ref.watch(pageSearchProvider(widget.page)),
           hint: widget.hint,
           onDark: widget.onSky,
