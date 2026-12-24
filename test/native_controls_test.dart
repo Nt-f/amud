@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:amud/core/adaptive.dart';
+import 'package:amud/core/glass.dart';
 import 'package:amud/core/l10n.dart';
 import 'package:amud/core/native.dart';
 import 'package:amud/core/providers.dart';
@@ -240,6 +241,22 @@ void main() {
     await t.pump();
     expect(find.text('hallel'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets("Home's search keeps the colours it's typed in, over what they were made for", variant: _iOS, (t) async {
+    final c = await _phone(t, 402, const HomeScreen());
+    CNSearchBar bar() => t.widget<CNSearchBar>(find.byType(CNSearchBar));
+    expect(bar().textColor, Colors.white);
+    final field = t.state(find.byType(CNSearchBar));
+    bar().onChanged!('hallel');
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(c.read(pageSearchProvider('home')), 'hallel');
+    expect(t.state(find.byType(CNSearchBar)), same(field), reason: 'the keyboard would go');
+    expect(bar().textColor, Colors.white);
+    expect(t.widget<GlassBackdrop>(find.byType(GlassBackdrop)).color!.computeLuminance(), lessThan(0.18));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 20));
   });
 
   testWidgets('elsewhere the controls are Material\'s', (t) async {

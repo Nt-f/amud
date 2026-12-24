@@ -55,7 +55,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final first = cards.where((c) => registry[c.type]?.visible?.call(ref, c) ?? true).firstOrNull;
     final sky = !editing && query.isEmpty && first?.type == 'hebrewDate';
     // The bars are over the sky until it has scrolled away under them.
-    final overSky = sky && _offset <= _sky;
+    // UIKit's field can't change colour while it's typed in, so what it was
+    // typed over stays behind it until the search is over.
+    final typing = useNativeControls && !editing && !query.isEmpty && first?.type == 'hebrewDate';
+    final overSky = (sky || typing) && _offset <= _sky;
     final behind = overSky ? ref.watch(homeSkyProvider).ground(dim: theme.brightness == Brightness.dark).$1 : theme.colorScheme.surface;
     final light = overSky || theme.brightness == Brightness.dark;
 

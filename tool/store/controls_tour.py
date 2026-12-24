@@ -20,21 +20,27 @@ device, out = sys.argv[1], os.path.abspath(sys.argv[2])
 here = os.path.dirname(os.path.abspath(__file__))
 flows = sorted(glob.glob(os.path.join(here, 'tour', '*.yaml')))
 if sys.argv[3:]:
-    flows = [f for f in flows if os.path.basename(f)[:-5] in sys.argv[3:]]
+    # extra/ is only run by name.
+    flows = [f for f in sorted(flows + glob.glob(os.path.join(here, 'tour', 'extra', '*.yaml'))) if os.path.basename(f)[:-5] in sys.argv[3:]]
 
 
 def simctl(*args):
     return subprocess.run(['xcrun', 'simctl', *args], capture_output=True, text=True)
 
 
-prefs = simctl('get_app_container', device, 'page.amud', 'group.page.amud').stdout.strip()
-if not prefs:
-    sys.exit('Amud is not installed on ' + device)
-prefs += '/Library/Preferences/group.page.amud'
+def find_prefs():
+    found = simctl('get_app_container', device, 'page.amud', 'group.page.amud').stdout.strip()
+    if not found:
+        sys.exit('Amud is not installed on ' + device)
+    return found + '/Library/Preferences/group.page.amud'
+
+
+prefs = find_prefs()
 
 
 class Server(BaseHTTPRequestHandler):
     def do_GET(self):
+        global prefs
         url = urlparse(self.path)
         body = 'ok'
         if url.path == '/open':
@@ -43,6 +49,12 @@ class Server(BaseHTTPRequestHandler):
             # openurl, it opens without iOS's "Open in Amud?" prompt.
             simctl('spawn', device, 'defaults', 'write', prefs, 'amudPendingRoute', '-string', parse_qs(url.query)['url'][0])
             simctl('launch', device, 'page.amud')
+        elif url.path == '/fresh':
+            # As a new user has it: no data, no permission asked for yet.
+            # AMUD_APP is the Runner.app to install.
+            simctl('uninstall', device, 'page.amud')
+            simctl('install', device, os.environ['AMUD_APP'])
+            prefs = find_prefs()
         elif url.path == '/pause':
             time.sleep(3)
         elif url.path == '/taken':

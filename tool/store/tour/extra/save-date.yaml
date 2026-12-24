@@ -1,0 +1,25 @@
+# A new user's first personal date, over and over: saving it asks for
+# notifications while the form and its keyboard go away.
+appId: page.amud
+---
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 7
+    commands:
+    - evalScript: ${output.n = output.n + 1}
+    - runScript: {file: fresh.js}
+    - runScript: {file: ../open.js, env: {URL: "amud:///personal-dates?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+    - waitForAnimationToEnd: {timeout: 15000}
+    - tapOn: {text: "Add personal date"}
+    - runScript: {file: ../pause.js}
+    - tapOn: {text: "Convert a civil date", optional: true}
+    - runScript: {file: ../pause.js}
+    - tapOn: {text: "Done", optional: true}
+    - runScript: {file: ../pause.js}
+    - tapOn: {text: "Name"}
+    - inputText: "Test"
+    - tapOn: {text: "Save"}
+    - runScript: {file: ../pause.js}
+    - tapOn: {text: "Allow", optional: true}
+    - runScript: {file: ../pause.js}
+    - takeScreenshot: "save-date-${output.n}"

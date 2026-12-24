@@ -139,6 +139,7 @@ jobs:
       - name: Tour
         env:
           SCREENS: ${{ inputs.screens }}
+          AMUD_APP: ${{ github.workspace }}/Runner.app
         run: python3 tool/store/controls_tour.py "$UDID" shots $SCREENS
       - if: always()
         uses: actions/upload-artifact@v4
