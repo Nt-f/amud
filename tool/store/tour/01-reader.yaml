@@ -1,7 +1,7 @@
-# url: amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "01-reader-1"
 - doubleTapOn: {point: "50%,62%"}
 - waitForAnimationToEnd: {timeout: 2500}

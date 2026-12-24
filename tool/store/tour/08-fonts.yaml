@@ -1,5 +1,5 @@
-# url: amud:///settings/fonts?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///settings/fonts?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "08-fonts-1"

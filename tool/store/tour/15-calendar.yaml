@@ -1,5 +1,5 @@
-# url: amud:///calendar?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///calendar?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "15-calendar-1"

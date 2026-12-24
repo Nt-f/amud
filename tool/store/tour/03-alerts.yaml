@@ -1,7 +1,7 @@
-# url: amud:///alerts?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///alerts?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "03-alerts-1"
 - tapOn: {text: "New alert", optional: true}
 - waitForAnimationToEnd: {timeout: 2500}

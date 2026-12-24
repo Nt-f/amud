@@ -1,7 +1,7 @@
-# url: amud:///meein-shalosh?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///meein-shalosh?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "14-meein-1"
 - tapOn: {point: "25%,22%"}
 - waitForAnimationToEnd: {timeout: 2500}

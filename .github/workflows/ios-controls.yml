@@ -1,13 +1,22 @@
 name: iOS controls
 
 # Pictures of the app's own screens on an iOS simulator with its menus,
-# sheets and dialogs open (tool/store/controls_tour.sh), to look at after a
+# sheets and dialogs open (tool/store/controls_tour.py), to look at after a
 # change to lib/core/native.dart or the package under it. Run by hand, or by
 # pushing a branch named ios-*. Nothing is published.
+#
+# Xcode's build takes the most time and rarely changes, so it's kept until
+# something under ios/ or a package does. A debug app runs its Dart from
+# flutter_assets/kernel_blob.bin, which is the same from any system: Linux
+# compiles it and it's put into the kept app.
 on:
   workflow_dispatch:
   push:
     branches: ['ios-*']
+
+concurrency:
+  group: ios-controls-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,11 +26,65 @@ env:
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
 
 jobs:
-  look:
+  dart:
+    runs-on: ubuntu-latest
+    outputs:
+      shell: ${{ steps.key.outputs.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: echo "shell=ios-shell-$FLUTTER_VERSION-${{ hashFiles('ios/**', 'pubspec.lock', 'pubspec.yaml') }}" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter build bundle --debug --dart-define=AMUD_STORE_SCENES=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dart
+          retention-days: 1
+          path: |
+            build/flutter_assets/kernel_blob.bin
+            build/flutter_assets/assets
+
+  shell:
+    needs: dart
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: kept
+        uses: actions/cache@v4
+        with:
+          path: shell.tar
+          key: ${{ needs.dart.outputs.shell }}
+          lookup-only: true
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: flutter pub get
+      # The watch app makes Flutter ask which simulator it's building for. A
+      # simulator's first start is heavy work, so not before it's needed.
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          udid=$(xcrun simctl create shell "iPhone 18 Pro")
+          xcrun simctl bootstatus "$udid" -b
+          flutter -d "$udid" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+          tar -cf shell.tar -C build/ios/iphonesimulator Runner.app
+
+  look:
+    needs: [dart, shell]
+    runs-on: xcode-27
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -30,11 +93,18 @@ jobs:
           - { name: dark-large-text, appearance: dark, size: extra-extra-extra-large }
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Simulator
+        run: |
+          udid=$(xcrun simctl create tour "iPhone 18 Pro")
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+      - uses: actions/cache/restore@v4
         with:
-          channel: stable
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          path: shell.tar
+          key: ${{ needs.dart.outputs.shell }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with: { name: dart, path: dart }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - name: Maestro
@@ -43,26 +113,22 @@ jobs:
           echo "$MAESTRO_SHA256  maestro.zip" | shasum -a 256 -c
           unzip -q maestro.zip -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - name: Simulator
+      - name: Install
         run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          found = [d for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"] == "iPhone 18 Pro"]
-          print(found[-1]["udid"] if found else "")')
-          if [ -z "$udid" ]; then udid=$(xcrun simctl create "iPhone 18 Pro" "iPhone 18 Pro"); fi
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-      - run: flutter pub get
-      - run: xcrun simctl bootstatus "$UDID" -b && flutter -d "$UDID" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
-      - name: Tour
-        run: |
+          tar -xf shell.tar
+          assets=Runner.app/Frameworks/App.framework/flutter_assets
+          test -f "$assets/kernel_blob.bin"
+          cp dart/kernel_blob.bin "$assets/"
+          cp -R dart/assets/. "$assets/assets/"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl ui "$UDID" appearance ${{ matrix.appearance }}
           xcrun simctl ui "$UDID" content_size ${{ matrix.size }}
-          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
-          bash tool/store/controls_tour.sh "$UDID" shots
+          xcrun simctl install "$UDID" Runner.app
+      - name: Tour
+        run: python3 tool/store/controls_tour.py "$UDID" shots
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: look-${{ matrix.name }}
           path: shots
+          if-no-files-found: error

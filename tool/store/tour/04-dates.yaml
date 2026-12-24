@@ -1,7 +1,7 @@
-# url: amud:///personal-dates?scene=book:ashkenaz;at:2027-02-08T09:41
 appId: page.amud
 ---
-- waitForAnimationToEnd: {timeout: 2500}
+- runScript: {file: open.js, env: {URL: "amud:///personal-dates?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "04-dates-1"
 - tapOn: {text: "Add personal date", optional: true}
 - waitForAnimationToEnd: {timeout: 2500}
@@ -14,7 +14,6 @@ appId: page.amud
 - takeScreenshot: "04-dates-4"
 - tapOn: {text: "Name", optional: true}
 - inputText: "Test"
-- hideKeyboard: {optional: true}
 - tapOn: {text: "Save", optional: true}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "04-dates-5"
