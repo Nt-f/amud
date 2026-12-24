@@ -14,6 +14,7 @@ const keyPoints = [
   ('Musaf', 'מוסף', r'mus+af'),
   ('Shemoneh Esrei', 'שמונה עשרה', r'^(?!post)(?:the )?amid|shemoneh esre|^magen avot|^magein avos'),
   ('Hallel', 'הלל', r'^hallel'),
+  ('Avinu Malkeinu', 'אבינו מלכנו', r'^avinu malk'),
   ('Tachanun', 'תחנון', r'ta(?:c)?h(?:a)?n(?:u)?n'),
   ('Torah reading', 'קריאת התורה', r'torah reading|reading of the torah|kriat ha.?torah|removing the torah'),
   ('Aleinu', 'עלינו', r'^al(?:e|i|ei)nu'),

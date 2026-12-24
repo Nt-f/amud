@@ -262,14 +262,16 @@
         "version": "The Metsudah siddur, 1981",
         "segs": [
           {"ref": "1", "kind": "prayer", "voice": "silent", "text": "<b>רְאֵה</b> בְעָנְיֵֽנוּ וְרִיבָה רִיבֵֽנוּ וּגְאָלֵֽנוּ מְהֵרָה לְמַֽעַן שְׁמֶֽךָ כִּי גּוֹאֵל חָזָק אָֽתָּה: בָּרוּךְ אַתָּה יְהֹוָה גּוֹאֵל יִשְׂרָאֵל:"},
-          {"ref": "2", "kind": "instruction", "when": "fastDay", "node": "amidah.anenu", "role": "chazzan", "amidah": "repetition", "minyan": true, "en": "On a public fast day the chazzan says \"Aneinu\" here (in his repetition).", "clean": "בתענית ציבור אומר כאן הש\"ץ <b>עֲנֵֽנוּ</b>", "text": "<small>(בתענית ציבור אומר כאן הש\"ץ <b>עֲנֵֽנוּ</b>)</small>"}
+          {"ref": "2", "kind": "instruction", "when": "fastDay", "node": "amidah.anenu", "role": "chazzan", "amidah": "repetition", "minyan": true, "en": "On a public fast day the chazzan says \"Aneinu\" here (in his repetition).", "clean": "בתענית ציבור אומר כאן הש\"ץ <b>עֲנֵֽנוּ</b>", "text": "<small>(בתענית ציבור אומר כאן הש\"ץ <b>עֲנֵֽנוּ</b>)</small>"},
+          {"ref": "3", "kind": "prayer", "when": "fastDay", "node": "amidah.anenu", "role": "chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "text": "<b>עֲנֵֽנוּ</b> יְהֹוָה עֲנֵֽנוּ בְּיוֹם צוֹם תַּעֲנִיתֵֽנוּ. כִּי בְצָרָה גְדוֹלָה אֲנָֽחְנוּ. אַל־תֵּֽפֶן אֶל־רִשְׁעֵֽנוּ וְאַל־תַּסְתֵּר פָּנֶֽיךָ מִמֶּֽנּוּ וְאַל־תִּתְעַלַּם מִתְּ֒חִנָּתֵֽנוּ. הֱיֵה נָא קָרוֹב לְשַׁוְעָתֵֽנוּ. יְהִי־נָא חַסְדְּ֒ךָ לְנַחֲמֵֽנוּ. טֶֽרֶם נִקְרָא אֵלֶֽיךָ עֲנֵֽנוּ. כַּדָּבָר שֶׁנֶּאֱמַר וְהָיָה טֶֽרֶם יִקְרָֽאוּ וַאֲנִי אֶעֱנֶה. עוֹד הֵם מְדַבְּ֒רִים וַאֲנִי אֶשְׁמָע. כִּי אַתָּה יְהֹוָה הָעוֹנֶה בְּעֵת צָרָה. פּוֹדֶה וּמַצִּיל בְּכָל־עֵת צָרָה וְצוּקָה: בָּרוּךְ אַתָּה יְהֹוָה הָעוֹנֶה בְּעֵת צָרָה:"}
         ]
       },
       "en": {
         "version": "Translation based on the Metsudah linear siddur, by Avrohom Davis, 1981",
         "segs": [
           {"ref": "1", "translates": ["1"], "text": "Look upon our affliction, and defend our cause: and redeem us speedily<sup class=\"footnote-marker\">28</sup><i class=\"footnote\">As an outgrowth of our penitence and our forgiveness we pray that we may be deemed worthy of Divine redemption.—<i>Kuzari</i></i> for the sake of Your Name; because You are a Mighty Redeemer. Blessed are You, Adonoy, Redeemer of Israel."},
-          {"ref": "2", "translates": ["2"], "text": "<i>(On Fast Days, the Chazzan says “Answer us” and concludes, “Blessed are ... Who responds at times of trouble.”)</i>"}
+          {"ref": "2", "translates": ["2"], "text": "<i>(On Fast Days, the Chazzan says “Answer us” and concludes, “Blessed are ... Who responds at times of trouble.”)</i>"},
+          {"ref": "3", "translates": ["3"], "text": "Answer us, Adonoy, answer us on the day of our fasting, for we are in great trouble. Do not regard our wickedness, do not conceal Your countenance from us, and do not be unmindful of our supplication. Please be near to our cry, let Your loving kindness console us. Even before we call unto You, answer us, as it is said: “And it shall come to pass that before they call I will answer; while they are yet speaking, I will hear.” For You, Adonoy, are the One Who answers in time of trouble, Who redeems and rescues in all times of trouble and distress. Blessed are You, Adonoy, Who responds at times of trouble."}
         ]
       }
     },

@@ -208,6 +208,20 @@ void main() {
     expect(key, containsAllInOrder(['Shemoneh Esrei', 'Tachanun', 'Aleinu']));
   });
 
+  for (final (book, node) in [('Siddur Ashkenaz', 'Weekday/Minchah'), ('Siddur Sefard', 'Weekday Mincha')]) {
+    for (final fast in [true, false]) {
+      testWidgets('$book Mincha: Avinu Malkeinu is ${fast ? '' : 'not '}in the bar on ${fast ? 'a fast' : 'an ordinary'} day', (t) async {
+        final bar = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false),
+            book: book, node: node, date: fast ? HDate(10, Months.tevet, 5787) : null);
+        if (fast) {
+          expect(bar, containsAllInOrder(['Shemoneh Esrei', 'Avinu Malkeinu', 'Tachanun', 'Aleinu']));
+        } else {
+          expect(bar, isNot(contains('Avinu Malkeinu')));
+        }
+      });
+    }
+  }
+
   testWidgets('Sefard Mincha: every unit in the bar', (t) async {
     final every = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.sections),
         book: 'Siddur Sefard', node: 'Weekday Mincha');

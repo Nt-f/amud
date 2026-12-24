@@ -24,6 +24,34 @@ void main() {
   setUpAll(initHebcal);
   final rules = jsonDecode(File('../../assets/rules/rules.json').readAsStringSync()) as Map<String, dynamic>;
 
+  // Not only "the chazzan says Aneinu here": its words, too.
+  test('wherever the chazzan says Aneinu in the repetition, its text is there', () {
+    var found = 0;
+    void leaves(Object? o) {
+      if (o is List) return o.forEach(leaves);
+      if (o is! Map) return;
+      final segs = o['path'] == null || o['he'] is! Map ? null : (o['he'] as Map)['segs'];
+      if (segs is List) {
+        final said = [
+          for (final s in segs.cast<Map>())
+            for (final part in (s['parts'] as List?)?.cast<Map>() ?? [s])
+              if (part['node'] == 'amidah.anenu' && part['amidah'] == 'repetition') part['kind'],
+        ];
+        if (said.isNotEmpty) {
+          found++;
+          expect(said, contains('prayer'), reason: '${o['path']}');
+        }
+      }
+      o.values.forEach(leaves);
+    }
+
+    for (final f in Directory('../../corpus/siddur').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.json'))) {
+      leaves(jsonDecode(f.readAsStringSync()));
+    }
+    // Shacharit and Mincha in each siddur.
+    expect(found, greaterThanOrEqualTo(8));
+  });
+
   for (final MapEntry(key: title, value: slug) in books.entries) {
     group(slug, () {
       late SchemaNode root;
