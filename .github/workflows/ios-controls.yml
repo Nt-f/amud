@@ -78,7 +78,13 @@ jobs:
         run: |
           udid=$(xcrun simctl create shell "iPhone 18 Pro")
           xcrun simctl bootstatus "$udid" -b
-          flutter -d "$udid" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+          # CocoaPods asks GitHub for files by the hundred, and is refused now
+          # and then; what it has by then is kept for the next try.
+          for wait in 60 120 0; do
+            flutter -d "$udid" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true && break
+            if [ $wait = 0 ]; then exit 1; fi
+            sleep $wait
+          done
           tar -cf shell.tar -C build/ios/iphonesimulator Runner.app
 
   look:
