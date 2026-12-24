@@ -1,0 +1,5 @@
+# url: amud:///calendar?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "15-calendar-1"

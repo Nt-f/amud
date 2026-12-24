@@ -22,6 +22,7 @@ import '../home/today.dart';
 import '../settings/font_gallery_screen.dart';
 import 'shnayim_mikra.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 String _day(BuildContext context, int aliyah) =>
     context.tr(const ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbat'][aliyah - 1]);
@@ -57,7 +58,7 @@ class ShnayimMikraTile extends ConsumerWidget {
         title: Text(context.tr('Shnayim Mikra')),
         subtitle: Text(subtitle ?? context.tr('No reading today')),
         isThreeLine: subtitle != null,
-        trailing: IconButton(
+        trailing: NativeIconButton(
           tooltip: context.tr('Your year'),
           icon: const Icon(Icons.grid_view),
           onPressed: () => context.push('/torah/shnayim-mikra/progress'),
@@ -152,7 +153,7 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
           onReader: _setReader,
           footer: Column(children: [
             const SizedBox(height: 8),
-            FilledButton.tonalIcon(
+            NativeButton.tonalIcon(
               icon: Icon(done(aliyah) ? Icons.check_circle : Icons.check_circle_outline),
               label: Text(done(aliyah) ? context.tr('Aliyah {n} done', {'n': aliyah}) : context.tr('Mark aliyah {n} done', {'n': aliyah})),
               onPressed: () {
@@ -182,13 +183,13 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(context.tr('Download failed. Check your connection and try again.'), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton(
+              NativeButton.filled(
                   onPressed: () {
                     ref.invalidate(chumashBookProvider);
                     ref.invalidate(shnayimMikraProvider(name));
                   },
                   child: Text(context.tr('Retry'))),
-              TextButton.icon(
+              NativeButton.textIcon(
                 icon: const Icon(Icons.open_in_new),
                 label: Text(context.tr('Open on Sefaria')),
                 onPressed: () => launchUrl(Uri.parse('https://www.sefaria.org/${sefariaRange(reading)}')),
@@ -198,7 +199,7 @@ class _ShnayimMikraScreenState extends ConsumerState<ShnayimMikraScreen> with Fo
         ),
       _ => Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const CircularProgressIndicator(),
+            const NativeSpinner(),
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -637,14 +638,14 @@ class _AliyahState extends ConsumerState<_Aliyah> {
     final rashiNote = switch (rashi) {
       AsyncLoading() => ListTile(
           dense: true,
-          leading: const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          leading: const SizedBox.square(dimension: 18, child: NativeSpinner()),
           title: Text(context.tr('Downloading Rashi from Sefaria, once. After this it works offline.')),
         ),
       AsyncError() => ListTile(
           dense: true,
           leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
           title: Text(context.tr('Download failed. Check your connection and try again.')),
-          trailing: TextButton(onPressed: () => ref.invalidate(rashiBookProvider(book)), child: Text(context.tr('Retry'))),
+          trailing: NativeButton.text(onPressed: () => ref.invalidate(rashiBookProvider(book)), child: Text(context.tr('Retry'))),
         ),
       _ => null,
     };
@@ -717,7 +718,7 @@ Widget _partHeading(BuildContext context, MikraPart p, TypeScale ts) {
 
 /// Shnayim Mikra's options. Its text style is the siddur's until "Same
 /// text style as the siddur" is turned off; then it has its own.
-Future<void> _showSettings(BuildContext context) => showModalBottomSheet<void>(
+Future<void> _showSettings(BuildContext context) => showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => const _Settings(),
@@ -735,7 +736,7 @@ class _Settings extends ConsumerWidget {
     final userFonts = ref.watch(fontsProvider);
     final theme = Theme.of(context);
     void own(ShnayimMikraSettings Function(ShnayimMikraSettings) f) => smn.update(f);
-    Widget toggle(String title, bool value, ValueChanged<bool> onChanged, {String? subtitle}) => SwitchListTile.adaptive(
+    Widget toggle(String title, bool value, ValueChanged<bool> onChanged, {String? subtitle}) => NativeSwitchTile(
         contentPadding: EdgeInsets.zero,
         title: Text(context.tr(title)),
         subtitle: subtitle == null ? null : Text(context.tr(subtitle)),
@@ -759,7 +760,7 @@ class _Settings extends ConsumerWidget {
           SheetLabel(context.tr('What to read')),
           Row(children: [
             Expanded(child: Text(context.tr('Choose what to show. Drag to reorder.'), style: theme.textTheme.bodySmall)),
-            TextButton(
+            NativeButton.text(
                 onPressed: () => own((x) => x.copyWith(order: MikraPart.values)),
                 child: Text(context.tr('Reset'))),
           ]),
@@ -778,10 +779,10 @@ class _Settings extends ConsumerWidget {
                 ListTile(
                   key: ValueKey(p),
                   contentPadding: EdgeInsets.zero,
-                  leading: Checkbox(
+                  leading: NativeCheck(
                     value: sm.shows(p),
                     // The verse itself is always there.
-                    onChanged: p == MikraPart.verse ? null : (v) => own((x) => x.withPart(p, v ?? false)),
+                    onChanged: p == MikraPart.verse ? null : (v) => own((x) => x.withPart(p, v)),
                   ),
                   title: Text(context.tr(_partLabel(p))),
                   subtitle: switch (p) {
@@ -811,7 +812,7 @@ class _Settings extends ConsumerWidget {
             Row(children: [
               const Icon(Icons.text_decrease, size: 18),
               Expanded(
-                child: Slider.adaptive(
+                child: NativeSlider(
                   value: style.textScale,
                   min: 0.7,
                   max: 2.2,
@@ -845,14 +846,12 @@ class _Settings extends ConsumerWidget {
                       ))),
             ),
             SheetLabel(context.tr('English font')),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final (family, label) in latinFontChoices)
-                ChoiceChip(
-                  label: Text(family == null ? context.tr(label) : label, style: TextStyle(fontFamily: family)),
-                  selected: style.latinFont == family,
-                  onSelected: (_) => own((x) => x.copyWith(latinFont: () => family)),
-                ),
-            ]),
+            ChoiceChips<String?>(
+              options: [for (final (family, label) in latinFontChoices) (family, family == null ? context.tr(label) : label)],
+              selected: style.latinFont,
+              styleOf: (family) => TextStyle(fontFamily: family),
+              onChanged: (family) => own((x) => x.copyWith(latinFont: () => family)),
+            ),
             toggle("Show te'amim (trop)", style.showTeamim, (v) => own((x) => x.copyWith(showTeamim: v))),
             toggle('Show nikud (vowels)', style.showNikud, (v) => own((x) => x.copyWith(showNikud: v))),
           ],
@@ -890,21 +889,16 @@ class _ModeMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(shnayimMikraSettingsProvider.select((x) => x.mode));
-    return PopupMenuButton<MikraMode>(
+    return NativeMenuButton(
       tooltip: context.tr('Read'),
-      icon: Icon(_modeIcon(mode)),
-      initialValue: mode,
-      onSelected: (m) => ref.read(shnayimMikraSettingsProvider.notifier).update((x) => x.copyWith(mode: m)),
-      itemBuilder: (context) => [
+      icon: _modeIcon(mode),
+      items: [
         for (final m in MikraMode.values)
-          CheckedPopupMenuItem(
-            value: m,
+          NativeMenuAction(
+            context.tr(_modeLabel(m)),
+            subtitle: context.tr(_modeHint(m)),
             checked: m == mode,
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.tr(_modeLabel(m))),
-              subtitle: Text(context.tr(_modeHint(m))),
-            ),
+            onSelected: () => ref.read(shnayimMikraSettingsProvider.notifier).update((x) => x.copyWith(mode: m)),
           ),
       ],
     );
@@ -947,7 +941,7 @@ class _OfflineStatus extends ConsumerWidget {
       leading: const Icon(Icons.download),
       title: Text(context.tr(d.busy ? 'Downloading… {n} of 5 books' : 'Download the Chumash for offline use', {'n': d.have.length})),
       subtitle: Text(context.tr(d.failed ? 'Download failed. Check your connection and try again.' : 'Downloads from Sefaria once, then works offline.')),
-      trailing: d.busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+      trailing: d.busy ? const SizedBox.square(dimension: 20, child: NativeSpinner()) : null,
       onTap: d.busy ? null : () => ref.read(chumashDownloadProvider.notifier).downloadAll().catchError((_) {}),
     );
   }
@@ -974,7 +968,7 @@ class _RashiOfflineStatus extends ConsumerWidget {
       leading: const Icon(Icons.download),
       title: Text(context.tr(d.busy ? 'Downloading Rashi… {n} of 5 books' : 'Download Rashi for offline use', {'n': d.have.length})),
       subtitle: Text(context.tr(d.failed ? 'Download failed. Check your connection and try again.' : 'Downloads from Sefaria once, then works offline.')),
-      trailing: d.busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+      trailing: d.busy ? const SizedBox.square(dimension: 20, child: NativeSpinner()) : null,
       onTap: d.busy ? null : () => ref.read(rashiDownloadProvider.notifier).downloadAll().catchError((_) {}),
     );
   }
@@ -1016,8 +1010,8 @@ class _ProgressState extends ConsumerState<ShnayimMikraProgressScreen> {
       appBar: GlassAppBar(
         title: Text(context.tr('Shnayim Mikra · {year}', {'year': heUi ? gematriya(year % 1000) : '$year'})),
         actions: [
-          IconButton(tooltip: context.tr('Previous'), icon: const Icon(Icons.chevron_left), onPressed: () => setState(() => _year = year - 1)),
-          IconButton(tooltip: context.tr('Next'), icon: const Icon(Icons.chevron_right), onPressed: () => setState(() => _year = year + 1)),
+          NativeIconButton(tooltip: context.tr('Previous'), icon: const Icon(Icons.chevron_left), onPressed: () => setState(() => _year = year - 1)),
+          NativeIconButton(tooltip: context.tr('Next'), icon: const Icon(Icons.chevron_right), onPressed: () => setState(() => _year = year + 1)),
         ],
       ),
       body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 4, 12, 32)), children: [
@@ -1030,7 +1024,7 @@ class _ProgressState extends ConsumerState<ShnayimMikraProgressScreen> {
                   {'done': aliyot, 'total': parshiyot.length * 7, 'whole': whole, 'parshiyot': parshiyot.length}),
                   style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
-              LinearProgressIndicator(value: parshiyot.isEmpty ? 0 : aliyot / (parshiyot.length * 7)),
+              NativeProgressBar(value: parshiyot.isEmpty ? 0 : aliyot / (parshiyot.length * 7)),
               const SizedBox(height: 6),
               Text(context.tr('Tap a square to check it off, or a parsha to read it.'), style: theme.textTheme.bodySmall),
             ]),
@@ -1152,7 +1146,7 @@ class ShnayimMikraLine extends ConsumerWidget {
               ]),
             ]),
           ),
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr(isDone(week.aliyah) ? 'Aliyah {n} done' : 'Mark aliyah {n} done', {'n': week.aliyah}),
             icon: Icon(isDone(week.aliyah) ? Icons.check_circle : Icons.check_circle_outline, color: c.primary),
             onPressed: () {

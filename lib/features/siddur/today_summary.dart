@@ -12,6 +12,7 @@ import '../../core/titles.dart';
 import '../home/cards/card_frame.dart';
 import '../home/today.dart';
 import 'day_guide_screen.dart';
+import '../../core/native.dart';
 
 enum ChangeKind { add, omit, info }
 
@@ -109,7 +110,7 @@ class TodayInSiddurCard extends ConsumerWidget {
     );
   }
 
-  Widget _guide(BuildContext context, ThemeData theme, String label, HDate day) => FilledButton.tonal(
+  Widget _guide(BuildContext context, ThemeData theme, String label, HDate day) => NativeButton.tonal(
         style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.surfaceContainerHigh, foregroundColor: theme.colorScheme.onSurface, padding: const EdgeInsets.symmetric(horizontal: 16)),
         onPressed: () => openDayGuide(context, day),

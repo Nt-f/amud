@@ -1,0 +1,27 @@
+# url: amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-1"
+- doubleTapOn: {point: "50%,62%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-2"
+- doubleTapOn: {point: "50%,62%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-3"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-4"
+- doubleTapOn: {point: "50%,62%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-5"
+- doubleTapOn: {point: "50%,62%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-6"
+- tapOn: {text: "Text settings", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-7"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "01-reader-8"

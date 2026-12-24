@@ -6,6 +6,7 @@ import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../home/today.dart';
 import '../learning/openscroll.dart';
+import '../../core/native.dart';
 
 /// A kind of sefer in the Torah tab. It opens at [page] of OpenScroll, and
 /// its day's learning is [schedule]'s.
@@ -44,7 +45,7 @@ class LearningSegmentsCard extends ConsumerWidget {
         ListTile(
           title: Text('OpenScroll', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           subtitle: Text(context.tr('Learn in the OpenScroll app or on the web')),
-          trailing: IconButton(
+          trailing: NativeIconButton(
             tooltip: context.tr('Continue where you left off'),
             icon: Icon(Icons.play_circle_outline, color: theme.colorScheme.primary),
             onPressed: () => openOpenScroll('continue'),

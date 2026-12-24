@@ -8,6 +8,7 @@ import '../../core/adaptive.dart';
 import '../../core/l10n.dart';
 import 'update_service.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
@@ -68,7 +69,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                if (u.checking) const SizedBox(width: 20, height: 20, child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
+                if (u.checking) const SizedBox(width: 20, height: 20, child: NativeSpinner()),
               ]),
               const SizedBox(height: 8),
               Text(context.tr('Installed: {v}', {'v': u.currentVersion.isEmpty ? '—' : u.currentVersion}), style: theme.textTheme.bodySmall),
@@ -81,30 +82,30 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
               if (info != null) ...[
                 const SizedBox(height: 16),
                 if (u.downloading != null) ...[
-                  LinearProgressIndicator(value: u.downloading! > 0 ? u.downloading : null),
+                  NativeProgressBar(value: u.downloading! > 0 ? u.downloading : null),
                   const SizedBox(height: 6),
                   Text(context.tr('Downloading… {p}%', {'p': '${(u.downloading! * 100).round()}'}), style: theme.textTheme.bodySmall),
                 ] else if (u.needsPermission) ...[
                   Text(context.tr('Allow Siddur to install apps, then come back here to finish the update.'),
                       style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 8),
-                  FilledButton.icon(
+                  NativeButton.filledIcon(
                     onPressed: n.downloadAndInstall,
                     icon: const Icon(Icons.settings),
                     label: Text(context.tr('Allow and install')),
                   ),
                 ] else if (info.downloadUrl != null)
-                  FilledButton.icon(
+                  NativeButton.filledIcon(
                     onPressed: installsInApp ? n.downloadAndInstall : () => _open(info.downloadUrl!),
                     icon: Icon(installsInApp ? Icons.system_update : Icons.download),
                     label: Text('${context.tr(installsInApp ? 'Update now' : 'Download')}${_size(info.downloadSize)}'),
                   ),
                 const SizedBox(height: 8),
                 Row(children: [
-                  TextButton(onPressed: () => _open(info.pageUrl), child: Text(context.tr('Release page'))),
+                  NativeButton.text(onPressed: () => _open(info.pageUrl), child: Text(context.tr('Release page'))),
                   const Spacer(),
                   if (u.skipped != info.version)
-                    TextButton(onPressed: () => n.skip(info.version), child: Text(context.tr('Skip this version'))),
+                    NativeButton.text(onPressed: () => n.skip(info.version), child: Text(context.tr('Skip this version'))),
                 ]),
                 Text(context.tr(_installHint()), style: theme.textTheme.bodySmall),
               ],
@@ -120,13 +121,13 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
           Card(child: Padding(padding: const EdgeInsets.all(16), child: ReleaseNotes(u.installedNotes!))),
         ],
         const SizedBox(height: 8),
-        SwitchListTile.adaptive(
+        NativeSwitchTile(
           title: Text(context.tr('Check for updates automatically')),
           subtitle: Text(context.tr('Once a day; you get a notification when a new version is out')),
           value: u.autoCheck,
           onChanged: n.setAutoCheck,
         ),
-        OutlinedButton.icon(
+        NativeButton.outlinedIcon(
           onPressed: u.checking ? null : n.check,
           icon: const Icon(Icons.refresh),
           label: Text(context.tr('Check now')),
@@ -162,7 +163,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
               Text(context.tr('Installed: {v}', {'v': u.currentVersion.isEmpty ? '—' : u.currentVersion}), style: theme.textTheme.bodySmall),
               if (u.playVersionCode != null) ...[
                 const SizedBox(height: 16),
-                FilledButton.icon(
+                NativeButton.filledIcon(
                   onPressed: n.updateFromPlay,
                   icon: const Icon(Icons.system_update),
                   label: Text(context.tr('Update now')),
@@ -212,8 +213,8 @@ class UpdateBanner extends ConsumerWidget {
                           : context.tr('Updated to {v}', {'v': updated!}),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
             ),
-            TextButton(onPressed: open, child: Text(context.tr(play != null || info != null ? 'Update' : "What's new"))),
-            IconButton(
+            NativeButton.text(onPressed: open, child: Text(context.tr(play != null || info != null ? 'Update' : "What's new"))),
+            NativeIconButton(
               tooltip: context.tr(play != null || info != null ? 'Skip this version' : 'Dismiss'),
               icon: const Icon(Icons.close, size: 18),
               onPressed: () => play != null

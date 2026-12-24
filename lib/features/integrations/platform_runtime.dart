@@ -25,6 +25,7 @@ import 'travel_location.dart';
 import 'watch_prayers.dart';
 import 'widget_snapshot.dart';
 import 'web_integrations.dart';
+import '../../core/native.dart';
 
 const integrationChannel = MethodChannel('amud/integrations');
 const widgetAppGroup = 'group.page.amud';
@@ -257,10 +258,10 @@ class _PlatformRuntimeState extends ConsumerState<PlatformRuntime>
           .currentContext;
       if (context == null || !context.mounted) return;
       var israel = saved.il;
-      final use = await showDialog<bool>(
+      final use = await showNativeDialog<bool>(
         context: context,
         builder: (c) => StatefulBuilder(
-          builder: (c, update) => AlertDialog(
+          builder: (c, update) => NativeDialog(
             title: Text(c.tr('Update zmanim for this location?')),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -268,7 +269,7 @@ class _PlatformRuntimeState extends ConsumerState<PlatformRuntime>
                 Text(
                   '${saved.name} → ${suggestion.latitude.toStringAsFixed(2)}, ${suggestion.longitude.toStringAsFixed(2)} · ${suggestion.tzid}',
                 ),
-                SwitchListTile.adaptive(
+                NativeSwitchTile(
                   title: Text(c.tr('Israel customs')),
                   value: israel,
                   onChanged: (v) => update(() => israel = v),
@@ -276,13 +277,14 @@ class _PlatformRuntimeState extends ConsumerState<PlatformRuntime>
               ],
             ),
             actions: [
-              TextButton(
+              NativeDialogAction(
+                c.tr('Keep saved location'),
                 onPressed: () => Navigator.pop(c, false),
-                child: Text(c.tr('Keep saved location')),
               ),
-              FilledButton(
+              NativeDialogAction(
+                c.tr('Use current location'),
+                primary: true,
                 onPressed: () => Navigator.pop(c, true),
-                child: Text(c.tr('Use current location')),
               ),
             ],
           ),

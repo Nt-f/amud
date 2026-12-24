@@ -14,6 +14,7 @@ import 'reader_screen.dart';
 import 'siddur_print.dart';
 import 'prayer_insights.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 void openDayGuide(BuildContext context, HDate date) =>
     Navigator.of(context).push(
@@ -72,9 +73,9 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
         ));
       }
       if (!mounted) return;
-      await showDialog<void>(
+      await showNativeDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => NativeDialog(
           title: Text(context.tr('Why today?')),
           content: SizedBox(
             width: 520,
@@ -124,21 +125,19 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
             ),
           ),
           actions: [
-            TextButton(
+            NativeDialogAction(
+              context.tr('Close'),
+              primary: true,
               onPressed: () => Navigator.pop(context),
-              child: Text(context.tr('Close')),
             ),
           ],
         ),
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.tr('Unable to load the explanation. Please try again.'),
-            ),
-          ),
+        showNotice(
+          context,
+          context.tr('Unable to load the explanation. Please try again.'),
         );
       }
     }
@@ -156,11 +155,11 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
       appBar: GlassAppBar(
         title: Text(context.tr('Siddur for a date')),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Choose date'),
             icon: const Icon(Icons.event),
             onPressed: () async {
-              final picked = await showDatePicker(
+              final picked = await showNativeDatePicker(
                 context: context,
                 initialDate: date.greg(),
                 firstDate: DateTime(1900),
@@ -183,7 +182,7 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
           Text(date.greg().toIso8601String().substring(0, 10)),
           Text('${day.il ? 'Israel' : 'Diaspora'} · ${day.labels.join(' · ')}'),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          NativeButton.filledIcon(
             onPressed: () => openSiddurPrint(context, date),
             icon: const Icon(Icons.print),
             label: Text(context.tr('Print siddur / Save PDF')),
@@ -210,7 +209,7 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
           ),
           Text(context.tr('Evening prayers belong to the next Hebrew date.')),
           plan.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(child: NativeSpinner()),
             error: (_, _) =>
                 Text(context.tr('Unable to load prayers. Please try again.')),
             data: (p) => p == null
@@ -234,7 +233,7 @@ class _DayGuideScreenState extends ConsumerState<DayGuideScreen> {
                               ListTile(
                                 title: Text(context.term(entry.node.en)),
                                 subtitle: Text(entry.book),
-                                trailing: IconButton(
+                                trailing: NativeIconButton(
                                   tooltip: context.tr('Why today?'),
                                   icon: const Icon(Icons.help_outline),
                                   onPressed: () => _sectionReason(

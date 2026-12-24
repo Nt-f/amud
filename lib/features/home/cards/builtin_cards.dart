@@ -31,6 +31,7 @@ import 'next_up_card.dart';
 import '../../torah/shnayim_mikra_screen.dart';
 import 'card_frame.dart';
 import 'day_sky_card.dart';
+import '../../../core/native.dart';
 
 void registerBuiltInCards(CardRegistry r) {
   r
@@ -415,12 +416,12 @@ class _CalendarCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => CardFrame(
         title: 'Calendar',
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          TextButton(
+          NativeButton.text(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: () => resetCalendar(ref),
             child: Text(context.tr('Today')),
           ),
-          IconButton(
+          NativeIconButton(
             visualDensity: VisualDensity.compact,
             tooltip: context.tr('Open'),
             icon: const Icon(Icons.open_in_full, size: 18),
@@ -456,19 +457,15 @@ Future<void> offerOmerReminder(BuildContext context, WidgetRef ref) async {
   final year = ref.read(todaySnapshotProvider).halachic.getFullYear();
   if (ref.read(settingsProvider).omerReminder || ref.read(omerReminderAskedProvider) == year) return;
   ref.read(omerReminderAskedProvider.notifier).mark(year);
-  final on = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      icon: const Icon(Icons.notifications_active_outlined),
-      title: Text(c.tr('Remind you to count?')),
-      content: Text(c.tr('A reminder at nightfall each night of the Omer, so no day is missed. Not on Shabbat or Yom Tov.')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.tr('Not now'))),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.tr('Turn on'))),
-      ],
-    ),
+  final on = await showAdaptiveConfirm(
+    context,
+    icon: Icons.notifications_active_outlined,
+    title: context.tr('Remind you to count?'),
+    message: context.tr('A reminder at nightfall each night of the Omer, so no day is missed. Not on Shabbat or Yom Tov.'),
+    cancel: 'Not now',
+    confirm: 'Turn on',
   );
-  if (on != true || !await ref.read(notificationBackendProvider).requestPermission()) return;
+  if (!on || !await ref.read(notificationBackendProvider).requestPermission()) return;
   ref.read(settingsProvider.notifier).update((x) => x.copyWith(omerReminder: true));
 }
 
@@ -507,7 +504,7 @@ class _OmerCard extends ConsumerWidget {
               ),
               Text('$day', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: on)),
               if (t.afterSunset)
-                IconButton(
+                NativeIconButton(
                     tooltip: context.tr(counted ? 'Counted tonight' : 'Mark Omer counted'),
                     icon: Icon(counted ? Icons.check_circle : Icons.check_circle_outline, color: on),
                     onPressed: counted ? null : () => ref.read(omerCountedProvider.notifier).mark(t.halachic.abs()))

@@ -23,6 +23,7 @@ import '../integrations/reader_device.dart';
 import '../siddur/siddur_providers.dart' show defaultBookProvider;
 import 'nav_tabs_screen.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -54,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
         large: true,
         title: Text(context.tr('Settings')),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr(allOpen ? 'Collapse all' : 'Expand all'),
             icon: Icon(allOpen ? Icons.unfold_less : Icons.unfold_more),
             onPressed: () => set((x) => x.copyWith(expandedSettings: allOpen ? const [] : _sections)),
@@ -323,7 +324,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               Text(context.tr('Warmth')),
               Expanded(
-                child: Slider.adaptive(
+                child: NativeSlider(
                   value: s.warmth,
                   divisions: 20,
                   label: s.warmth == 0 ? context.tr('Neutral') : '${(s.warmth * 100).round()}%',
@@ -558,26 +559,26 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
     var condition = 'true';
     var regex = false;
     var invert = false;
-    final result = await showDialog<Map<String, Object?>>(context: context, builder: (c) => StatefulBuilder(builder: (c, update) => AlertDialog(
+    final result = await showNativeDialog<Map<String, Object?>>(context: context, builder: (c) => StatefulBuilder(builder: (c, update) => NativeDialog(
       title: Text(context.tr('Build a rule')),
       content: SizedBox(width: 400, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: title, decoration: InputDecoration(labelText: context.tr('Section title'))),
-        SwitchListTile.adaptive(title: Text(context.tr('Match with a regular expression')), value: regex, onChanged: (v) => update(() => regex = v)),
-        DropdownButtonFormField<String>(initialValue: condition, items: [
-          const DropdownMenuItem(value: 'true', child: Text('Every day')),
+        NativeSwitchTile(title: Text(context.tr('Match with a regular expression')), value: regex, onChanged: (v) => update(() => regex = v)),
+        NativeDropdown<String>(value: condition, items: [
+          ('true', context.tr('Every day')),
           for (final variable in ['weekday', 'shabbat', 'yomTov', 'roshChodesh', 'chanukah', 'omer', 'minyan', 'mourner', 'tachanun'])
-            DropdownMenuItem(value: variable, child: Text(DayContext.variableDocs[variable]!)),
-        ], onChanged: (v) => condition = v!),
-        SwitchListTile.adaptive(title: Text(context.tr('Hide when this condition is true')), value: invert, onChanged: (v) => update(() => invert = v)),
+            (variable, DayContext.variableDocs[variable]!),
+        ], onChanged: (v) => update(() => condition = v)),
+        NativeSwitchTile(title: Text(context.tr('Hide when this condition is true')), value: invert, onChanged: (v) => update(() => invert = v)),
         TextField(controller: label, decoration: InputDecoration(labelText: context.tr('Explanation shown in the reader'))),
-      ]))), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.tr('Cancel'))),
-        FilledButton(onPressed: () {
+      ]))), actions: [NativeDialogAction(context.tr('Cancel'), onPressed: () => Navigator.pop(c)),
+        NativeDialogAction(context.tr('Add rule'), primary: true, onPressed: () {
           if (title.text.trim().isEmpty) return;
           final rule = <String, Object?>{'title': regex ? title.text.trim() : '^${RegExp.escape(title.text.trim())}\$',
             'when': invert ? '!($condition)' : condition, 'labelEn': label.text.trim()};
           try { SectionRule.fromJson(rule).condition; Navigator.pop(c, rule); }
-          catch (e) { ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text('$e'))); }
-        }, child: Text(context.tr('Add rule')))])));
+          catch (e) { showNotice(c, '$e'); }
+        })])));
     title.dispose(); label.dispose();
     if (result != null) _addRule(result);
   }
@@ -587,7 +588,7 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: GlassAppBar(title: Text(context.tr('Custom rules')), actions: [
-        TextButton(
+        NativeButton.text(
           onPressed: () {
             try {
               final list = (jsonDecode(_ctrl.text) as List).cast<Map>().map((m) => m.cast<String, Object?>()).toList();
@@ -596,7 +597,7 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
               }
               ref.read(customRulesProvider.notifier).set(list);
               setState(() => _error = null);
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Rules saved'))));
+              showNotice(context, context.tr('Rules saved'));
             } catch (e) {
               setState(() => _error = '$e');
             }
@@ -605,17 +606,17 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
         ),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        FilledButton.icon(onPressed: _buildRule, icon: const Icon(Icons.add), label: Text(context.tr('Build a rule'))),
+        NativeButton.filledIcon(onPressed: _buildRule, icon: const Icon(Icons.add), label: Text(context.tr('Build a rule'))),
         const SizedBox(height: 12),
         Text(context.tr('Custom presets'), style: theme.textTheme.titleSmall),
         Wrap(spacing: 8, children: [
-          ActionChip(label: Text(context.tr('Say Tachanun on Pesach Sheni')), onPressed: () => _addRule({
+          NativeChip(label: context.tr('Say Tachanun on Pesach Sheni'), onPressed: () => _addRule({
             'title': r'tachanun|supplication',
             'when': 'tachanun || (hMonth == 2 && hDay == 14 && weekday && (shacharit || mincha))',
             'labelEn': 'Tachanun on Pesach Sheni by my custom',
           })),
-          ActionChip(label: Text(context.tr('Skip Korbanot')), onPressed: () => _addRule({'title': r'korbanot|korbanos|sacrifices', 'when': 'false', 'labelEn': 'Skipped by my custom'})),
-          ActionChip(label: Text(context.tr('Omit Tachanun')), onPressed: () => _addRule({'title': r'tachanun|supplication', 'when': 'false', 'labelEn': 'Omitted by my custom'})),
+          NativeChip(label: context.tr('Skip Korbanot'), onPressed: () => _addRule({'title': r'korbanot|korbanos|sacrifices', 'when': 'false', 'labelEn': 'Skipped by my custom'})),
+          NativeChip(label: context.tr('Omit Tachanun'), onPressed: () => _addRule({'title': r'tachanun|supplication', 'when': 'false', 'labelEn': 'Omitted by my custom'})),
         ]),
         const SizedBox(height: 12),
         Text(

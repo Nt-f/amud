@@ -12,6 +12,7 @@ import 'alert_editor.dart';
 import 'alerts.dart';
 import '../../core/l10n.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class AlertsScreen extends ConsumerWidget {
   const AlertsScreen({super.key});
@@ -35,10 +36,10 @@ class AlertsScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: isLiquidGlass,
       appBar: GlassAppBar(title: Text(context.tr('Zman alerts'))),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: NativeFab(
         onPressed: () => showAlertEditor(context, ref),
-        icon: const Icon(Icons.add_alert),
-        label: Text(context.tr('New alert')),
+        icon: Icons.add_alert,
+        label: context.tr('New alert'),
       ),
       body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 96)), children: [
         if (!backend.firesWhenClosed)
@@ -59,7 +60,7 @@ class AlertsScreen extends ConsumerWidget {
             key: ValueKey(a.id),
             background: Container(color: theme.colorScheme.errorContainer),
             onDismissed: (_) => ref.read(alertsProvider.notifier).remove(a.id),
-            child: SwitchListTile.adaptive(
+            child: NativeSwitchTile(
               value: a.enabled,
               onChanged: (v) => ref.read(alertsProvider.notifier).upsert(a.copyWith(enabled: v)),
               title: Text(a.title),
@@ -68,7 +69,7 @@ class AlertsScreen extends ConsumerWidget {
                     {'n': a.offsetMinutes.abs(), 'zman': names.label(a.zmanKey)}),
                 if (a.when != 'true') context.tr('when {condition}', {'condition': a.when}),
               ].join(' · ')),
-              secondary: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => showAlertEditor(context, ref, existing: a)),
+              secondary: NativeIconButton(tooltip: context.tr('Edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => showAlertEditor(context, ref, existing: a)),
             ),
           ),
         if (plan.isNotEmpty) ...[
@@ -91,7 +92,7 @@ class AlertsScreen extends ConsumerWidget {
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: OutlinedButton.icon(
+          child: NativeButton.outlinedIcon(
             onPressed: () async {
               await backend.requestPermission(exact: s.exactAlarms);
               await backend.showNow('Zman alerts', 'Notifications are working.');
@@ -102,10 +103,10 @@ class AlertsScreen extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: OutlinedButton.icon(
+          child: NativeButton.outlinedIcon(
             onPressed: () async {
               final n = await ref.read(alertSchedulerProvider).reschedule();
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Scheduled {n} notifications', {'n': n}))));
+              if (context.mounted) showNotice(context, context.tr('Scheduled {n} notifications', {'n': n}));
             },
             icon: const Icon(Icons.sync),
             label: Text(context.tr('Reschedule now')),

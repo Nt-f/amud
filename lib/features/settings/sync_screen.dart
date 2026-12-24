@@ -11,6 +11,7 @@ import '../../core/sync/sync_codec.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/sync/sync_transport.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// Settings → Advanced → Sync between devices.
 class SyncScreen extends ConsumerStatefulWidget {
@@ -92,7 +93,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   }
 
   void _toast(String english) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr(english))));
+    if (mounted) showNotice(context, context.tr(english));
   }
 
   Future<void> _export() async {
@@ -148,7 +149,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         if (s.enabled) ...[
           AdaptiveSection(header: context.tr('Status'), children: [
             ListTile(
-              leading: s.busy || _working ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.sync),
+              leading: s.busy || _working ? const SizedBox(width: 24, height: 24, child: NativeSpinner()) : const Icon(Icons.sync),
               title: Text(s.busy ? context.tr('Syncing…') : context.tr('Sync now')),
               subtitle: Text(s.lastSynced == null
                   ? context.tr('Not synced yet')
@@ -166,7 +167,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                 title: Text(context.tr('Copy pairing code')),
                 onTap: () async {
                   await Clipboard.setData(ClipboardData(text: s.pairingCode ?? ''));
-                  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Copied'))));
+                  if (context.mounted) showNotice(context, context.tr('Copied'));
                 },
               ),
             ],
@@ -192,7 +193,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
               leading: const Icon(Icons.sync),
               title: Text(context.tr('Start syncing')),
               subtitle: Text(context.tr('Makes a pairing code to enter on your other devices')),
-              trailing: _working ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+              trailing: _working ? const SizedBox(width: 20, height: 20, child: NativeSpinner()) : null,
               onTap: _working ? null : _start,
             ),
           ]),

@@ -7,6 +7,7 @@ import '../../core/settings.dart';
 import '../zmanim/zman_catalog.dart';
 import 'alerts.dart';
 import '../../core/l10n.dart';
+import '../../core/native.dart';
 
 const _presets = <(String, String)>[
   ('Every day', 'true'),
@@ -20,7 +21,7 @@ const _presets = <(String, String)>[
 ];
 
 Future<void> showAlertEditor(BuildContext context, WidgetRef ref, {ZmanAlert? existing, String? zmanKey}) =>
-    showModalBottomSheet<void>(
+    showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -53,18 +54,17 @@ class _AlertEditorState extends ConsumerState<_AlertEditor> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(widget.existing == null ? 'New zman alert' : 'Edit alert', style: theme.textTheme.titleLarge),
+            Text(context.tr(widget.existing == null ? 'New zman alert' : 'Edit alert'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: zmanKey,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: context.tr('Zman')),
-              items: [for (final (k, n) in names.allKeys) DropdownMenuItem(value: k, child: Text(n, overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => setState(() => zmanKey = v!),
+            NativeDropdown<String>(
+              value: zmanKey,
+              label: context.tr('Zman'),
+              items: names.allKeys.toList(),
+              onChanged: (v) => setState(() => zmanKey = v),
             ),
             const SizedBox(height: 12),
-            Text(offset == 0 ? 'Notify at the zman' : 'Notify ${offset.abs()} min ${offset < 0 ? 'before' : 'after'}'),
-            Slider.adaptive(
+            Text(context.tr(offset == 0 ? 'Notify at the zman' : (offset < 0 ? 'Notify {n} min before' : 'Notify {n} min after'), {'n': offset.abs()})),
+            NativeSlider(
               value: offset.toDouble(),
               min: -120,
               max: 120,
@@ -72,31 +72,37 @@ class _AlertEditorState extends ConsumerState<_AlertEditor> {
               label: '$offset',
               onChanged: (v) => setState(() => offset = v.round()),
             ),
-            Wrap(spacing: 6, children: [
-              for (final m in const [-60, -30, -15, -10, -5, 0, 5, 10, 30])
-                ChoiceChip(label: Text(m == 0 ? 'At' : (m < 0 ? '${-m}m before' : '${m}m after')), selected: offset == m, onSelected: (_) => setState(() => offset = m)),
-            ]),
+            ChoiceChips<int>(
+              options: [
+                for (final m in const [-60, -30, -15, -10, -5, 0, 5, 10, 30])
+                  (m, context.tr(m == 0 ? 'At the zman' : (m < 0 ? '{n} min before' : '{n} min after'), {'n': m.abs()})),
+              ],
+              selected: offset,
+              runSpacing: 0,
+              onChanged: (m) => setState(() => offset = m),
+            ),
             const SizedBox(height: 12),
             TextField(controller: _title, decoration: InputDecoration(labelText: context.tr('Title'), hintText: names.name(zmanKey))),
             const SizedBox(height: 12),
-            const SheetLabel('Only on'),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final (label, expr) in _presets)
-                ChoiceChip(label: Text(label), selected: _when.text == expr, onSelected: (_) => setState(() => _when.text = expr)),
-            ]),
+            SheetLabel(context.tr('Only on')),
+            ChoiceChips<String>(
+              options: [for (final (label, expr) in _presets) (expr, context.tr(label))],
+              selected: _when.text,
+              onChanged: (expr) => setState(() => _when.text = expr),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _when,
               style: const TextStyle(fontFamily: 'monospace'),
               decoration: InputDecoration(
-                labelText: 'Condition (advanced)',
+                labelText: context.tr('Condition (advanced)'),
                 helperText: 'e.g. !shabbat && (roshChodesh || dow in [1, 4])',
                 errorText: _whenError,
               ),
               onChanged: (_) => setState(() => _whenError = null),
             ),
             const SizedBox(height: 16),
-            FilledButton(
+            NativeButton.filled(
               onPressed: () async {
                 try {
                   Condition.parse(_when.text.trim().isEmpty ? 'true' : _when.text.trim());

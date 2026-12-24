@@ -339,9 +339,34 @@ void main() {
       c.read(focusModeProvider.notifier).state = true;
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      // The text keeps its place; the bars slide away above it.
-      expect(t.getRect(first).top, before);
+      // The bars slide away, and the text takes their room.
+      final barsRoom = before - t.getRect(first).top;
+      expect(barsRoom, greaterThan(40));
+      expect(t.getRect(first).top, lessThan(40));
       expect(t.getRect(find.byType(GlassBars)).bottom, lessThanOrEqualTo(0));
+      c.read(focusModeProvider.notifier).state = false;
+      await t.pumpAndSettle();
+      expect(t.getRect(first).top, before);
+    });
+
+    testWidgets('further on, the line being read stays where it is as the bars go and come back', (t) async {
+      final c = await _phone(t, 360, 1.3, _ny(2026, 12, 18, 10), const HachamaReader(), height: 480);
+      await t.drag(find.byType(ListView), const Offset(0, -500));
+      await t.pumpAndSettle();
+      final lines = find.descendant(of: find.byType(ListView), matching: find.byType(Text));
+      final line = lines.evaluate().map((e) => e.widget).firstWhere((w) => t.getRect(find.byWidget(w)).top > 200) as Text;
+      expect(t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels, greaterThan(100));
+      final at = t.getRect(find.text(line.data!)).top;
+      c.read(focusModeProvider.notifier).state = true;
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 80));
+      expect(t.getRect(find.text(line.data!)).top, moreOrLessEquals(at, epsilon: 0.5));
+      await t.pumpAndSettle();
+      expect(t.getRect(find.text(line.data!)).top, moreOrLessEquals(at, epsilon: 0.5));
+      c.read(focusModeProvider.notifier).state = false;
+      await t.pumpAndSettle();
+      expect(t.getRect(find.text(line.data!)).top, moreOrLessEquals(at, epsilon: 0.5));
+      expect(t.takeException(), isNull);
     });
 
     testWidgets("Me'ein Shalosh: the bar stays, glass over the text", (t) async {

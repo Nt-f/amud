@@ -13,6 +13,7 @@ import 'prayer_catalog.dart';
 import 'reader_screen.dart';
 import 'siddur_providers.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// A siddur of the prayers for holidays and seasons (Hoshanot, Lulav,
 /// Selichot, Chanukah candles…), gathered from the bundled siddurim: the
@@ -36,7 +37,7 @@ class SeasonsScreen extends ConsumerWidget {
       appBar: GlassAppBar(
         title: Text(context.tr('Holidays & Seasons')),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Date'),
             icon: Badge(isLabelVisible: picked != null, child: const Icon(Icons.event)),
             onPressed: () => pickReaderDate(context, ref, date),

@@ -12,6 +12,7 @@ import 'tehillim_data.dart';
 import 'tehillim_progress.dart';
 import 'tehillim_reader.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// Sefer Tehillim: today's portions, all chapters, selections for special
 /// needs, Psalm 119 by name, and search.
@@ -26,14 +27,14 @@ class TehillimScreen extends ConsumerWidget {
         appBar: GlassAppBar(
           title: Text(context.tr('Tehillim')),
           actions: [
-            IconButton(tooltip: context.tr('Text settings'), icon: const Icon(Icons.text_fields), onPressed: () => showTehillimSettings(context)),
+            NativeIconButton(tooltip: context.tr('Text settings'), icon: const Icon(Icons.text_fields), onPressed: () => showTehillimSettings(context)),
           ],
-          bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-            Tab(text: context.tr('Today')),
-            Tab(text: context.tr('Chapters')),
-            Tab(text: context.tr('Lists')),
-            Tab(text: context.tr('By name')),
-            Tab(text: context.tr('Search')),
+          bottom: NativeTabBar(scrollable: true, tabs: [
+            context.tr('Today'),
+            context.tr('Chapters'),
+            context.tr('Lists'),
+            context.tr('By name'),
+            context.tr('Search'),
           ]),
         ),
         body: const TabBarView(children: [_TodayTab(), _ChaptersTab(), _ListsTab(), _NameTab(), _SearchTab()]),
@@ -92,7 +93,7 @@ class _TodayTab extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(context.tr('Your progress through Sefer Tehillim'), style: theme.textTheme.titleSmall),
             const SizedBox(height: 10),
-            LinearProgressIndicator(value: progress.read.length / 150, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+            NativeProgressBar(value: progress.read.length / 150, minHeight: 8, borderRadius: BorderRadius.circular(4)),
             const SizedBox(height: 6),
             Text(
               context.tr('{n} of 150 chapters read this cycle', {'n': progress.read.length}) +
@@ -102,19 +103,19 @@ class _TodayTab extends ConsumerWidget {
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
               if (progress.lastChapter != null)
-                FilledButton.icon(
+                NativeButton.filledIcon(
                   onPressed: () => context.push(tehillimReadPath(chapterPortion(progress.lastChapter!))),
                   icon: const Icon(Icons.bookmark_outline),
                   label: Text(context.tr('Continue at Psalm {n}', {'n': progress.lastChapter})),
                 ),
               if (nextUnread != null && nextUnread != progress.lastChapter)
-                FilledButton.tonalIcon(
+                NativeButton.tonalIcon(
                   onPressed: () => context.push(tehillimReadPath(chapterPortion(nextUnread))),
                   icon: const Icon(Icons.skip_next),
                   label: Text(context.tr('Next unread: Psalm {n}', {'n': nextUnread})),
                 ),
               if (progress.read.isNotEmpty)
-                TextButton(
+                NativeButton.text(
                   onPressed: () async {
                     if (await showAdaptiveConfirm(context,
                         title: context.tr('Start a new cycle?'), message: context.tr('Clears the chapters marked as read.'))) {
@@ -224,24 +225,17 @@ class _ListsTab extends ConsumerWidget {
         PortionTile(
           portion: l,
           icon: Icons.bookmark_outline,
-          trailing: PopupMenuButton<String>(
-            onSelected: (v) async {
-              if (v == 'edit') {
-                final p = await _editList(context, l);
-                if (p != null) ref.read(tehillimProgressProvider.notifier).saveList(p, replacing: l);
-              } else {
-                ref.read(tehillimProgressProvider.notifier).deleteList(l);
-              }
-            },
-            itemBuilder: (c) => [
-              PopupMenuItem(value: 'edit', child: Text(context.tr('Edit'))),
-              PopupMenuItem(value: 'delete', child: Text(context.tr('Remove'))),
-            ],
-          ),
+          trailing: NativeMenuButton(items: [
+            NativeMenuAction(context.tr('Edit'), onSelected: () async {
+              final p = await _editList(context, l);
+              if (p != null) ref.read(tehillimProgressProvider.notifier).saveList(p, replacing: l);
+            }),
+            NativeMenuAction(context.tr('Remove'), destructive: true, onSelected: () => ref.read(tehillimProgressProvider.notifier).deleteList(l)),
+          ]),
         ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: OutlinedButton.icon(
+        child: NativeButton.outlinedIcon(
           onPressed: () async {
             final p = await _editList(context, null);
             if (p != null) ref.read(tehillimProgressProvider.notifier).saveList(p);
@@ -259,12 +253,12 @@ class _ListsTab extends ConsumerWidget {
         PortionTile(
           portion: o,
           icon: Icons.volunteer_activism_outlined,
-          trailing: IconButton(
+          trailing: NativeIconButton(
             tooltip: context.tr('Copy to my lists'),
             icon: const Icon(Icons.copy_all_outlined),
             onPressed: () {
               ref.read(tehillimProgressProvider.notifier).saveList(Portion(o.titleEn, o.titleHe, o.passages));
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Copied to my lists'))));
+              showNotice(context, context.tr('Copied to my lists'));
             },
           ),
         ),
@@ -276,10 +270,10 @@ Future<Portion?> _editList(BuildContext context, Portion? existing) async {
   final name = TextEditingController(text: existing?.titleEn ?? '');
   final chapters = TextEditingController(text: existing?.passages.join(', ') ?? '');
   String? error;
-  return showDialog<Portion>(
+  return showNativeDialog<Portion>(
     context: context,
     builder: (c) => StatefulBuilder(
-      builder: (c, setState) => AlertDialog(
+      builder: (c, setState) => NativeDialog(
         title: Text(c.tr(existing == null ? 'New list' : 'Edit')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: name, decoration: InputDecoration(labelText: c.tr('Name'))),
@@ -289,8 +283,10 @@ Future<Portion?> _editList(BuildContext context, Portion? existing) async {
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(MaterialLocalizations.of(c).cancelButtonLabel)),
-          FilledButton(
+          NativeDialogAction(MaterialLocalizations.of(c).cancelButtonLabel, onPressed: () => Navigator.pop(c)),
+          NativeDialogAction(
+            c.tr('Save'),
+            primary: true,
             onPressed: () {
               try {
                 final ps = Portion.decode(chapters.text.replaceAll(' ', '').replaceAll('–', '-'));
@@ -301,7 +297,6 @@ Future<Portion?> _editList(BuildContext context, Portion? existing) async {
                 setState(() => error = c.tr('Use chapter numbers 1–150, e.g. 20, 6, 119:1-8'));
               }
             },
-            child: Text(c.tr('Save')),
           ),
         ],
       ),
@@ -347,7 +342,7 @@ class _NameTabState extends ConsumerState<_NameTab> {
         decoration: InputDecoration(labelText: context.tr('Hebrew name'), hintText: 'משה בן שרה'),
         onChanged: (_) => setState(() {}),
       ),
-      SwitchListTile.adaptive(
+      NativeSwitchTile(
         contentPadding: EdgeInsets.zero,
         title: Text(context.tr('Add נשמה (in memory)')),
         value: _neshamah,
@@ -362,16 +357,16 @@ class _NameTabState extends ConsumerState<_NameTab> {
             ),
         ]),
         const SizedBox(height: 12),
-        FilledButton.icon(
+        NativeButton.filledIcon(
           onPressed: () => context.push(tehillimReadPath(portion)),
           icon: const Icon(Icons.menu_book),
           label: Text(context.tr('Read {n} stanzas', {'n': portion.passages.length})),
         ),
         const SizedBox(height: 4),
-        TextButton.icon(
+        NativeButton.textIcon(
           onPressed: () {
             ref.read(tehillimProgressProvider.notifier).saveList(portion);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Copied to my lists'))));
+            showNotice(context, context.tr('Copied to my lists'));
           },
           icon: const Icon(Icons.bookmark_add_outlined),
           label: Text(context.tr('Save to my lists')),
@@ -413,10 +408,12 @@ class _SearchTabState extends ConsumerState<_SearchTab> {
     return Column(children: [
       Padding(
         padding: const EdgeInsets.all(16),
-        child: TextField(
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('Search Hebrew or English')),
-          onChanged: (v) => setState(() => _q = v),
-        ),
+        child: useNativeControls
+            ? NativeSearchField(text: _q, hint: context.tr('Search Hebrew or English'), onChanged: (v) => setState(() => _q = v))
+            : TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: context.tr('Search Hebrew or English')),
+                onChanged: (v) => setState(() => _q = v),
+              ),
       ),
       Expanded(
         child: data.when(

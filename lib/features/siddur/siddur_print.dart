@@ -15,6 +15,7 @@ import 'today_plan.dart';
 import 'prayer_insights.dart';
 import 'reader_choices.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 void openSiddurPrint(BuildContext context, HDate date) =>
     Navigator.of(context).push(
@@ -301,7 +302,7 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
             onTap: busy
                 ? null
                 : () async {
-                    final picked = await showDatePicker(
+                    final picked = await showNativeDatePicker(
                       context: context,
                       initialDate: date.greg(),
                       firstDate: DateTime(1900),
@@ -321,19 +322,19 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
             ),
           ),
           Text(context.tr('Evening prayers belong to the next Hebrew date.')),
-          CheckboxListTile(
+          NativeCheckTile(
             title: Text(context.tr('Hebrew')),
             value: hebrew,
-            onChanged: busy ? null : (v) => setState(() => hebrew = v!),
+            onChanged: busy ? null : (v) => setState(() => hebrew = v),
           ),
-          CheckboxListTile(
+          NativeCheckTile(
             title: Text(context.tr('Translation')),
             value: translation,
-            onChanged: busy ? null : (v) => setState(() => translation = v!),
+            onChanged: busy ? null : (v) => setState(() => translation = v),
           ),
           plan.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => TextButton(
+            loading: () => const Center(child: NativeSpinner()),
+            error: (_, _) => NativeButton.text(
               onPressed: () => ref.invalidate(todayPlanProvider(date.abs())),
               child: Text(context.tr('Unable to load prayers. Tap to retry.')),
             ),
@@ -348,20 +349,20 @@ class _SiddurPrintScreenState extends ConsumerState<SiddurPrintScreen> {
                           ),
                         ),
                       for (final service in p.services)
-                        CheckboxListTile(
+                        NativeCheckTile(
                           title: Text(context.term(service.en)),
                           value: selected.contains(service.key),
                           onChanged: busy
                               ? null
                               : (v) => setState(() {
-                                  if (v!) {
+                                  if (v) {
                                     selected.add(service.key);
                                   } else {
                                     selected.remove(service.key);
                                   }
                                 }),
                         ),
-                      FilledButton.icon(
+                      NativeButton.filledIcon(
                         onPressed:
                             busy ||
                                 (!hebrew && !translation) ||

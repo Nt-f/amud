@@ -15,6 +15,7 @@ import '../torah/shnayim_mikra.dart';
 import '../voice/offline_voice.dart';
 import '../voice/voice_model.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// Everything the app keeps for offline use in one place: what's built in,
 /// what's downloaded and the room it takes, a button to download the texts
@@ -74,19 +75,13 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
     await _checkVoice();
   }
 
-  Future<bool> _confirm(String title, String size) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.tr('Remove {name}?', {'name': title})),
-          content: Text(context.tr('This frees {size}. You can download it again later.', {'size': size})),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.tr('Cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.tr('Remove'))),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _confirm(String title, String size) => showAdaptiveConfirm(
+        context,
+        title: context.tr('Remove {name}?', {'name': title}),
+        message: context.tr('This frees {size}. You can download it again later.', {'size': size}),
+        confirm: 'Remove',
+        destructive: true,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +148,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           if (allTexts > 0 && !chumash.busy && !rashi.busy)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: FilledButton.icon(
+              child: NativeButton.filledIcon(
                 icon: const Icon(Icons.download_for_offline_outlined),
                 label: Text(context.tr('Download all texts · ≈ {size}', {'size': formatBytes(allTexts)})),
                 onPressed: () async {
@@ -169,7 +164,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             leading: Icon(_voiceReady ? Icons.offline_pin : Icons.mic_none, color: _voiceReady ? theme.colorScheme.primary : null),
             title: Text(context.tr('Voice model')),
             subtitle: _voiceProgress != null
-                ? LinearProgressIndicator(value: _voiceProgress)
+                ? NativeProgressBar(value: _voiceProgress)
                 : Text(_voiceReady
                     ? context.tr('Downloaded · {size}', {'size': formatBytes(_voiceBytes)})
                     : _voiceBytes > 0
@@ -181,7 +176,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             trailing: _voiceProgress != null
                 ? null
                 : _voiceReady
-                    ? IconButton(
+                    ? NativeIconButton(
                         tooltip: context.tr('Remove'),
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
@@ -191,7 +186,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                           }
                         },
                       )
-                    : IconButton(tooltip: context.tr('Download'), icon: const Icon(Icons.download), onPressed: _downloadVoice),
+                    : NativeIconButton(tooltip: context.tr('Download'), icon: const Icon(Icons.download), onPressed: _downloadVoice),
           ),
         ]),
         if (fonts.isNotEmpty)
@@ -207,7 +202,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                 // A font that's in use stays, so the text doesn't change.
                 trailing: inUse.contains(f.family)
                     ? null
-                    : IconButton(
+                    : NativeIconButton(
                         tooltip: context.tr('Remove'),
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
@@ -227,7 +222,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
               leading: const Icon(Icons.widgets_outlined),
               title: Text(context.tr('Last results of {n} cards', {'n': cards.length})),
               subtitle: Text('${formatBytes(cardBytes)} · ${context.tr('Shown when a card is offline')}'),
-              trailing: TextButton(
+              trailing: NativeButton.text(
                 onPressed: () async {
                   for (final k in cards) {
                     await storage.deleteJson(k);
@@ -270,12 +265,12 @@ class _FiveBooksTile extends StatelessWidget {
                   ? '${context.tr('Downloaded · {size}', {'size': formatBytes(state.bytes)})}${all ? '' : ' · ${context.tr('{n} of 5 books', {'n': state.have.length})}'}'
                   : '$detail ${context.tr('Downloads from Sefaria once, then works offline.')}'),
       trailing: state.busy
-          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const SizedBox.square(dimension: 20, child: NativeSpinner())
           : Row(mainAxisSize: MainAxisSize.min, children: [
               if (!all)
-                IconButton(tooltip: context.tr('Download'), icon: const Icon(Icons.download), onPressed: () => download().catchError((_) {})),
+                NativeIconButton(tooltip: context.tr('Download'), icon: const Icon(Icons.download), onPressed: () => download().catchError((_) {})),
               if (state.bytes > 0)
-                IconButton(
+                NativeIconButton(
                   tooltip: context.tr('Remove'),
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {

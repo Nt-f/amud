@@ -1,0 +1,15 @@
+# url: amud:///alerts?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "03-alerts-1"
+- tapOn: {text: "New alert", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "03-alerts-2"
+- tapOn: {text: "Zman, .*", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "03-alerts-3"
+- tapOn: {point: "50%,8%"}
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "03-alerts-4"

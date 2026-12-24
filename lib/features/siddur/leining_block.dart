@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../core/typeset/ornaments.dart';
 import '../torah/shnayim_mikra.dart';
 import 'book_kind.dart';
+import '../../core/native.dart';
 
 /// Today's Torah reading, worked out for the day and service by the engine
 /// (a `leining` dynamic item): the parsha and what is read from it, from the
@@ -97,12 +98,12 @@ class LeiningBlock extends ConsumerWidget {
             dense: true,
             leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
             title: Text(context.tr('Download failed. Check your connection and try again.')),
-            trailing: TextButton(onPressed: () => ref.invalidate(chumashBookProvider(book)), child: Text(context.tr('Retry'))),
+            trailing: NativeButton.text(onPressed: () => ref.invalidate(chumashBookProvider(book)), child: Text(context.tr('Retry'))),
           ),
         _ => Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(children: [
-              const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox.square(dimension: 18, child: NativeSpinner()),
               const SizedBox(width: 12),
               Expanded(child: Text(context.tr('Downloading the Chumash from Sefaria, once. After this it works offline.'), style: theme.textTheme.bodySmall)),
             ]),

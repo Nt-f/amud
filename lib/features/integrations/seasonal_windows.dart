@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../alerts/alerts.dart';
 import '../home/card_registry.dart';
 import '../home/cards/card_frame.dart';
+import '../../core/native.dart';
 
 ({DateTime start, DateTime end}) levanaWindow(HDate date, bool threeDays) {
   final molad = Molad(date.getFullYear(), date.getMonth());
@@ -191,7 +192,7 @@ void registerSeasonalCards(CardRegistry registry) {
       defaults: const {'onlyWhenOpen': true},
       visible: (ref, cfg) => !cfg.setting<bool>('onlyWhenOpen', true) || levanaStatusOf(ref).phase != LevanaPhase.closed,
       shownWhen: (cfg) => cfg.setting<bool>('onlyWhenOpen', true) ? 'While open, or opening by Motzei Shabbat' : null,
-      editor: (c, ref, cfg, onChanged) => SwitchListTile.adaptive(
+      editor: (c, ref, cfg, onChanged) => NativeSwitchTile(
         contentPadding: EdgeInsets.zero,
         title: Text(c.tr('While open, or opening by Motzei Shabbat')),
         subtitle: Text(c.tr('Otherwise always shown, with the next window')),

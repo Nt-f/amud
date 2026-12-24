@@ -312,6 +312,42 @@ void main() {
     expect(top, lessThan(bars.bottom + 80));
   });
 
+  testWidgets('on iOS 26 focus mode gives the text the bars\' room, at the start and after a jump', (t) async {
+    debugLiquidGlass = true;
+    addTearDown(() => debugLiquidGlass = null);
+    await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false));
+    await t.pump();
+    final c = ProviderScope.containerOf(t.element(find.byType(ReaderFrame)));
+    final list = find.byType(ScrollablePositionedList);
+    Future<void> focus(bool on) async {
+      c.read(focusModeProvider.notifier).state = on;
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    final first = find.descendant(of: list, matching: find.byType(Text)).first;
+    final top = t.getRect(first).top;
+    await focus(true);
+    expect(t.getRect(first).top, lessThan(top - 40));
+    expect(t.getRect(first).top, lessThan(40));
+    await focus(false);
+    expect(t.getRect(first).top, moreOrLessEquals(top, epsilon: 0.5));
+
+    // After a jump the line under the bars stays put both ways.
+    await t.tap(find.descendant(of: find.byType(ReaderJumpBar), matching: find.widgetWithText(ChoiceChip, 'Shema')));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    final heading = find.descendant(of: list, matching: find.text('Blessings of the Shema', findRichText: true));
+    final at = t.getRect(heading).top;
+    await focus(true);
+    expect(t.getRect(heading).top, moreOrLessEquals(at, epsilon: 0.5));
+    await focus(false);
+    expect(t.getRect(heading).top, moreOrLessEquals(at, epsilon: 0.5));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('elsewhere the bars sit above the text', (t) async {
     await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false));
     final bars = t.getRect(find.ancestor(of: find.byType(ReaderJumpBar), matching: find.byType(Column)).first);

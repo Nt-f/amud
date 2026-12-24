@@ -6,6 +6,7 @@ import '../../core/l10n.dart';
 import '../../core/fonts.dart';
 import '../../core/settings.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 // No sample writes a Name of God (see previewText).
 const _samples = [
@@ -58,10 +59,10 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
 
     return Scaffold(
       appBar: GlassAppBar(title: Text(context.tr('Hebrew fonts'))),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: NativeFab(
         onPressed: _upload,
-        icon: const Icon(Icons.upload_file),
-        label: Text(context.tr('Upload font')),
+        icon: Icons.upload_file,
+        label: context.tr('Upload font'),
       ),
       body: CustomScrollView(slivers: [
         SliverToBoxAdapter(
@@ -73,17 +74,14 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
                 onChanged: (v) => setState(() => _query = v),
               ),
               const SizedBox(height: 12),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                for (final (label, text) in _samples)
-                  ChoiceChip(
-                    label: Text(context.tr(label)),
-                    selected: _custom.text.trim().isEmpty && _sample == text,
-                    onSelected: (_) => setState(() {
-                      _custom.clear();
-                      _sample = text;
-                    }),
-                  ),
-              ]),
+              ChoiceChips<String>(
+                options: [for (final (label, text) in _samples) (text, context.tr(label))],
+                selected: _custom.text.trim().isEmpty ? _sample : null,
+                onChanged: (text) => setState(() {
+                  _custom.clear();
+                  _sample = text;
+                }),
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _custom,
@@ -94,10 +92,27 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
               Row(children: [
                 const Icon(Icons.format_size, size: 18),
                 Expanded(
-                  child: Slider.adaptive(value: _size, min: 16, max: 48, onChanged: (v) => setState(() => _size = v)),
+                  child: NativeSlider(value: _size, min: 16, max: 48, onChanged: (v) => setState(() => _size = v)),
                 ),
               ]),
-              SizedBox(
+              if (useNativeControls) ...[
+                NativeSwitchTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.tr("With te'amim")),
+                  value: _tropOnly,
+                  onChanged: (v) => setState(() => _tropOnly = v),
+                ),
+                ChoiceChips<FontCategory?>(
+                  options: [
+                    (null, context.tr('All ({n})', {'n': all.length})),
+                    for (final c in FontCategory.values)
+                      if (all.any((f) => f.category == c)) (c, context.tr(c.label)),
+                  ],
+                  selected: _category,
+                  onChanged: (c) => setState(() => _category = c),
+                ),
+              ] else
+                SizedBox(
                 height: 40,
                 child: ListView(scrollDirection: Axis.horizontal, children: [
                   Padding(
@@ -169,7 +184,7 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
     if (f.remote) {
       await ref.read(remoteFontsProvider.notifier).save(f);
       if (ref.read(remoteFontsProvider)[f.family] != FontLoadState.ready) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr("Couldn't download {font}", {'font': f.label}))));
+        if (mounted) showNotice(context, context.tr("Couldn't download {font}", {'font': f.label}));
         return;
       }
     }
@@ -188,7 +203,7 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
       final added = await ref.read(fontsProvider.notifier).pickAndImport();
       if (added.isNotEmpty) _choose(added.last.family);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) showNotice(context, '$e');
     }
   }
 }
@@ -246,12 +261,12 @@ class _FontCardState extends ConsumerState<_FontCard> {
           Icon(Icons.cloud_off, size: 18, color: theme.colorScheme.error),
           const SizedBox(width: 8),
           Expanded(child: Text(context.tr('Couldn\'t load preview'))),
-          TextButton(
+          NativeButton.text(
             onPressed: () => ref.read(remoteFontsProvider.notifier).ensure(f),
             child: Text(context.tr('Retry')),
           ),
         ]),
-      _ => SizedBox(height: widget.size * 1.6, child: const Center(child: LinearProgressIndicator())),
+      _ => SizedBox(height: widget.size * 1.6, child: const Center(child: NativeProgressBar())),
     };
 
     return Card(
@@ -276,7 +291,7 @@ class _FontCardState extends ConsumerState<_FontCard> {
               ),
               if (widget.selected) Icon(Icons.check_circle, color: theme.colorScheme.primary),
               if (widget.onDelete != null)
-                IconButton(tooltip: context.tr('Remove'), icon: const Icon(Icons.delete_outline), onPressed: widget.onDelete),
+                NativeIconButton(tooltip: context.tr('Remove'), icon: const Icon(Icons.delete_outline), onPressed: widget.onDelete),
             ]),
             const SizedBox(height: 6),
             Padding(padding: const EdgeInsets.only(right: 8), child: preview),

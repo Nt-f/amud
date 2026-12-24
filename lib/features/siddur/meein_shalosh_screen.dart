@@ -11,6 +11,7 @@ import '../../core/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
+import '../../core/native.dart';
 
 /// The three foods Me'ein Shalosh covers, in the order they're combined.
 enum _Food { grain, wine, fruit }
@@ -164,9 +165,9 @@ class _MeeinShaloshScreenState extends ConsumerState<MeeinShaloshScreen> {
                           if (_ate.isNotEmpty)
                             isLiquidGlass
                                 ? GlassCapsule(children: [
-                                    IconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
+                                    NativeIconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
                                   ])
-                                : IconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
+                                : NativeIconButton(tooltip: context.tr('Show all'), icon: const Icon(Icons.restart_alt), onPressed: () => setState(_ate.clear)),
                           if (isLiquidGlass && _ate.isNotEmpty) const SizedBox(width: 8),
                         ],
                       ),

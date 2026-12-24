@@ -7,6 +7,7 @@ import '../../core/l10n.dart';
 import 'shiurim_data.dart';
 import 'shiurim_settings.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 const _flOz = 29.5735295625;
 
@@ -44,7 +45,7 @@ String formatRuling(BuildContext context, double value, String unit) => switch (
 String _name(BuildContext context, String en, String he) => context.uiLanguage == UiLanguage.en ? en : he;
 
 /// Shows where a figure comes from.
-void showSource(BuildContext context, String title, String source) => showModalBottomSheet<void>(
+void showSource(BuildContext context, String title, String source) => showNativeSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -80,27 +81,27 @@ class _ShiurimScreenState extends ConsumerState<ShiurimScreen> {
       appBar: GlassAppBar(
         title: Text(context.tr('Shiurim')),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Where these come from'),
             icon: const Icon(Icons.menu_book_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShiurimSourcesScreen())),
           ),
-          IconButton(tooltip: context.tr('Settings'), icon: const Icon(Icons.tune), onPressed: () => _showSettings(context)),
+          NativeIconButton(tooltip: context.tr('Settings'), icon: const Icon(Icons.tune), onPressed: () => _showSettings(context)),
         ],
       ),
       body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 8, 12, 32)), children: [
-        SegmentedButton<bool>(
-          segments: [
-            ButtonSegment(value: false, label: Text(context.tr('Common shiurim')), icon: const Icon(Icons.star_outline)),
-            ButtonSegment(value: true, label: Text(context.tr('Converter')), icon: const Icon(Icons.swap_horiz)),
+        ChoiceBar<bool>(
+          options: [
+            (false, context.tr('Common shiurim'), Icons.star_outline),
+            (true, context.tr('Converter'), Icons.swap_horiz),
           ],
-          selected: {_converter},
-          onSelectionChanged: (v) => setState(() => _converter = v.first),
+          selected: _converter,
+          onChanged: (v) => setState(() => _converter = v),
         ),
         const SizedBox(height: 8),
-        ActionChip(
-          avatar: const Icon(Icons.person_outline, size: 18),
-          label: Text(context.tr('Following {name}', {'name': _name(context, followed.en, followed.he)})),
+        NativeChip(
+          icon: Icons.person_outline,
+          label: context.tr('Following {name}', {'name': _name(context, followed.en, followed.he)}),
           onPressed: () => _showSettings(context),
         ),
         const SizedBox(height: 4),
@@ -208,7 +209,7 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
     final timed = [from, to].where((u) => u.opinions != null).firstOrNull;
 
     String unitName(ShiurUnit u) => u.biblical ? _name(context, u.en, u.he) : context.tr(u.en);
-    DropdownMenuItem<String> item(ShiurUnit u) => DropdownMenuItem(value: u.id, child: Text(unitName(u), overflow: TextOverflow.ellipsis));
+    (String, String) item(ShiurUnit u) => (u.id, unitName(u));
     String money(double grams) =>
         s.silverPerGram == null ? '' : ' · ≈ ${s.currency}${formatAmount(grams * s.silverPerGram!)}';
     String show(double v) {
@@ -217,10 +218,7 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        for (final x in measures)
-          ChoiceChip(label: Text(_name(context, x.en, x.he)), selected: x == m, onSelected: (_) => _pick(x)),
-      ]),
+      ChoiceChips(options: [for (final x in measures) (x, _name(context, x.en, x.he))], selected: m, onChanged: _pick),
       const SizedBox(height: 12),
       TextField(
         controller: _amount,
@@ -232,16 +230,16 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
       const SizedBox(height: 12),
       Row(children: [
         Expanded(
-          child: DropdownButtonFormField<String>(
+          child: NativeDropdown<String>(
             key: ValueKey('from-${m.id}-$_from'),
-            initialValue: _from,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: context.tr('From'), border: const OutlineInputBorder()),
+            value: _from,
+            label: context.tr('From'),
+            outlined: true,
             items: [for (final u in m.units) item(u)],
-            onChanged: (v) => setState(() => _from = v!),
+            onChanged: (v) => setState(() => _from = v),
           ),
         ),
-        IconButton(
+        NativeIconButton(
           tooltip: context.tr('Swap'),
           icon: const Icon(Icons.swap_horiz),
           onPressed: () => setState(() {
@@ -251,13 +249,13 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
           }),
         ),
         Expanded(
-          child: DropdownButtonFormField<String>(
+          child: NativeDropdown<String>(
             key: ValueKey('to-${m.id}-$_to'),
-            initialValue: _to,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: context.tr('To'), border: const OutlineInputBorder()),
+            value: _to,
+            label: context.tr('To'),
+            outlined: true,
             items: [for (final u in m.units) item(u)],
-            onChanged: (v) => setState(() => _to = v!),
+            onChanged: (v) => setState(() => _to = v),
           ),
         ),
       ]),
@@ -293,7 +291,7 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
               if (o.stringent != null)
                 context.tr('stringently {value}', {'value': formatAmount(convert(m, amount, from, to, opinion: Opinion(o.id, o.en, o.he, o.stringent!, source: '')))}),
             ].join(' · ')),
-            trailing: IconButton(
+            trailing: NativeIconButton(
               tooltip: context.tr('Source'),
               icon: const Icon(Icons.info_outline, size: 18),
               onPressed: () => showSource(context, _name(context, o.en, o.he), o.source),
@@ -308,7 +306,7 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
                 color: o.id == unitOpinions[timed.id] ? theme.colorScheme.primary : null),
             title: Text(_name(context, o.en, o.he)),
             subtitle: Text(show(result(null, {...unitOpinions, timed.id: o.id}))),
-            trailing: IconButton(
+            trailing: NativeIconButton(
               tooltip: context.tr('Source'),
               icon: const Icon(Icons.info_outline, size: 18),
               onPressed: () => showSource(context, _name(context, o.en, o.he), o.source),
@@ -324,7 +322,7 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
   }
 }
 
-Future<void> _showSettings(BuildContext context) => showModalBottomSheet<void>(
+Future<void> _showSettings(BuildContext context) => showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -343,10 +341,7 @@ class _ShiurimSettingsSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Text(title, style: theme.textTheme.titleSmall)),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final o in options)
-                ChoiceChip(label: Text(_name(context, o.en, o.he)), selected: o.id == value, onSelected: (_) => set(o.id)),
-            ]),
+            ChoiceChips<String>(options: [for (final o in options) (o.id, _name(context, o.en, o.he))], selected: value, onChanged: set),
           ],
         );
     return SafeArea(

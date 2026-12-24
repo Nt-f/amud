@@ -9,6 +9,7 @@ import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// A tab the navigation bar can show: its id in [AppSettings.navTabs], its
 /// icons (Material outlined and selected, Cupertino) and label.
@@ -172,7 +173,7 @@ class NavTabsScreen extends ConsumerWidget {
       appBar: GlassAppBar(
         title: Text(context.tr('Navigation bar')),
         actions: [
-          TextButton(
+          NativeButton.text(
             onPressed: () => ref.read(settingsProvider.notifier).update((x) => x.copyWith(
                   navTabs: const AppSettings().navTabs,
                   navLabels: const AppSettings().navLabels,
@@ -182,7 +183,7 @@ class NavTabsScreen extends ConsumerWidget {
         ],
       ),
       body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.only(bottom: 32)), children: [
-        SwitchListTile.adaptive(
+        NativeSwitchTile(
           title: Text(context.tr('Show labels')),
           subtitle: Text(context.tr('Turn off for a bar of icons only')),
           value: s.navLabels,

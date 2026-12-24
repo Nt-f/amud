@@ -1,0 +1,9 @@
+# url: amud:///?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "13-home-1"
+- tapOn: {text: "Search.*", optional: true}
+- inputText: "hallel"
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "13-home-2"

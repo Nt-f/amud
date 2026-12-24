@@ -1,0 +1,8 @@
+# url: amud:///meein-shalosh?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "14-meein-1"
+- tapOn: {point: "25%,22%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "14-meein-2"

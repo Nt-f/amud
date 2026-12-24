@@ -62,7 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) => GoRouter(
       navigatorKey: _rootKey,
       // Tells the glass tab bar when a sheet or dialog covers it: UIKit
       // draws it above Flutter, so it steps aside.
-      observers: [if (isLiquidGlass) CNTabBarRouteObserver(), ..._sheetObservers()],
+      observers: _sheetObservers(),
       // The app opens on the first tab of the bar. A launch link opens over
       // it after the first frame (see openFromOutside), so back and the tab
       // bar lead somewhere.
@@ -451,7 +451,8 @@ class AdaptiveShell extends ConsumerWidget {
 /// One per navigator: counts the sheets and dialogs open over the glass tab
 /// bar (iOS 26), which UIKit would otherwise draw on top of them. Most
 /// sheets open on their tab's navigator, under the bar.
-List<NavigatorObserver> _sheetObservers() => [if (isLiquidGlass) _SheetObserver()];
+/// The package's own observer tells every other UIKit control the same.
+List<NavigatorObserver> _sheetObservers() => [if (isLiquidGlass) ...[CNTabBarRouteObserver(), _SheetObserver()]];
 
 class _SheetObserver extends NavigatorObserver {
   static final open = ValueNotifier(0);

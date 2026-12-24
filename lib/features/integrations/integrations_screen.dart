@@ -12,6 +12,7 @@ import 'prayer_links.dart';
 import 'shortcut_preferences.dart';
 import 'web_integrations.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class IntegrationsScreen extends ConsumerStatefulWidget {
   const IntegrationsScreen({super.key});
@@ -68,7 +69,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
             ),
           ),
           for (final prayer in prayerShortcuts.entries)
-            CheckboxListTile(
+            NativeCheckTile(
               title: Text(prayer.value),
               value: selected.contains(prayer.key),
               onChanged: (v) => ref
@@ -97,9 +98,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
                     });
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text('$e')));
+                      showNotice(context, '$e');
                     }
                   }
                 },
@@ -129,9 +128,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
                   ClipboardData(text: sharePrayerLink(prayer.key).toString()),
                 );
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('Link copied'))),
-                  );
+                  showNotice(context, context.tr('Link copied'));
                 }
               },
             ),
@@ -155,7 +152,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
                 'Web push sends your subscription and reminder schedule to this Amud server so reminders can arrive while the app is closed. Reopen the app regularly to renew the schedule.',
               ),
             ),
-            SwitchListTile.adaptive(
+            NativeSwitchTile(
               title: Text(context.tr('Reminders while the web app is closed')),
               value: _push,
               subtitle: !_available
@@ -197,7 +194,7 @@ class _IntegrationsScreenState extends ConsumerState<IntegrationsScreen> {
                 _error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            TextButton(
+            NativeButton.text(
               onPressed: () => context.push('/alerts'),
               child: Text(context.tr('Manage reminders')),
             ),

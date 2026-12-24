@@ -7,9 +7,10 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import 'zman_catalog.dart';
 import '../../core/l10n.dart';
+import '../../core/native.dart';
 
 Future<void> showCustomZmanEditor(BuildContext context, WidgetRef ref, {CustomZman? existing}) =>
-    showModalBottomSheet<void>(
+    showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -74,19 +75,19 @@ class _CustomZmanEditorState extends ConsumerState<_CustomZmanEditor> {
             const SizedBox(height: 12),
             ...switch (kind) {
               CustomZmanKind.offset => [
-                  DropdownButtonFormField<String>(
-                    initialValue: baseKey,
-                    decoration: InputDecoration(labelText: context.tr('Relative to')),
-                    items: [for (final d in builtInZmanim) DropdownMenuItem(value: d.key, child: Text(names.label(d.key)))],
-                    onChanged: (v) => setState(() => baseKey = v!),
+                  NativeDropdown<String>(
+                    value: baseKey,
+                    label: context.tr('Relative to'),
+                    items: [for (final d in builtInZmanim) (d.key, names.label(d.key))],
+                    onChanged: (v) => setState(() => baseKey = v),
                   ),
                   Text(context.tr(minutes < 0 ? 'Minutes: {n} (before)' : 'Minutes: {n} (after)', {'n': minutes.toStringAsFixed(1)})),
-                  Slider.adaptive(value: minutes, min: -180, max: 180, divisions: 720, onChanged: (v) => setState(() => minutes = v)),
+                  NativeSlider(value: minutes, min: -180, max: 180, divisions: 720, onChanged: (v) => setState(() => minutes = v)),
                 ],
               CustomZmanKind.degrees => [
                   Text(context.tr('Sun {deg}° below the horizon', {'deg': value.toStringAsFixed(2)})),
-                  Slider.adaptive(value: value.clamp(-2, 26), min: -2, max: 26, divisions: 1120, onChanged: (v) => setState(() => value = v)),
-                  SwitchListTile.adaptive(
+                  NativeSlider(value: value.clamp(-2, 26), min: -2, max: 26, divisions: 1120, onChanged: (v) => setState(() => value = v)),
+                  NativeSwitchTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(rising ? context.tr('Morning (before sunrise)') : context.tr('Evening (after sunset)')),
                     value: rising,
@@ -95,24 +96,24 @@ class _CustomZmanEditorState extends ConsumerState<_CustomZmanEditor> {
                 ],
               CustomZmanKind.shaahZmanit => [
                   Text(context.tr('{n} shaot zmaniyot into the day', {'n': value.toStringAsFixed(2)})),
-                  Slider.adaptive(value: value.clamp(0, 12), min: 0, max: 12, divisions: 48, onChanged: (v) => setState(() => value = v)),
-                  DropdownButtonFormField<String>(
-                    initialValue: system,
-                    decoration: InputDecoration(labelText: context.tr('Day defined by')),
+                  NativeSlider(value: value.clamp(0, 12), min: 0, max: 12, divisions: 48, onChanged: (v) => setState(() => value = v)),
+                  NativeDropdown<String>(
+                    value: system,
+                    label: context.tr('Day defined by'),
                     items: [
-                      DropdownMenuItem(value: 'gra', child: Text(context.tr('GRA (sunrise–sunset)'))),
-                      DropdownMenuItem(value: 'mga', child: Text(context.tr('MGA (72 min)'))),
-                      DropdownMenuItem(value: 'deg16_1', child: Text(context.tr('16.1° dawn–nightfall'))),
-                      DropdownMenuItem(value: 'baalHatanya', child: Text(context.tr('Baal HaTanya (1.583°)'))),
+                      ('gra', context.tr('GRA (sunrise–sunset)')),
+                      ('mga', context.tr('MGA (72 min)')),
+                      ('deg16_1', context.tr('16.1° dawn–nightfall')),
+                      ('baalHatanya', context.tr('Baal HaTanya (1.583°)')),
                     ],
-                    onChanged: (v) => setState(() => system = v!),
+                    onChanged: (v) => setState(() => system = v),
                   ),
                 ],
             },
             const SizedBox(height: 8),
             Text(context.tr('Today: {time}', {'time': formatTime(preview, loc, hour12: hour12, seconds: true)}), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 16),
-            FilledButton(
+            NativeButton.filled(
               onPressed: () {
                 ref.read(customZmanimProvider.notifier).upsert(draft);
                 Navigator.pop(context);

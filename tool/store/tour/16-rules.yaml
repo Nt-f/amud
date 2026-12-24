@@ -1,0 +1,8 @@
+# url: amud:///settings/rules?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "16-rules-1"
+- tapOn: {text: "Build a rule", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "16-rules-2"

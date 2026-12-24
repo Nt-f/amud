@@ -46,6 +46,7 @@ import 'today_plan.dart';
 import 'day_guide_screen.dart';
 import 'tefillin_mark.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// [night]: read after sunset on today's date, so Birkat HaMazon is the
 /// night's (see [ResolveOptions.night]).
@@ -384,7 +385,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
           onPressed: () async {
             final link = Uri.https('amud.page', '/app/read/${widget.book}', {'node': widget.nodeId});
             await Clipboard.setData(ClipboardData(text: link.toString()));
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Link copied'))));
+            if (context.mounted) showNotice(context, context.tr('Link copied'));
           },
         ),
         BarTool(
@@ -1059,7 +1060,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
 
 /// Lets the user read the siddur as of another day.
 Future<void> pickReaderDate(BuildContext context, WidgetRef ref, HDate current) async {
-  final picked = await showDatePicker(
+  final picked = await showNativeDatePicker(
     context: context,
     initialDate: current.greg(),
     firstDate: DateTime(1900),
@@ -1121,7 +1122,7 @@ class DayBanner extends ConsumerWidget {
             ),
           ),
           if (picked)
-            TextButton(
+            NativeButton.text(
               onPressed: () => ref.read(readerDateProvider.notifier).state = null,
               child: Text(context.tr('Today')),
             ),
@@ -1364,7 +1365,7 @@ class _SegmentView extends ConsumerWidget {
       enBase = enBase.copyWith(decoration: TextDecoration.lineThrough, decorationColor: colors.excluded);
     }
 
-    void footnote(String note) => showModalBottomSheet<void>(
+    void footnote(String note) => showNativeSheet<void>(
           context: context,
           showDragHandle: true,
           builder: (c) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), child: SelectableText(note))),
@@ -1695,7 +1696,15 @@ class ChoiceRow extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Center(
-          child: DropdownMenu<String>(
+          child: useNativeControls
+              ? NativeDropdown<String>(
+                  label: choice.title == null ? null : context.tr(choice.title!),
+                  value: picked,
+                  center: true,
+                  items: [for (final o in choice.options) (o.$1, context.tr(o.$2))],
+                  onChanged: onPick,
+                )
+              : DropdownMenu<String>(
             initialSelection: picked,
             requestFocusOnTap: false,
             label: choice.title == null ? null : Text(context.tr(choice.title!)),
@@ -1715,14 +1724,13 @@ class ChoiceRow extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(context.tr(choice.title!), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.outline)),
           ),
-        Wrap(
+        ChoiceChips<String>(
           alignment: WrapAlignment.center,
           spacing: 8,
           runSpacing: 4,
-          children: [
-            for (final o in choice.options)
-              ChoiceChip(label: Text(context.tr(o.$2)), selected: picked == o.$1, onSelected: (_) => onPick(o.$1)),
-          ],
+          options: [for (final o in choice.options) (o.$1, context.tr(o.$2))],
+          selected: picked,
+          onChanged: onPick,
         ),
       ]),
     );

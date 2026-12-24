@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'analytics.dart';
 import 'hebrew_text.dart';
 import 'l10n.dart';
+import 'native.dart';
 
 // --- Matching -----------------------------------------------------------------
 
@@ -329,9 +330,15 @@ class PageSearchBar extends ConsumerStatefulWidget {
 }
 
 class _PageSearchBarState extends ConsumerState<PageSearchBar> {
-  late final _controller = TextEditingController(text: ref.read(pageSearchProvider(widget.page)));
+  late final TextEditingController _controller;
 
   Timer? _logTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: ref.read(pageSearchProvider(widget.page)));
+  }
 
   @override
   void dispose() {
@@ -354,6 +361,20 @@ class _PageSearchBarState extends ConsumerState<PageSearchBar> {
     ref.listen(pageSearchProvider(widget.page), (_, v) {
       if (v != _controller.text) _controller.text = v;
     });
+    if (useNativeControls) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: NativeSearchField(
+          text: ref.watch(pageSearchProvider(widget.page)),
+          hint: widget.hint,
+          onDark: widget.onSky,
+          onChanged: (v) {
+            ref.read(pageSearchProvider(widget.page).notifier).state = v;
+            _log(v);
+          },
+        ),
+      );
+    }
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
@@ -368,7 +389,7 @@ class _PageSearchBarState extends ConsumerState<PageSearchBar> {
         leading: Icon(Icons.search, color: widget.onSky ? Colors.white : null),
         trailing: [
           if (_controller.text.isNotEmpty)
-            IconButton(
+            NativeIconButton(
               tooltip: context.tr('Clear'),
               icon: const Icon(Icons.close),
               onPressed: () {

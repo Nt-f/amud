@@ -13,6 +13,7 @@ import '../../../core/titles.dart';
 import '../../siddur/today_summary.dart';
 import '../../zmanim/zman_catalog.dart';
 import '../today.dart';
+import '../../../core/native.dart';
 
 /// The prayer for this time of day, large, with how long it's still open and
 /// a button that opens it: the first thing Home answers. The day's other two
@@ -91,7 +92,7 @@ class NextUpCard extends ConsumerWidget {
                   ]),
                 ),
               const SizedBox(height: 16),
-              FilledButton(
+              NativeButton.filled(
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 onPressed: () => context.push('/pray/$service'),
                 child: Text(context.tr('Open {service}', {'service': context.prayerTitle(s, en, he)}), textAlign: TextAlign.center),

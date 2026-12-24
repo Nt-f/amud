@@ -10,6 +10,7 @@ import 'keypad.dart';
 import 'l10n.dart';
 import 'search.dart';
 import 'theme.dart';
+import 'native.dart';
 
 /// Small set of platform-adaptive building blocks so screens use native
 /// Cupertino controls on iOS/macOS and Material 3 elsewhere.
@@ -27,10 +28,10 @@ class AdaptiveSwitchTile extends StatelessWidget {
       return CupertinoListTile(
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle!, maxLines: 3),
-        trailing: CupertinoSwitch(value: value, onChanged: onChanged),
+        trailing: NativeSwitch(value: value, onChanged: onChanged, label: title),
       );
     }
-    return SwitchListTile(title: Text(title), subtitle: subtitle == null ? null : Text(subtitle!), value: value, onChanged: onChanged);
+    return NativeSwitchTile(title: Text(title), subtitle: subtitle == null ? null : Text(subtitle!), value: value, onChanged: onChanged);
   }
 }
 
@@ -247,26 +248,47 @@ class AdaptiveSection extends StatelessWidget {
 /// from iOS 26.
 bool get _nativeAlerts => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-Future<bool> showAdaptiveConfirm(BuildContext context, {required String title, String? message, String confirm = 'OK'}) async {
+/// A question with two answers. [cancel] and [confirm] are translated here.
+Future<bool> showAdaptiveConfirm(BuildContext context,
+    {required String title, String? message, String confirm = 'OK', String cancel = 'Cancel', IconData? icon, bool destructive = false}) async {
   if (_nativeAlerts) {
     final r = await CNAlert.show<bool>(context: context, title: title, message: message, actions: [
-      CNAlertAction(label: context.tr('Cancel'), value: false, isCancel: true),
-      CNAlertAction(label: context.tr(confirm), value: true, isDefault: true),
+      CNAlertAction(label: context.tr(cancel), value: false, isCancel: true),
+      CNAlertAction(label: context.tr(confirm), value: true, isDefault: !destructive, isDestructive: destructive),
     ]);
     return r?.value ?? false;
   }
   final r = await showAdaptiveDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog.adaptive(
+      icon: icon == null || isCupertinoPlatform ? null : Icon(icon),
       title: Text(title),
       content: message == null ? null : Text(message),
       actions: [
-        _action(ctx, ctx.tr('Cancel'), () => Navigator.pop(ctx, false)),
+        _action(ctx, ctx.tr(cancel), () => Navigator.pop(ctx, false)),
         _action(ctx, ctx.tr(confirm), () => Navigator.pop(ctx, true), isDefault: true),
       ],
     ),
   );
   return r ?? false;
+}
+
+/// Something to know, with one [button] (translated here).
+Future<void> showAdaptiveNotice(BuildContext context, {required String title, String? message, String button = 'OK', IconData? icon}) async {
+  if (_nativeAlerts) {
+    await CNAlert.show<bool>(
+        context: context, title: title, message: message, actions: [CNAlertAction(label: context.tr(button), value: true, isDefault: true)]);
+    return;
+  }
+  await showAdaptiveDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog.adaptive(
+      icon: icon == null || isCupertinoPlatform ? null : Icon(icon, size: 40),
+      title: Text(title),
+      content: message == null ? null : Text(message),
+      actions: [_action(ctx, ctx.tr(button), () => Navigator.pop(ctx), isDefault: true)],
+    ),
+  );
 }
 
 Widget _action(BuildContext ctx, String label, VoidCallback onPressed, {bool isDefault = false}) {
@@ -309,7 +331,7 @@ Future<T?> showAdaptivePicker<T>(BuildContext context,
     );
   }
   // Above the tab bar, with a heading that stands apart from the options.
-  return showModalBottomSheet<T>(
+  return showNativeSheet<T>(
     context: context,
     useRootNavigator: true,
     showDragHandle: true,
@@ -341,7 +363,7 @@ Future<T?> showAdaptivePicker<T>(BuildContext context,
   );
 }
 
-Widget adaptiveProgress() => const Center(child: CircularProgressIndicator.adaptive());
+Widget adaptiveProgress() => const Center(child: NativeSpinner());
 
 /// One of an app bar's tools, for [fitBarActions].
 class BarTool {
@@ -385,7 +407,7 @@ List<Widget> fitBarActions(BuildContext context, String title, List<BarTool> too
     for (final (i, t) in tools.indexed)
       if (!menu.contains(i))
         t.custom ??
-            IconButton(tooltip: t.tooltip, icon: t.icon, selectedIcon: t.selectedIcon, isSelected: t.isSelected, onPressed: t.onPressed),
+            NativeIconButton(tooltip: t.tooltip, icon: t.icon, selectedIcon: t.selectedIcon, isSelected: t.isSelected, onPressed: t.onPressed),
     if (menu.isNotEmpty)
       // A keypad's menu lists these one by one.
       KeypadBarTools(
@@ -394,12 +416,12 @@ List<Widget> fitBarActions(BuildContext context, String title, List<BarTool> too
             if (menu.contains(i) && t.onPressed != null)
               KeypadMenuItem(t.tooltip, t.onPressed!, icon: switch (icon(t)) { Icon(:final icon) => icon, _ => null }),
         ],
-        child: PopupMenuButton<VoidCallback>(
+        child: NativeMenuButton(
           tooltip: context.tr('More'),
-          onSelected: (f) => f(),
-          itemBuilder: (_) => [
+          items: [
             for (final (i, t) in tools.indexed)
-              if (menu.contains(i) && t.onPressed != null) PopupMenuItem(value: t.onPressed, child: ListTile(leading: icon(t), title: Text(t.tooltip))),
+              if (menu.contains(i) && t.onPressed != null)
+                NativeMenuAction(t.tooltip, icon: switch (icon(t)) { Icon(:final icon) => icon, _ => null }, onSelected: t.onPressed),
           ],
         ),
       ),
@@ -440,8 +462,9 @@ double widestWord(BuildContext context, Iterable<String> texts, TextStyle? style
     .fold(0.0, (w, word) => math.max(w, textWidth(context, word, style)));
 
 /// A single choice among a few options: a segmented bar when the labels
-/// fit on one line, otherwise chips that wrap, so long labels, large text
-/// or narrow phones never squeeze them into broken words.
+/// fit on one line, otherwise chips that wrap (on iOS 26, a pop-up menu),
+/// so long labels, large text or narrow phones never squeeze them into
+/// broken words.
 class ChoiceBar<T> extends StatelessWidget {
   final List<(T, String, IconData?)> options;
   final T selected;
@@ -450,6 +473,10 @@ class ChoiceBar<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (useNativeControls) {
+      return _nativeChoice(context, [for (final (_, label, _) in options) label], options.indexWhere((o) => o.$1 == selected),
+          (i) => onChanged(options[i].$1));
+    }
     final style = Theme.of(context).textTheme.labelLarge;
     return LayoutBuilder(builder: (context, c) {
       // Each segment needs its label, optional icon and padding; the bar
@@ -478,4 +505,50 @@ class ChoiceBar<T> extends StatelessWidget {
       ]);
     });
   }
+}
+
+/// Chips for one choice among any number of options, or none of them
+/// ([selected] null or not among them). On iOS 26 a segmented control, or a
+/// pop-up menu where the labels don't fit in one.
+class ChoiceChips<T> extends StatelessWidget {
+  final List<(T, String)> options;
+  final T? selected;
+  final ValueChanged<T> onChanged;
+
+  /// An option's own typeface, say (not on iOS 26).
+  final TextStyle? Function(T)? styleOf;
+  final WrapAlignment alignment;
+  final double spacing;
+  final double runSpacing;
+  const ChoiceChips(
+      {super.key, required this.options, required this.selected, required this.onChanged, this.styleOf, this.alignment = WrapAlignment.start, this.spacing = 6, this.runSpacing = 6});
+
+  @override
+  Widget build(BuildContext context) => useNativeControls
+      ? _nativeChoice(context, [for (final (_, label) in options) label], options.indexWhere((o) => o.$1 == selected), (i) => onChanged(options[i].$1),
+          center: alignment == WrapAlignment.center)
+      : Wrap(alignment: alignment, spacing: spacing, runSpacing: runSpacing, children: [
+          for (final (v, label) in options)
+            ChoiceChip(label: Text(label, style: styleOf?.call(v)), selected: v == selected, onSelected: (_) => onChanged(v)),
+        ]);
+}
+
+/// [selected] is -1 for none.
+Widget _nativeChoice(BuildContext context, List<String> labels, int selected, ValueChanged<int> onChanged,
+    {bool center = false}) {
+  // [textWidth] adds the reader's text size.
+  const style = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+  final widest = labels.fold(0.0, (w, l) => math.max(w, textWidth(context, l, style)));
+  return LayoutBuilder(builder: (context, c) {
+    if ((widest + 24) * labels.length <= c.maxWidth) return NativeSegments(labels: labels, selected: selected, onChanged: onChanged);
+    final menu = NativeDropdown<int>(
+      value: selected,
+      center: center,
+      items: [if (selected < 0) (-1, '—'), for (final (i, l) in labels.indexed) (i, l)],
+      onChanged: (i) {
+        if (i >= 0) onChanged(i);
+      },
+    );
+    return menu;
+  });
 }

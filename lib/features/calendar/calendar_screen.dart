@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 final _monthProvider = StateProvider<(int, int)?>((ref) => null);
 final _selectedProvider = StateProvider<PlainDate?>((ref) => null);
@@ -21,7 +22,7 @@ class CalendarScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
         extendBodyBehindAppBar: isLiquidGlass,
         appBar: GlassAppBar(title: Text(context.tr('Calendar')), actions: [
-          TextButton(onPressed: () => resetCalendar(ref), child: Text(context.tr('Today'))),
+          NativeButton.text(onPressed: () => resetCalendar(ref), child: Text(context.tr('Today'))),
         ]),
         body: Builder(builder: (context) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(12, 0, 12, 32)), children: const [CalendarView()])),
       );
@@ -82,14 +83,14 @@ class CalendarView extends ConsumerWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          IconButton(onPressed: () => shift(-1), icon: const Icon(Icons.chevron_left)),
+          NativeIconButton(onPressed: () => shift(-1), icon: const Icon(Icons.chevron_left)),
           Expanded(
             child: Column(children: [
               Text(formatMonth(ym.$1, ym.$2), style: theme.textTheme.titleLarge),
               Text(hebRange, style: theme.textTheme.bodySmall),
             ]),
           ),
-          IconButton(onPressed: () => shift(1), icon: const Icon(Icons.chevron_right)),
+          NativeIconButton(onPressed: () => shift(1), icon: const Icon(Icons.chevron_right)),
         ]),
         Row(children: [
           for (final d in const ['S', 'M', 'T', 'W', 'T', 'F', 'Sh'])

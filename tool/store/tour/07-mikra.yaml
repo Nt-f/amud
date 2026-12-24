@@ -1,0 +1,15 @@
+# url: amud:///torah/shnayim-mikra?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "07-mikra-1"
+- tapOn: {text: "Read", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "07-mikra-2"
+- tapOn: {point: "50%,80%"}
+- tapOn: {text: "Text settings", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "07-mikra-3"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "07-mikra-4"

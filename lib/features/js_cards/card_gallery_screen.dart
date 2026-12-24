@@ -13,6 +13,7 @@ import '../zmanim/zman_catalog.dart';
 import 'js_card.dart';
 import 'js_runtime.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class GalleryCard {
   final String id, title, description, author, script;
@@ -140,9 +141,9 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
           .toJsContext(ref.read(zmanResolverProvider)),
     );
     final result = ref.read(jsRuntimeProvider).render(card.script, contextJson);
-    final install = await showDialog<bool>(
+    final install = await showNativeDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => NativeDialog(
         title: Text(card.title),
         content: SizedBox(
           width: 500,
@@ -156,7 +157,7 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
                   future: result,
                   builder: (_, snapshot) {
                     if (!snapshot.hasData) {
-                      return const LinearProgressIndicator();
+                      return const NativeProgressBar();
                     }
                     final value = snapshot.data!;
                     return value.ok
@@ -189,13 +190,14 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          NativeDialogAction(
+            context.tr('Cancel'),
             onPressed: () => Navigator.pop(c, false),
-            child: Text(context.tr('Cancel')),
           ),
-          FilledButton(
+          NativeDialogAction(
+            context.tr('Install card'),
+            primary: true,
             onPressed: () => Navigator.pop(c, true),
-            child: Text(context.tr('Install card')),
           ),
         ],
       ),
@@ -216,9 +218,7 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
             ),
           );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.tr('Card added to Home'))),
-        );
+        showNotice(context, context.tr('Card added to Home'));
       }
     }
   }
@@ -245,17 +245,17 @@ class _CardGalleryScreenState extends ConsumerState<CardGalleryScreen> {
         Wrap(
           spacing: 8,
           children: [
-            FilledButton(
+            NativeButton.filled(
               onPressed: _loading ? null : _loadIndex,
               child: Text(context.tr('Load index')),
             ),
-            TextButton(
+            NativeButton.text(
               onPressed: _loadBundled,
               child: Text(context.tr('Bundled examples')),
             ),
           ],
         ),
-        if (_loading) const LinearProgressIndicator(),
+        if (_loading) const NativeProgressBar(),
         if (_error != null)
           Text(
             _error!,

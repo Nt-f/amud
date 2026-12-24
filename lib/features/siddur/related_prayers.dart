@@ -12,6 +12,7 @@ import '../tehillim/tehillim_reader.dart';
 import 'prayer_catalog.dart';
 import 'reader_screen.dart';
 import 'today_plan.dart';
+import '../../core/native.dart';
 
 /// Prayers that go with a section, by topic (whatever the day), for
 /// the links under it.
@@ -163,7 +164,7 @@ class RelatedPrayers extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (nextRef != null)
-          FilledButton.tonalIcon(
+          NativeButton.tonalIcon(
             // Replaces this page in the browser history too, so back returns
             // to where the reading started rather than the previous section.
             onPressed: () => Router.neglect(context, () => context.pushReplacement(readerPath(nextRef.book, nextRef.id, standalone: standalone))),
@@ -178,7 +179,7 @@ class RelatedPrayers extends ConsumerWidget {
           ),
         if (tehillim != null) ...[
           const SizedBox(height: 12),
-          OutlinedButton.icon(
+          NativeButton.outlinedIcon(
             onPressed: () => context.push(tehillimReadPath(tehillim)),
             icon: const Icon(Icons.menu_book_outlined),
             label: Text(context.tr("Today's Tehillim: {range}", {'range': tehillim.rangeLabel})),
@@ -205,5 +206,5 @@ class RelatedPrayers extends ConsumerWidget {
   }
 
   Widget _chip(BuildContext context, String label, VoidCallback onTap) =>
-      ActionChip(avatar: const Icon(Icons.north_east, size: 16), label: Text(label), onPressed: onTap);
+      NativeChip(icon: Icons.north_east, iconSize: 16, label: label, onPressed: onTap);
 }

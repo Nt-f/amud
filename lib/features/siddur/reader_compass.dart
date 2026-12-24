@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/heading.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
+import '../../core/native.dart';
 
 /// The Western Wall (the Kotel), in Jerusalem's Old City.
 const _kotelLat = 31.77670, _kotelLon = 35.23440;
@@ -66,7 +67,7 @@ class ReaderCompass extends ConsumerWidget {
       child: _Dial(
         turn: turn,
         size: 36,
-        onTap: () => showModalBottomSheet<void>(context: context, builder: (_) => const _CompassSheet()),
+        onTap: () => showNativeSheet<void>(context: context, builder: (_) => const _CompassSheet()),
       ),
     );
   }
@@ -205,7 +206,7 @@ class _CompassSheet extends ConsumerWidget {
             child: Text(context.tr('The compass needs calibrating: move the phone in a figure eight, away from metal.'),
                 textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
           ),
-        SwitchListTile.adaptive(
+        NativeSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: Text(context.tr('Show the compass in the siddur')),
           value: s.readerCompass,

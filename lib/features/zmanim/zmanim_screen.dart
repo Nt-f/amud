@@ -18,6 +18,7 @@ import 'custom_zman_editor.dart';
 import 'day_sky.dart';
 import 'zman_catalog.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 final _zmanimDateProvider = StateProvider<PlainDate?>((ref) => null);
 final _showAllProvider = StateProvider<bool>((ref) => false);
@@ -120,7 +121,7 @@ class ZmanimScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
         child: Row(children: [
           Expanded(child: Text(context.tr('My zmanim'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary))),
-          TextButton.icon(
+          NativeButton.textIcon(
             onPressed: () => showCustomZmanEditor(context, ref),
             icon: const Icon(Icons.add, size: 18),
             label: Text(context.tr('Custom zman')),
@@ -164,8 +165,8 @@ class ZmanimScreen extends ConsumerWidget {
           Text(loc.getName() ?? '', style: theme.textTheme.bodySmall),
         ]),
         actions: [
-          IconButton(tooltip: context.tr('Alerts'), icon: const Icon(Icons.notifications_active_outlined), onPressed: () => context.push('/alerts')),
-          IconButton(tooltip: context.tr('Location'), icon: const Icon(Icons.place_outlined), onPressed: () => context.push('/settings/location')),
+          NativeIconButton(tooltip: context.tr('Alerts'), icon: const Icon(Icons.notifications_active_outlined), onPressed: () => context.push('/alerts')),
+          NativeIconButton(tooltip: context.tr('Location'), icon: const Icon(Icons.place_outlined), onPressed: () => context.push('/settings/location')),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(PageSearchBar.height),
@@ -235,7 +236,7 @@ class ZmanimScreen extends ConsumerWidget {
       };
 
   void _zmanActions(BuildContext context, WidgetRef ref, String key, String name, {CustomZman? custom}) {
-    showModalBottomSheet<void>(
+    showNativeSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
@@ -289,12 +290,12 @@ class _DateNav extends ConsumerWidget {
     final halachic = ref.watch(halachicTodayProvider);
     final tonight = isToday && !halachic.isSameDate(hd) ? halachic : null;
     return Row(children: [
-      IconButton(onPressed: () => go(-1), icon: const Icon(Icons.chevron_left)),
+      NativeIconButton(onPressed: () => go(-1), icon: const Icon(Icons.chevron_left)),
       Expanded(
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () async {
-            final p = await showDatePicker(context: context, initialDate: date.toDateTime(), firstDate: DateTime(1900), lastDate: DateTime(2200));
+            final p = await showNativeDatePicker(context: context, initialDate: date.toDateTime(), firstDate: DateTime(1900), lastDate: DateTime(2200));
             if (p != null) ref.read(_zmanimDateProvider.notifier).state = PlainDate.fromDateTime(p);
           },
           child: Padding(
@@ -315,8 +316,8 @@ class _DateNav extends ConsumerWidget {
         ),
       ),
       if (!isToday)
-        TextButton(onPressed: () => ref.read(_zmanimDateProvider.notifier).state = null, child: Text(context.tr('Today'))),
-      IconButton(onPressed: () => go(1), icon: const Icon(Icons.chevron_right)),
+        NativeButton.text(onPressed: () => ref.read(_zmanimDateProvider.notifier).state = null, child: Text(context.tr('Today'))),
+      NativeIconButton(onPressed: () => go(1), icon: const Icon(Icons.chevron_right)),
     ]);
   }
 }

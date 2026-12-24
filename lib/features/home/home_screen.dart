@@ -15,6 +15,7 @@ import 'card_registry.dart';
 import 'cards/card_frame.dart';
 import 'cards/day_sky_card.dart';
 import 'today.dart';
+import '../../core/native.dart';
 
 final _editingProvider = StateProvider<bool>((ref) => false);
 
@@ -64,10 +65,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       value: light ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         floatingActionButton: editing
-            ? FloatingActionButton.extended(
+            ? NativeFab(
                 onPressed: () => ref.read(_editingProvider.notifier).state = false,
-                icon: const Icon(Icons.check),
-                label: Text(context.tr('Done')),
+                icon: Icons.check,
+                label: context.tr('Done'),
               )
             : null,
         body: Stack(children: [
@@ -208,12 +209,12 @@ class _Grid extends ConsumerWidget {
               child: Center(
                 child: editing
                     ? Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-                        FilledButton.tonalIcon(
+                        NativeButton.tonalIcon(
                           onPressed: () => _addCard(context, ref, widthOf),
                           icon: const Icon(Icons.add),
                           label: Text(context.tr('Add card')),
                         ),
-                        TextButton.icon(
+                        NativeButton.textIcon(
                           onPressed: () async {
                             if (await showAdaptiveConfirm(context,
                                 title: context.tr('Reset dashboard?'), message: context.tr('Restore the default cards.'))) {
@@ -224,7 +225,7 @@ class _Grid extends ConsumerWidget {
                           label: Text(context.tr('Reset layout')),
                         ),
                       ])
-                    : TextButton.icon(
+                    : NativeButton.textIcon(
                         onPressed: () => ref.read(_editingProvider.notifier).state = true,
                         icon: const Icon(Icons.dashboard_customize_outlined),
                         label: Text(context.tr('Edit dashboard')),
@@ -262,7 +263,7 @@ class _Grid extends ConsumerWidget {
   Widget _buildCard(BuildContext context, WidgetRef ref, CardConfig card) => _cardOf(context, ref, registry, card);
 
   Future<void> _addCard(BuildContext context, WidgetRef ref, double Function(int span) widthOf) async {
-    final t = await showModalBottomSheet<CardType>(
+    final t = await showNativeSheet<CardType>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -354,19 +355,19 @@ class _EditableCard extends ConsumerWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(
+                NativeIconButton(
                   tooltip: context.tr('Move earlier'),
                   icon: Icon(across ? Icons.arrow_back : Icons.arrow_upward),
                   onPressed: i > 0 ? () => notifier.reorder(i, i - 1) : null,
                 ),
-                IconButton(
+                NativeIconButton(
                   tooltip: context.tr('Move later'),
                   icon: Icon(across ? Icons.arrow_forward : Icons.arrow_downward),
                   onPressed: i < cards.length - 1 ? () => notifier.reorder(i, i + 2) : null,
                 ),
                 if (configure != null)
-                  IconButton(tooltip: context.tr('Configure'), icon: const Icon(Icons.tune), onPressed: configure),
-                IconButton(
+                  NativeIconButton(tooltip: context.tr('Configure'), icon: const Icon(Icons.tune), onPressed: configure),
+                NativeIconButton(
                   tooltip: context.tr('Remove'),
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => notifier.remove(card.id),
@@ -385,7 +386,7 @@ class _EditableCard extends ConsumerWidget {
 Future<void> _configure(
     BuildContext context, WidgetRef ref, CardType t, CardConfig c, double Function(int span) widthOf) async {
   var draft = c;
-  await showModalBottomSheet<void>(
+  await showNativeSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -422,13 +423,13 @@ Future<void> _configure(
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      SegmentedButton<int>(
-                        segments: [
-                          ButtonSegment(value: 1, icon: const Icon(Icons.grid_view), label: Text(context.tr('Compact'))),
-                          ButtonSegment(value: 2, icon: const Icon(Icons.view_agenda_outlined), label: Text(context.tr('Wide'))),
+                      ChoiceBar<int>(
+                        options: [
+                          (1, context.tr('Compact'), Icons.grid_view),
+                          (2, context.tr('Wide'), Icons.view_agenda_outlined),
                         ],
-                        selected: {draft.span >= 2 ? 2 : 1},
-                        onSelectionChanged: (v) => setState(() => draft = draft.copyWith(span: v.first)),
+                        selected: draft.span >= 2 ? 2 : 1,
+                        onChanged: (v) => setState(() => draft = draft.copyWith(span: v)),
                       ),
                       if (t.editor != null) ...[
                         const SizedBox(height: 12),
@@ -438,7 +439,7 @@ Future<void> _configure(
                   ),
                 ),
                 const SizedBox(height: 12),
-                FilledButton(
+                NativeButton.filled(
                   onPressed: () {
                     ref.read(dashboardProvider.notifier).replace(draft);
                     Navigator.pop(ctx);

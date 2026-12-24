@@ -1,0 +1,68 @@
+name: iOS controls
+
+# Pictures of the app's own screens on an iOS simulator with its menus,
+# sheets and dialogs open (tool/store/controls_tour.sh), to look at after a
+# change to lib/core/native.dart or the package under it. Run by hand, or by
+# pushing a branch named ios-*. Nothing is published.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios-*']
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.41.2
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+
+jobs:
+  look:
+    runs-on: xcode-27
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: light, appearance: light, size: large }
+          - { name: dark-large-text, appearance: dark, size: extra-extra-extra-large }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Maestro
+        run: |
+          curl -fsSL -o maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  maestro.zip" | shasum -a 256 -c
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          found = [d for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"] == "iPhone 18 Pro"]
+          print(found[-1]["udid"] if found else "")')
+          if [ -z "$udid" ]; then udid=$(xcrun simctl create "iPhone 18 Pro" "iPhone 18 Pro"); fi
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+      - run: flutter pub get
+      - run: xcrun simctl bootstatus "$UDID" -b && flutter -d "$UDID" build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
+      - name: Tour
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance ${{ matrix.appearance }}
+          xcrun simctl ui "$UDID" content_size ${{ matrix.size }}
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          bash tool/store/controls_tour.sh "$UDID" shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-${{ matrix.name }}
+          path: shots

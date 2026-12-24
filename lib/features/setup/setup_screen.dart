@@ -12,6 +12,7 @@ import '../../core/split_row.dart';
 import '../alerts/alerts.dart';
 import 'whats_new.dart';
 import '../../core/analytics.dart';
+import '../../core/native.dart';
 
 /// First-run walkthrough of the main options. Every choice is saved as it
 /// is made and can be changed later in Settings.
@@ -78,8 +79,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
                 child: Row(children: [
-                  Expanded(child: LinearProgressIndicator(value: (_page + 1) / _count, borderRadius: BorderRadius.circular(4))),
-                  TextButton(onPressed: _finish, child: Text(context.tr('Skip'))),
+                  Expanded(child: NativeProgressBar(value: (_page + 1) / _count, borderRadius: BorderRadius.circular(4))),
+                  // Beside a bar that can still be seen, however long the word.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.6),
+                    child: NativeButton.text(onPressed: _finish, child: Text(context.tr('Skip'))),
+                  ),
                 ]),
               ),
               Expanded(
@@ -109,7 +114,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(onPressed: () => _go(_page - 1), icon: const Icon(Icons.arrow_back), label: Text(context.tr('Back'))),
+                        child: NativeButton.textIcon(onPressed: () => _go(_page - 1), icon: const Icon(Icons.arrow_back), label: Text(context.tr('Back'))),
                       ),
                     )
                   else
@@ -118,7 +123,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerEnd,
-                      child: FilledButton.icon(
+                      child: NativeButton.filledIcon(
                         onPressed: last ? _start : () => _go(_page + 1),
                         icon: Icon(last ? Icons.check : Icons.arrow_forward),
                         label: Text(context.tr(last ? 'Start' : 'Next')),
@@ -199,7 +204,7 @@ class _Switch extends StatelessWidget {
   const _Switch({required this.title, this.subtitle, required this.value, required this.onChanged});
 
   @override
-  Widget build(BuildContext context) => SwitchListTile.adaptive(
+  Widget build(BuildContext context) => NativeSwitchTile(
         contentPadding: EdgeInsets.zero,
         title: Text(context.tr(title)),
         subtitle: subtitle == null ? null : Text(context.tr(subtitle!)),
@@ -257,7 +262,7 @@ class _LocationPage extends ConsumerWidget {
             leading: const Icon(Icons.location_city),
             title: Text(s.location.name, style: theme.textTheme.titleMedium),
             subtitle: Text('${s.location.tzid}${s.location.il ? ' · ${context.tr('Israel customs')}' : ''}'),
-            trailing: FilledButton.tonal(onPressed: () => context.push('/settings/location'), child: Text(context.tr('Change'))),
+            trailing: NativeButton.tonal(onPressed: () => context.push('/settings/location'), child: Text(context.tr('Change'))),
           ),
         ),
         const SizedBox(height: 8),
@@ -297,7 +302,7 @@ class _SiddurPage extends ConsumerWidget {
       children: [
         const _Label('Nusach'),
         if (manifest == null)
-          const LinearProgressIndicator()
+          const NativeProgressBar()
         else
           Card(
             clipBehavior: Clip.antiAlias,
@@ -307,6 +312,8 @@ class _SiddurPage extends ConsumerWidget {
               child: Column(children: [
                 for (final b in manifest.books)
                   RadioListTile<String>.adaptive(
+                    // The checkmark of UIKit's lists.
+                    useCupertinoCheckmarkStyle: true,
                     value: b.title,
                     title: SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Text(context.term(b.title)),
@@ -349,7 +356,7 @@ class _SiddurPage extends ConsumerWidget {
                 ),
               ),
             ),
-        TextButton.icon(
+        NativeButton.textIcon(
           onPressed: () => context.push('/settings/fonts'),
           icon: const Icon(Icons.font_download_outlined),
           label: Text(context.tr('More fonts')),
@@ -476,7 +483,7 @@ class _AppearancePage extends ConsumerWidget {
         const _Label('Warmth'),
         Row(children: [
           const Icon(Icons.ac_unit, size: 18),
-          Expanded(child: Slider.adaptive(value: s.warmth, divisions: 20, onChanged: (v) => set((x) => x.copyWith(warmth: v)))),
+          Expanded(child: NativeSlider(value: s.warmth, divisions: 20, onChanged: (v) => set((x) => x.copyWith(warmth: v)))),
           const Icon(Icons.local_fire_department_outlined, size: 18),
         ]),
         const _Label('Color'),
@@ -496,7 +503,7 @@ class _AppearancePage extends ConsumerWidget {
         Row(children: [
           const Icon(Icons.text_decrease, size: 18),
           Expanded(
-            child: Slider.adaptive(
+            child: NativeSlider(
               value: s.textScale,
               min: 0.7,
               max: 2.2,
@@ -535,7 +542,7 @@ class _NotificationsPageState extends ConsumerState<_NotificationsPage> {
       title: 'Zman alerts',
       subtitle: 'Get a reminder before a zman, like the latest time for Shema or candle lighting.',
       children: [
-        FilledButton.tonalIcon(
+        NativeButton.tonalIcon(
           onPressed: () async {
             final ok = await backend.requestPermission(exact: s.exactAlarms);
             setState(() => _granted = ok);

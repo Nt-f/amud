@@ -1,0 +1,18 @@
+# url: amud:///setup?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "10-setup-1"
+- tapOn: {text: "Next", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "10-setup-2"
+- tapOn: {text: "Next", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "10-setup-3"
+- tapOn: {text: "Next", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "10-setup-4"
+- tapOn: {text: "Next", optional: true}
+- tapOn: {text: "Next", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "10-setup-5"

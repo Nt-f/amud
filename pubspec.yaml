@@ -12,8 +12,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  # UIKit controls (tab bar, alerts) in Liquid Glass on iOS 26.
-  cupertino_native_better: ^1.7.0
+  # UIKit controls in Liquid Glass on iOS 26 (lib/core/native.dart). Read the
+  # changes before moving to a newer one, and look at it on a simulator.
+  cupertino_native_better: ">=2.10.1 <2.11.0"
   hebcal:
     path: packages/hebcal
   siddur_engine:

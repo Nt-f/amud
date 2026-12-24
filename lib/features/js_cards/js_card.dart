@@ -14,6 +14,7 @@ import '../home/today.dart';
 import '../zmanim/zman_catalog.dart';
 import 'js_runtime.dart';
 import '../../core/l10n.dart';
+import '../../core/native.dart';
 
 const sampleJsCard = r'''// A custom card. Define render(ctx) and return a card description.
 // ctx.hebrewDate, ctx.zmanim.sunset.time, ctx.day.roshChodesh, ctx.omerTonight,
@@ -110,7 +111,7 @@ class JsCard extends ConsumerWidget {
       loading: () =>
           (last != null ? show(last) : null) ??
           showSaved() ??
-          CardFrame(title: title, icon: Icons.code, child: const LinearProgressIndicator()),
+          CardFrame(title: title, icon: Icons.code, child: const NativeProgressBar()),
       error: (e, _) => showSaved() ?? _error(context, '$e'),
       data: (r) {
         if (r.ok && !r.fetchFailed) {
@@ -228,7 +229,7 @@ class DeclarativeCard extends ConsumerWidget {
         );
       case 'progress':
         final v = (m['value'] as num?)?.toDouble().clamp(0.0, 1.0) ?? 0;
-        return Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: LinearProgressIndicator(value: v, color: color));
+        return Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: NativeProgressBar(value: v, color: color));
       case 'divider':
         return const Divider();
       case 'spacer':
@@ -279,9 +280,9 @@ class _JsCardEditorState extends ConsumerState<JsCardEditor> {
       ),
       const SizedBox(height: 8),
       Row(children: [
-        FilledButton.tonalIcon(onPressed: _running ? null : _run, icon: const Icon(Icons.play_arrow), label: Text(context.tr('Run preview'))),
+        NativeButton.tonalIcon(onPressed: _running ? null : _run, icon: const Icon(Icons.play_arrow), label: Text(context.tr('Run preview'))),
         const SizedBox(width: 8),
-        TextButton(onPressed: () => _showApi(context), child: Text(context.tr('API'))),
+        NativeButton.text(onPressed: () => _showApi(context), child: Text(context.tr('API'))),
       ]),
       if (_preview != null) ...[
         const SizedBox(height: 8),
@@ -300,7 +301,7 @@ class _JsCardEditorState extends ConsumerState<JsCardEditor> {
 
   void _showApi(BuildContext context) {
     final vars = DayContext.variableDocs.entries.map((e) => '  ctx.day.${e.key} — ${e.value}').join('\n');
-    showModalBottomSheet<void>(
+    showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

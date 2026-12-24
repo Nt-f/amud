@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import 'siddur_providers.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class VersionsScreen extends ConsumerWidget {
   final String book;
@@ -22,7 +23,7 @@ class VersionsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: GlassAppBar(
           title: Text(context.tr('Text versions')),
-          bottom: TabBar(tabs: [Tab(text: context.tr('Hebrew')), Tab(text: context.tr('Translations'))]),
+          bottom: NativeTabBar(tabs: [context.tr('Hebrew'), context.tr('Translations')]),
         ),
         body: b.when(
           loading: adaptiveProgress,

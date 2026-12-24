@@ -1,4 +1,5 @@
-import 'package:cupertino_native_better/cupertino_native_better.dart' show PlatformVersion;
+import 'package:cupertino_native_better/cupertino_native_better.dart'
+    show CNGlassEffectShape, LiquidGlassConfig, LiquidGlassContainer, PlatformVersion;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -89,6 +90,14 @@ bool get isLiquidGlass => debugLiquidGlass ?? (!kIsWeb && defaultTargetPlatform 
 /// Tests set this to lay pages out as on iOS 26.
 @visibleForTesting
 bool? debugLiquidGlass;
+
+/// Whether the controls are UIKit's own (`native.dart`): iOS 26 and later.
+bool get useNativeControls => debugNativeControls ?? (isLiquidGlass && debugLiquidGlass == null);
+
+/// Tests set this to build the iOS 26 controls (their fallbacks: there's no
+/// UIKit in a test).
+@visibleForTesting
+bool? debugNativeControls;
 
 /// Android, where the interface leans on Material 3 Expressive: rounder
 /// cards and sheets, the newer slider and progress indicators.
@@ -264,6 +273,21 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
               systemOverlayStyle: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
               titleTextStyle: _appleStyle(base.textTheme.titleLarge!, 17, FontWeight.w600).copyWith(color: scheme.onSurface))
           : null,
+      // The back button on its own piece of glass, as UIKit's bars have it.
+      actionIconTheme: useNativeControls
+          ? ActionIconThemeData(
+              backButtonIconBuilder: (context) => const _GlassBarIcon(CupertinoIcons.back),
+              closeButtonIconBuilder: (context) => const _GlassBarIcon(CupertinoIcons.xmark))
+          : null,
+      // Fields as UIKit's: a filled, rounded box, with no line under it.
+      inputDecorationTheme: useNativeControls
+          ? InputDecorationThemeData(
+              filled: true,
+              fillColor: scheme.onSurface.withValues(alpha: dark ? 0.12 : 0.06),
+              border: const OutlineInputBorder(borderSide: BorderSide.none, borderRadius: BorderRadius.all(Radius.circular(14))),
+            )
+          : null,
+      checkboxTheme: useNativeControls ? const CheckboxThemeData(shape: CircleBorder()) : null,
       extensions: [
     SiddurColors(
       todayBar: today,
@@ -279,6 +303,17 @@ ThemeData buildTheme(AppSettings s, Brightness brightness, {int? wallpaper}) {
       note: dark ? const Color(0xFFB8A9D9) : const Color(0xFF6A5A8C),
     ),
   ]);
+}
+
+class _GlassBarIcon extends StatelessWidget {
+  final IconData icon;
+  const _GlassBarIcon(this.icon);
+
+  @override
+  Widget build(BuildContext context) => LiquidGlassContainer(
+        config: const LiquidGlassConfig(shape: CNGlassEffectShape.circle, interactive: true),
+        child: SizedBox.square(dimension: 40, child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurface)),
+      );
 }
 
 /// Material's roles at the sizes of Apple's text styles (Body 17,

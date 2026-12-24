@@ -13,6 +13,7 @@ import 'native_edit_menu.dart';
 import 'providers.dart';
 import 'storage.dart';
 import 'sync/sync_service.dart';
+import 'native.dart';
 
 const _reporterKey = 'reporterId';
 
@@ -89,7 +90,7 @@ Widget textReportMenu(
     state.hideToolbar();
     // The reader's context: iOS's menu may already be gone, with the
     // overlay this menu was built in.
-    showDialog<void>(
+    showNativeDialog<void>(
       context: state.context,
       builder: (_) => TextReportDialog(
         text: selectedText,
@@ -206,9 +207,10 @@ class _TextReportDialogState extends State<TextReportDialog> {
         });
         if (!mounted) return;
         final messenger = ScaffoldMessenger.of(context);
+        final navigator = Navigator.of(context, rootNavigator: true);
         final thanks = context.tr('Report sent. Thank you!');
         Navigator.pop(context);
-        messenger.showSnackBar(SnackBar(content: Text(thanks)));
+        showNoticeOn(messenger, navigator, thanks);
       } catch (_) {
         if (mounted) {
           setState(() {
@@ -251,7 +253,7 @@ class _TextReportDialogState extends State<TextReportDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => NativeDialog(
     title: Text(context.tr('Report a text issue')),
     content: SizedBox(
       width: 440,
@@ -272,11 +274,9 @@ class _TextReportDialogState extends State<TextReportDialog> {
                 child: SingleChildScrollView(child: Text(widget.text)),
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                initialValue: _type,
-                decoration: InputDecoration(
-                  labelText: context.tr('Issue type'),
-                ),
+              NativeDropdown<String>(
+                value: _type,
+                label: context.tr('Issue type'),
                 items: [
                   for (final type in [
                     'Text error',
@@ -285,14 +285,11 @@ class _TextReportDialogState extends State<TextReportDialog> {
                     'Wrong text for today',
                     'Other',
                   ])
-                    DropdownMenuItem(
-                      value: type,
-                      child: Text(context.tr(type)),
-                    ),
+                    (type, context.tr(type)),
                 ],
                 onChanged: _busy
                     ? null
-                    : (value) => setState(() => _type = value!),
+                    : (value) => setState(() => _type = value),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -333,13 +330,11 @@ class _TextReportDialogState extends State<TextReportDialog> {
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-                TextButton(
+                NativeButton.text(
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: _body));
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(context.tr('Report copied'))),
-                      );
+                      showNotice(context, context.tr('Report copied'));
                     }
                   },
                   child: Text(context.tr('Copy report')),
@@ -351,13 +346,14 @@ class _TextReportDialogState extends State<TextReportDialog> {
       ),
     ),
     actions: [
-      TextButton(
+      NativeDialogAction(
+        context.tr('Cancel'),
         onPressed: _busy ? null : () => Navigator.pop(context),
-        child: Text(context.tr('Cancel')),
       ),
-      FilledButton(
+      NativeDialogAction(
+        context.tr(_worker.isEmpty ? 'Continue to GitHub' : 'Send report'),
+        primary: true,
         onPressed: _busy ? null : _openReport,
-        child: Text(context.tr(_worker.isEmpty ? 'Continue to GitHub' : 'Send report')),
       ),
     ],
   );

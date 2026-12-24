@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -155,8 +156,55 @@ class ReaderFrame extends ConsumerStatefulWidget {
   ConsumerState<ReaderFrame> createState() => _ReaderFrameState();
 }
 
-class _ReaderFrameState extends ConsumerState<ReaderFrame> {
+class _ReaderFrameState extends ConsumerState<ReaderFrame> with SingleTickerProviderStateMixin {
   double _height = 0;
+
+  /// The text's own scroll position, once it has one.
+  ScrollPosition? _scroll;
+
+  /// The text sliding after the bars: how far it still is from its place.
+  late final AnimationController _slide;
+  double _from = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _slide = AnimationController(vsync: this, duration: FocusModeBars.slide, value: 1);
+  }
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    super.dispose();
+  }
+
+  bool _found(BuildContext? c, int depth, Axis axis) {
+    if (depth == 0 && axis == Axis.vertical && c != null) _scroll = Scrollable.maybeOf(c)?.position ?? _scroll;
+    return false;
+  }
+
+  /// The bars went or came back (iOS 26). The room kept for them at the
+  /// text's start goes and comes with them, so none of it is left empty:
+  /// at the start the text moves up after the bars; further on, that room
+  /// is off the screen, and the line being read stays where it is.
+  void _focused(bool focus) {
+    final room = _height - MediaQuery.paddingOf(context).top;
+    final p = _scroll;
+    if (!isLiquidGlass || room <= 0 || p == null || !p.hasContentDimensions || !p.hasPixels) return;
+    final read = math.max(0.0, p.pixels - p.minScrollExtent);
+    // A list scrolled from a row in its middle (a key point jumped to) keeps
+    // the room above its zero, where a change to it moves nothing.
+    final above = p.minScrollExtent < 0;
+    final kept = focus ? math.min(read, room) : (read > 0 ? room : 0.0);
+    if (!above) p.correctBy(focus ? -kept : kept);
+    _from = focus ? room - kept : kept - room;
+    if (_from != 0) _slide.forward(from: 0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scroll != p || !p.hasContentDimensions) return;
+      final to = p.pixels.clamp(p.minScrollExtent, p.maxScrollExtent);
+      if (to != p.pixels) p.jumpTo(to);
+    });
+  }
 
   void _measured(double h) {
     if (h == _height || !mounted) return;
@@ -172,13 +220,27 @@ class _ReaderFrameState extends ConsumerState<ReaderFrame> {
         Expanded(child: FocusModeBody(child: widget.body)),
       ]);
     }
+    ref.listen(focusModeProvider, (_, focus) => _focused(focus));
     final focus = ref.watch(focusModeProvider);
     final status = MediaQuery.paddingOf(context).top;
     final theme = Theme.of(context);
     return Stack(children: [
-      // The text keeps its place as the bars come and go: room for them
-      // stays at its start, and the rest scrolls under where they were.
-      Positioned.fill(child: ReaderInset(top: _height, child: widget.body)),
+      // Room for the bars at the text's start; for the status bar alone
+      // once they're gone (_focused).
+      Positioned.fill(
+        child: AnimatedBuilder(
+          animation: _slide,
+          builder: (context, text) =>
+              Transform.translate(offset: Offset(0, _from * (1 - Curves.easeInOutCubic.transform(_slide.value))), child: text),
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) => _found(n.context, n.depth, n.metrics.axis),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (n) => _found(n.context, n.depth, n.metrics.axis),
+              child: ReaderInset(top: focus ? math.min(status, _height) : _height, child: widget.body),
+            ),
+          ),
+        ),
+      ),
       Positioned(
         top: 0,
         left: 0,

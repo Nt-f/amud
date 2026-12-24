@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/settings.dart';
 import 'openscroll.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 final _learnDateProvider = StateProvider<PlainDate?>((ref) => null);
 
@@ -40,14 +41,14 @@ class LearningScreen extends ConsumerWidget {
       appBar: GlassAppBar(title: Text(context.tr('Daily learning'))),
       body: ListView(children: [
         Row(children: [
-          IconButton(onPressed: () => ref.read(_learnDateProvider.notifier).state = date.addDays(-1), icon: const Icon(Icons.chevron_left)),
+          NativeIconButton(onPressed: () => ref.read(_learnDateProvider.notifier).state = date.addDays(-1), icon: const Icon(Icons.chevron_left)),
           Expanded(
             child: Column(children: [
               Text(formatPlainDate(date), style: theme.textTheme.titleMedium),
               Text(hd.render(context.hebcalLocale), style: theme.textTheme.bodySmall),
             ]),
           ),
-          IconButton(onPressed: () => ref.read(_learnDateProvider.notifier).state = date.addDays(1), icon: const Icon(Icons.chevron_right)),
+          NativeIconButton(onPressed: () => ref.read(_learnDateProvider.notifier).state = date.addDays(1), icon: const Icon(Icons.chevron_right)),
         ]),
         for (final (key, title, ev) in entries)
           ListTile(
@@ -60,14 +61,14 @@ class LearningScreen extends ConsumerWidget {
                     Text(ev.render('he'), textDirection: TextDirection.rtl, style: TextStyle(fontFamily: s.hebrewFont, fontSize: 16)),
                   ]),
             trailing: switch (learningPage(key, date)) {
-              final page? when ev != null => IconButton(
+              final page? when ev != null => NativeIconButton(
                   tooltip: context.tr('Open in OpenScroll'),
                   icon: const Icon(Icons.menu_book_outlined),
                   onPressed: () => openOpenScroll(page),
                 ),
               _ => ev?.url() == null
                   ? null
-                  : IconButton(icon: const Icon(Icons.open_in_new), onPressed: () => launchUrl(Uri.parse(ev!.url()!))),
+                  : NativeIconButton(icon: const Icon(Icons.open_in_new), onPressed: () => launchUrl(Uri.parse(ev!.url()!))),
             },
             onLongPress: () => ref.read(settingsProvider.notifier).update((x) {
               final l = [...x.learningSchedules];

@@ -5,6 +5,7 @@ import '../../core/l10n.dart';
 import '../home/card_registry.dart';
 import 'web_integrations.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class SharedNoteScreen extends ConsumerWidget {
   const SharedNoteScreen({super.key});
@@ -35,7 +36,7 @@ class SharedNoteScreen extends ConsumerWidget {
                       child: SelectableText(note['text']!),
                     ),
                   ),
-                  FilledButton.icon(
+                  NativeButton.filledIcon(
                     icon: const Icon(Icons.add),
                     label: Text(context.tr('Add note to Home')),
                     onPressed: () {

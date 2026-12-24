@@ -23,6 +23,7 @@ import 'voice_command.dart';
 import 'voice_model.dart';
 import 'voice_matches.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 class VoiceScreen extends ConsumerStatefulWidget {
   const VoiceScreen({super.key});
@@ -342,34 +343,32 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
                 'Download the multilingual voice model once (375 MB), then use voice offline.',
               ),
             ),
-            FilledButton.icon(
+            NativeButton.filledIcon(
               onPressed: _busy ? null : _install,
               icon: const Icon(Icons.download),
               label: Text(context.tr(_partial ? 'Continue download' : 'Download voice model')),
             ),
           ],
           if (_progress != null) ...[
-            LinearProgressIndicator(value: _progress),
+            NativeProgressBar(value: _progress),
             Text('${(_progress! * 100).round()}%'),
           ],
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _language,
-            decoration: InputDecoration(
-              labelText: context.tr('Recognition language'),
-            ),
+          NativeDropdown<String>(
+            value: _language,
+            label: context.tr('Recognition language'),
             items: [
-              DropdownMenuItem(value: '', child: Text(context.tr('Automatic'))),
-              const DropdownMenuItem(value: 'he', child: Text('עברית')),
-              const DropdownMenuItem(value: 'en', child: Text('English')),
+              ('', context.tr('Automatic')),
+              ('he', 'עברית'),
+              ('en', 'English'),
             ],
             onChanged: _busy || _recording
                 ? null
-                : (language) => setState(() => _language = language ?? ''),
+                : (language) => setState(() => _language = language),
           ),
           const SizedBox(height: 16),
           Center(
-            child: FilledButton.icon(
+            child: NativeButton.filledIcon(
               onPressed: !_ready || _busy
                   ? null
                   : _recording
@@ -390,7 +389,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
             ),
           if (_busy && _progress == null) ...[
             const SizedBox(height: 8),
-            const LinearProgressIndicator(),
+            const NativeProgressBar(),
             Text(
               context.tr('Processing on this device…'),
               textAlign: TextAlign.center,
@@ -402,7 +401,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
             enabled: !_busy && !_recording,
             decoration: InputDecoration(
               labelText: context.tr('Command or section name'),
-              suffixIcon: IconButton(
+              suffixIcon: NativeIconButton(
                 tooltip: context.tr('Open'),
                 onPressed: _busy || _recording
                     ? null
@@ -421,7 +420,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen>
               ),
             ),
           if (_query.isNotEmpty) ...[
-            if (index.isLoading) const LinearProgressIndicator(),
+            if (index.isLoading) const NativeProgressBar(),
             if (index.hasError)
               Text(
                 context.tr('Unable to load siddur sections. Please try again.'),

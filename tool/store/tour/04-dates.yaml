@@ -1,0 +1,23 @@
+# url: amud:///personal-dates?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-1"
+- tapOn: {text: "Add personal date", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-2"
+- tapOn: {text: "Convert a civil date", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-3"
+- tapOn: {text: "Done", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-4"
+- tapOn: {text: "Name", optional: true}
+- inputText: "Test"
+- hideKeyboard: {optional: true}
+- tapOn: {text: "Save", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-5"
+- tapOn: {text: "Delete", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "04-dates-6"

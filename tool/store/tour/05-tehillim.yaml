@@ -1,0 +1,15 @@
+# url: amud:///torah/tehillim?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "05-tehillim-1"
+- tapOn: {text: "Lists", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "05-tehillim-2"
+- tapOn: {text: "New list", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "05-tehillim-3"
+- tapOn: {text: "Cancel", optional: true}
+- tapOn: {text: "Search", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "05-tehillim-4"

@@ -1,0 +1,14 @@
+# url: amud:///settings?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "02-settings-1"
+- tapOn: {text: "Appearance.*", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "02-settings-2"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "02-settings-3"
+- swipe: {start: "50%,75%", end: "50%,35%"}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "02-settings-4"

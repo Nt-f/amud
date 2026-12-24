@@ -1,0 +1,11 @@
+# url: amud:///torah/shiurim?scene=book:ashkenaz;at:2027-02-08T09:41
+appId: page.amud
+---
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "06-shiurim-1"
+- tapOn: {text: "Converter", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "06-shiurim-2"
+- tapOn: {text: "Settings", optional: true}
+- waitForAnimationToEnd: {timeout: 2500}
+- takeScreenshot: "06-shiurim-3"

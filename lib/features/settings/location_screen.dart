@@ -10,6 +10,7 @@ import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/analytics.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 bool _inIsrael(double lat, double lon) => lat > 29.45 && lat < 33.35 && lon > 34.2 && lon < 35.9;
 
@@ -76,14 +77,14 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
           padding: const EdgeInsets.all(16),
           child: Row(children: [
             Expanded(
-              child: FilledButton.icon(
+              child: NativeButton.filledIcon(
                 onPressed: _locating ? null : _useGps,
-                icon: _locating ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator.adaptive(strokeWidth: 2)) : const Icon(Icons.my_location),
+                icon: _locating ? const SizedBox(width: 16, height: 16, child: NativeSpinner()) : const Icon(Icons.my_location),
                 label: Text(context.tr('Use my location')),
               ),
             ),
             const SizedBox(width: 12),
-            OutlinedButton.icon(onPressed: () => _manual(context), icon: const Icon(Icons.edit_location_alt_outlined), label: Text(context.tr('Manual'))),
+            NativeButton.outlinedIcon(onPressed: () => _manual(context), icon: const Icon(Icons.edit_location_alt_outlined), label: Text(context.tr('Manual'))),
           ]),
         ),
         if (_error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
@@ -118,7 +119,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
     var tzid = cur.tzid;
     var il = cur.il;
     final zones = tz.timeZoneDatabase.locations.keys.toList()..sort();
-    await showModalBottomSheet<void>(
+    await showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -141,8 +142,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                   fieldViewBuilder: (c, ctrl, focus, submit) =>
                       TextField(controller: ctrl, focusNode: focus, decoration: InputDecoration(labelText: context.tr('Time zone'))),
                 ),
-                SwitchListTile.adaptive(contentPadding: EdgeInsets.zero, title: Text(context.tr('Israel customs')), value: il, onChanged: (v) => setSt(() => il = v)),
-                FilledButton(
+                NativeSwitchTile(contentPadding: EdgeInsets.zero, title: Text(context.tr('Israel customs')), value: il, onChanged: (v) => setSt(() => il = v)),
+                NativeButton.filled(
                   onPressed: () {
                     final la = double.tryParse(lat.text);
                     final lo = double.tryParse(lon.text);

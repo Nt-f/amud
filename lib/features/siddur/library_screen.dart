@@ -22,6 +22,7 @@ import 'today_summary.dart';
 import 'day_guide_screen.dart';
 import 'siddur_print.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 /// Siddur tab: today's services for the default nusach plus all books.
 class LibraryScreen extends ConsumerWidget {
@@ -57,8 +58,8 @@ class LibraryScreen extends ConsumerWidget {
         large: true,
         title: Text(context.tr('Siddur')),
         actions: [
-          IconButton(tooltip: context.tr('Siddur for a date'), icon: const Icon(Icons.event_note), onPressed: () => openDayGuide(context, ref.read(readerDaytimeDateProvider))),
-          IconButton(tooltip: context.tr('Print siddur'), icon: const Icon(Icons.print), onPressed: () => openSiddurPrint(context, ref.read(readerDaytimeDateProvider))),
+          NativeIconButton(tooltip: context.tr('Siddur for a date'), icon: const Icon(Icons.event_note), onPressed: () => openDayGuide(context, ref.read(readerDaytimeDateProvider))),
+          NativeIconButton(tooltip: context.tr('Print siddur'), icon: const Icon(Icons.print), onPressed: () => openSiddurPrint(context, ref.read(readerDaytimeDateProvider))),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(PageSearchBar.height),
@@ -214,7 +215,7 @@ class _TodayServices extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = SiddurColors.of(context);
     final s = ref.watch(settingsProvider);
-    if (!root.hasValue) return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator.adaptive()));
+    if (!root.hasValue) return const SizedBox(height: 120, child: Center(child: NativeSpinner()));
 
     final today = {
       'omer': ctx['omer'] || night['omer'],
@@ -458,7 +459,7 @@ class _BookEntry extends ConsumerWidget {
       en: book.title,
       he: book.heTitle,
       onTap: () => context.push('/siddur/book/${Uri.encodeComponent(book.title)}'),
-      trailing: IconButton(
+      trailing: NativeIconButton(
         tooltip: context.tr(isDefault ? 'Default' : 'Make default'),
         isSelected: isDefault,
         icon: Icon(isDefault ? Icons.star : Icons.star_outline, color: isDefault ? scheme.primary : scheme.outline),
@@ -484,7 +485,7 @@ class BookScreen extends ConsumerWidget {
       appBar: GlassAppBar(
         title: Text(context.prayerTitle(ref.watch(settingsProvider), book, ref.watch(bookProvider(book)).value?.heTitle ?? book)),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Text versions'),
             icon: const Icon(Icons.layers_outlined),
             onPressed: () => context.push('/siddur/book/${Uri.encodeComponent(book)}/versions'),
@@ -532,7 +533,7 @@ class _TocNode extends ConsumerWidget {
           style: theme.textTheme.bodySmall?.copyWith(color: colors.excluded)),
       _ => null,
     };
-    final read = IconButton(
+    final read = NativeIconButton(
       tooltip: context.tr('Read'),
       icon: const Icon(Icons.chrome_reader_mode_outlined),
       onPressed: () => context.push(readerPath(book, node.id)),

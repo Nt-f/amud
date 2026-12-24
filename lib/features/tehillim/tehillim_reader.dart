@@ -23,6 +23,7 @@ import '../settings/typesetting_options.dart';
 import 'tehillim_data.dart';
 import 'tehillim_progress.dart';
 import '../../core/glass.dart';
+import '../../core/native.dart';
 
 String tehillimReadPath(Portion p) => Uri(path: '/torah/tehillim/read', queryParameters: {
       'p': p.encoded,
@@ -123,7 +124,7 @@ class _TehillimReaderScreenState extends ConsumerState<TehillimReaderScreen> {
           Text('${context.tr('Tehillim')} ${p.rangeLabel}', style: Theme.of(context).textTheme.bodySmall),
         ]),
         actions: [
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Reader mode'),
             isSelected: _readerMode,
             icon: const Icon(Icons.chrome_reader_mode_outlined),
@@ -133,7 +134,7 @@ class _TehillimReaderScreenState extends ConsumerState<TehillimReaderScreen> {
               if (_readerMode) _showStep(_step, animate: true);
             },
           ),
-          IconButton(
+          NativeIconButton(
             tooltip: context.tr('Text settings'),
             icon: const Icon(Icons.text_fields),
             onPressed: () => showTehillimSettings(context),
@@ -291,7 +292,7 @@ class _ChapterHeader extends ConsumerWidget {
     final header = Padding(
       padding: EdgeInsets.only(top: s.typesetting && ornament ? 4 : 20, bottom: 6),
       child: Row(children: [
-        IconButton(
+        NativeIconButton(
           tooltip: context.tr(read ? 'Mark as unread' : 'Mark as read'),
           icon: Icon(read ? Icons.check_circle : Icons.radio_button_unchecked, color: read ? colors.todayBar : theme.colorScheme.outline),
           onPressed: () {
@@ -443,7 +444,7 @@ class _Footer extends ConsumerWidget {
       padding: const EdgeInsets.only(top: 28),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (chapters.isNotEmpty)
-          FilledButton.icon(
+          NativeButton.filledIcon(
             onPressed: allRead
                 ? null
                 : () {
@@ -467,7 +468,7 @@ class _Footer extends ConsumerWidget {
           Row(children: [
             if (single > 1)
               Expanded(
-                child: OutlinedButton.icon(
+                child: NativeButton.outlinedIcon(
                   onPressed: () => Router.neglect(context, () => context.pushReplacement(tehillimReadPath(chapterPortion(single - 1)))),
                   icon: const Icon(Icons.arrow_back),
                   label: Text(context.tr('Psalm {n}', {'n': single - 1})),
@@ -476,7 +477,7 @@ class _Footer extends ConsumerWidget {
             if (single > 1 && single < 150) const SizedBox(width: 8),
             if (single < 150)
               Expanded(
-                child: FilledButton.tonalIcon(
+                child: NativeButton.tonalIcon(
                   onPressed: () => Router.neglect(context, () => context.pushReplacement(tehillimReadPath(chapterPortion(single + 1)))),
                   icon: const Icon(Icons.arrow_forward),
                   label: Text(context.tr('Psalm {n}', {'n': single + 1})),
@@ -491,18 +492,16 @@ class _Footer extends ConsumerWidget {
 
 Portion chapterPortion(int c) => Portion('Psalm $c', 'מזמור ${hebrewNumeral(c)}', [Passage(c)]);
 
-void _celebrate(BuildContext context) => showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        icon: const Icon(Icons.celebration, size: 40),
-        title: Text(c.tr('Sefer Tehillim completed!')),
-        content: Text(c.tr('All 150 chapters are read. A new cycle has begun.')),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(c.tr('Amen')))],
-      ),
+void _celebrate(BuildContext context) => showAdaptiveNotice(
+      context,
+      icon: Icons.celebration,
+      title: context.tr('Sefer Tehillim completed!'),
+      message: context.tr('All 150 chapters are read. A new cycle has begun.'),
+      button: 'Amen',
     );
 
 /// Display options for Tehillim (shared text settings plus Tehillim ones).
-Future<void> showTehillimSettings(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showTehillimSettings(BuildContext context) => showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -520,7 +519,7 @@ class _TehillimSettings extends ConsumerWidget {
     final tn = ref.read(tehillimProgressProvider.notifier);
     final user = ref.watch(fontsProvider);
     final theme = Theme.of(context);
-    Widget sw(String title, bool v, void Function(bool) f, [String? sub]) => SwitchListTile.adaptive(
+    Widget sw(String title, bool v, void Function(bool) f, [String? sub]) => NativeSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: Text(context.tr(title)),
           subtitle: sub == null ? null : Text(context.tr(sub)),
@@ -535,7 +534,7 @@ class _TehillimSettings extends ConsumerWidget {
           Row(children: [
             const Icon(Icons.text_decrease, size: 18),
             Expanded(
-              child: Slider.adaptive(
+              child: NativeSlider(
                 value: s.textScale,
                 min: 0.7,
                 max: 2.2,

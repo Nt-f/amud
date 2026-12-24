@@ -11,6 +11,7 @@ import '../settings/font_gallery_screen.dart';
 import '../settings/typesetting_options.dart';
 import 'book_kind.dart';
 import 'versions_screen.dart';
+import '../../core/native.dart';
 
 /// What a [JumpDetail] puts in the reader's jump bar.
 String jumpDetailHint(JumpDetail d) => switch (d) {
@@ -19,7 +20,7 @@ String jumpDetailHint(JumpDetail d) => switch (d) {
       JumpDetail.sections => 'Each prayer in the service: Tallit, Tefillin, Modeh Ani, each psalm and blessing',
     };
 
-Future<void> showReaderSettings(BuildContext context, String book) => showModalBottomSheet<void>(
+Future<void> showReaderSettings(BuildContext context, String book) => showNativeSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _ReaderSettings(book: book),
@@ -44,7 +45,7 @@ class _ReaderSettings extends ConsumerWidget {
           Row(children: [
             const Icon(Icons.text_decrease, size: 18),
             Expanded(
-              child: Slider.adaptive(
+              child: NativeSlider(
                 value: s.textScale,
                 min: 0.7,
                 max: 2.2,
@@ -60,14 +61,14 @@ class _ReaderSettings extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: readerSettings(s, book).hebrewFont, fontSize: 22 * s.textScale, height: 1.6)),
           const TypesettingOptions(),
-          SwitchListTile.adaptive(contentPadding: EdgeInsets.zero,
+          NativeSwitchTile(contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Keep screen on while reading')), value: s.keepReaderAwake,
             onChanged: (v) => n.update((x) => x.copyWith(keepReaderAwake: v))),
-          SwitchListTile.adaptive(contentPadding: EdgeInsets.zero,
+          NativeSwitchTile(contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Full-screen reader')), value: s.fullscreenReader,
             onChanged: (v) => n.update((x) => x.copyWith(fullscreenReader: v))),
           if (compassPossible)
-            SwitchListTile.adaptive(contentPadding: EdgeInsets.zero,
+            NativeSwitchTile(contentPadding: EdgeInsets.zero,
               title: Text(context.tr('Compass to the Western Wall')), value: s.readerCompass,
               onChanged: (v) => n.update((x) => x.copyWith(readerCompass: v))),
           SheetLabel(context.tr('Prayer text')),
@@ -156,7 +157,7 @@ class _ReaderSettings extends ConsumerWidget {
           // The Sefardi siddur has a font of its own, in the style of
           // Sefardi print.
           if (isSefardiBook(book)) ...[
-            SwitchListTile.adaptive(
+            NativeSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.tr('Sefardi typeface')),
               subtitle: Text(context.tr('This siddur in a font of its own, as Sefardi siddurim are printed')),
@@ -183,19 +184,19 @@ class _ReaderSettings extends ConsumerWidget {
                   {'font': fontLabel(hebrewFamilyFor(s.hebrewFont, teamim: true, nikud: true), const [])}),
               style: theme.textTheme.bodySmall,
             ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr("Show te'amim (trop)")),
             value: s.showTeamim,
             onChanged: (v) => n.update((x) => x.copyWith(showTeamim: v)),
           ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Show nikud (vowels)')),
             value: s.showNikud,
             onChanged: (v) => n.update((x) => x.copyWith(showNikud: v)),
           ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr("Prefer texts with te'amim")),
             subtitle: Text(context.tr('e.g. the Shema with cantillation')),
@@ -203,7 +204,7 @@ class _ReaderSettings extends ConsumerWidget {
             onChanged: (v) => n.update((x) => x.copyWith(preferTrop: v)),
           ),
           SheetLabel(context.tr('Today-aware display')),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Highlight what applies today')),
             value: s.highlightToday,
@@ -224,20 +225,20 @@ class _ReaderSettings extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(context.tr('Sections, lines and additions not said today are removed. Where one of several options is said, the others stay, crossed out.'), style: theme.textTheme.bodySmall),
             ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Show instructions')),
             value: s.showInstructions,
             onChanged: (v) => n.update((x) => x.copyWith(showInstructions: v)),
           ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Show halachic notes')),
             value: s.showNotes,
             onChanged: (v) => n.update((x) => x.copyWith(showNotes: v)),
           ),
           if (s.showNotes)
-            SwitchListTile.adaptive(
+            NativeSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.tr('Short notes')),
               subtitle: Text(context.tr("Brief notes only when they apply today, instead of the siddur's full notes")),
@@ -245,21 +246,21 @@ class _ReaderSettings extends ConsumerWidget {
               onChanged: (v) => n.update((x) => x.copyWith(conciseNotes: v)),
             ),
           if (s.showNotes && !s.conciseNotes)
-            SwitchListTile.adaptive(
+            NativeSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(context.tr('Collapse halachic notes')),
               subtitle: Text(context.tr('Show a one-line note; tap to read it')),
               value: s.collapseNotes,
               onChanged: (v) => n.update((x) => x.copyWith(collapseNotes: v)),
             ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Collapse Chazarat HaShatz')),
             subtitle: Text(context.tr("Kedusha, Birkat Kohanim and Modim DeRabbanan fold into a row")),
             value: s.collapseChazarah,
             onChanged: (v) => n.update((x) => x.copyWith(collapseChazarah: v)),
           ),
-          SwitchListTile.adaptive(
+          NativeSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('Praying with a minyan')),
             subtitle: Text(context.tr('Shows Kedusha, Chazarat HaShatz and Kaddish as applicable')),

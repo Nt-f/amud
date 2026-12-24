@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/analytics.dart';
+import '../../core/native.dart';
 
 /// A feature worth pointing out: taught in the setup walkthrough, and
 /// announced once on Home to people who finished setup before it existed.
@@ -77,7 +78,7 @@ class WhatsNewBanner extends ConsumerWidget {
             for (final f in unseen) Padding(padding: const EdgeInsets.only(top: 12, right: 8), child: FeatureTile(f)),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
+              child: NativeButton.text(
                 onPressed: () {
                   analytics.event('whats_new_dismiss', {'features': unseen.length});
                   ref.read(settingsProvider.notifier).update((x) => x.copyWith(seenFeatures: latestFeature));
