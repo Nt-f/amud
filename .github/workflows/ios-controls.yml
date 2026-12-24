@@ -26,6 +26,8 @@ env:
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
+  # A simulator just started is slow to take Maestro's driver (2 minutes by default).
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
 
 jobs:
