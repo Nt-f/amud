@@ -608,7 +608,8 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
         NativeButton.filledIcon(onPressed: _buildRule, icon: const Icon(Icons.add), label: Text(context.tr('Build a rule'))),
         const SizedBox(height: 12),
         Text(context.tr('Custom presets'), style: theme.textTheme.titleSmall),
-        Wrap(spacing: 8, children: [
+        if (useNativeControls) const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: useNativeControls ? 8 : 0, children: [
           NativeChip(label: context.tr('Say Tachanun on Pesach Sheni'), onPressed: () => _addRule({
             'title': r'tachanun|supplication',
             'when': 'tachanun || (hMonth == 2 && hDay == 14 && weekday && (shacharit || mincha))',
@@ -628,7 +629,7 @@ class _CustomRulesScreenState extends ConsumerState<CustomRulesScreen> {
           controller: _ctrl,
           maxLines: 14,
           style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-          decoration: InputDecoration(border: const OutlineInputBorder(), errorText: _error, errorMaxLines: 4),
+          decoration: InputDecoration(border: fieldOutline, errorText: _error, errorMaxLines: 4),
         ),
         const SizedBox(height: 16),
         Text(context.tr('Condition variables'), style: theme.textTheme.titleSmall),

@@ -204,7 +204,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
               maxLines: 3,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: InputDecoration(border: const OutlineInputBorder(), labelText: context.tr('Pairing code'), hintText: 'amud1:…'),
+              decoration: InputDecoration(border: fieldOutline, labelText: context.tr('Pairing code'), hintText: 'amud1:…'),
             )),
             ListTile(
               leading: const Icon(Icons.login),
@@ -223,7 +223,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                 enableSuggestions: false,
                 onChanged: (_) => setState(() => _workerOk = null),
                 decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
+                  border: fieldOutline,
                   labelText: context.tr('Your own server (optional)'),
                   hintText: 'https://amud-sync.example.workers.dev',
                   helperText: defaultSyncWorker.isEmpty ? context.tr('Required: no default server is set up yet') : null,

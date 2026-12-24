@@ -275,7 +275,7 @@ class _JsCardEditorState extends ConsumerState<JsCardEditor> {
         maxLines: 16,
         minLines: 8,
         style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-        decoration: InputDecoration(labelText: context.tr('Script'), border: OutlineInputBorder(), alignLabelWithHint: true),
+        decoration: InputDecoration(labelText: context.tr('Script'), border: fieldOutline, alignLabelWithHint: true),
         onChanged: (_) => _emit(),
       ),
       const SizedBox(height: 8),

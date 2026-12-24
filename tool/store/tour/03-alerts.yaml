@@ -7,7 +7,7 @@ appId: page.amud
 - runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "03-alerts-2"
-- tapOn: {point: "67%,41.5%"}
+- tapOn: {point: "67%,41%"}
 - runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "03-alerts-3"

@@ -3,7 +3,9 @@ appId: page.amud
 - runScript: {file: open.js, env: {URL: "amud:///?scene=book:ashkenaz;at:2027-02-08T09:41"}}
 - waitForAnimationToEnd: {timeout: 15000}
 - takeScreenshot: "13-home-1"
-- tapOn: {text: "Search.*", optional: true}
+- tapOn: {point: "50%,11%"}
+- runScript: {file: pause.js}
 - inputText: "hallel"
+- runScript: {file: pause.js}
 - waitForAnimationToEnd: {timeout: 2500}
 - takeScreenshot: "13-home-2"

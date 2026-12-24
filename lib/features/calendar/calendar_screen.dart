@@ -100,6 +100,8 @@ class CalendarView extends ConsumerWidget {
         GridView.count(
           crossAxisCount: 7,
           shrinkWrap: true,
+          // Else it keeps clear of the status bar, far above it (iOS 26).
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: compact ? 0.9 : 0.8,
           children: [

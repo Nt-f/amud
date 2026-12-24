@@ -113,6 +113,21 @@ IconData? _iconIn(Widget? w) => switch (w) {
       _ => null,
     };
 
+/// The colour of a filled button on iOS 26. UIKit writes on it in white
+/// whatever colour it's given, so an accent too light for that (each of
+/// them, in dark mode) is darkened until white reads on it.
+Color filledTint(Color accent) {
+  var c = HSLColor.fromColor(accent);
+  while (1.05 / (c.toColor().computeLuminance() + 0.05) < 4.6 && c.lightness > 0) {
+    c = c.withLightness(math.max(0, c.lightness - 0.01));
+  }
+  return c.toColor();
+}
+
+/// The outline of a text field that has one: none on iOS 26, where a field
+/// is filled (see the theme).
+InputBorder? get fieldOutline => useNativeControls ? null : const OutlineInputBorder();
+
 enum _Look { filled, tonal, outlined, text }
 
 /// A push button: UIKit's in Liquid Glass on iOS 26, Material's elsewhere.
@@ -156,8 +171,8 @@ class NativeButton extends StatelessWidget {
 
   Widget _native(BuildContext context, String text) {
     final scheme = Theme.of(context).colorScheme;
-    // The app's own dark-mode blue is light: white on it can't be read.
-    final on = _look == _Look.filled ? scheme.onPrimary : null;
+    final filled = _look == _Look.filled;
+    final on = filled ? Colors.white : null;
     final size = MediaQuery.textScalerOf(context).scale(_look == _Look.text ? 16 : 17);
     final font = TextStyle(fontSize: size, fontWeight: FontWeight.w600);
     final data = _iconIn(icon);
@@ -176,7 +191,7 @@ class NativeButton extends StatelessWidget {
         customIcon: _custom(data),
         onPressed: onPressed,
         enabled: onPressed != null,
-        tint: scheme.primary,
+        tint: filled ? filledTint(scheme.primary) : scheme.primary,
         config: CNButtonConfig(
           style: switch (_look) {
             _Look.filled => CNButtonStyle.prominentGlass,

@@ -11,6 +11,7 @@ import 'package:amud/core/text_report.dart';
 import 'package:amud/core/theme.dart';
 import 'package:amud/features/alerts/alert_editor.dart';
 import 'package:amud/features/alerts/alerts_screen.dart';
+import 'package:amud/features/calendar/calendar_screen.dart';
 import 'package:amud/features/home/card_registry.dart';
 import 'package:amud/features/home/cards/builtin_cards.dart';
 import 'package:amud/features/home/home_screen.dart';
@@ -122,6 +123,9 @@ void main() {
     'Tehillim': () => const TehillimScreen(),
     'Zmanim': () => const ZmanimScreen(),
     'Home': () => const HomeScreen(),
+    'Calendar': () => const CalendarScreen(),
+    'Custom rules': () => const CustomRulesScreen(),
+    'the shiurim converter': () => const Scaffold(body: SingleChildScrollView(child: ShiurimConverter())),
   };
   for (final MapEntry(key: name, value: screen) in screens.entries) {
     for (final (width, lang) in [(360.0, UiLanguage.en), (320.0, UiLanguage.yi)]) {
@@ -196,6 +200,16 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('the calendar starts right under the weekdays, not a status bar below them', variant: _iOS, (t) async {
+    await _phone(t, 402, const CalendarScreen());
+    t.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+    await t.pump();
+    final grid = t.widget<GridView>(find.byType(GridView));
+    expect(grid.padding, EdgeInsets.zero);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 20));
+  });
 
   testWidgets('choices: segments where the labels fit, a pop-up menu where they don\'t', variant: _iOS, (t) async {
     var picked = 'a';

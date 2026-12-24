@@ -7,7 +7,7 @@ iOS controls as they really are: no test on another system draws UIKit's.
 Needs a build made with
   flutter build ios --simulator --debug --dart-define=AMUD_STORE_SCENES=true
 installed on DEVICE, and maestro on the PATH. A label that isn't found is
-passed over, so look at every picture.
+passed over, so look at every picture. It fails when the app threw anything.
 
 Maestro takes over a minute to start, so one run of it does every screen. A
 flow can't run simctl itself: tour/open.js asks the little server here to.
@@ -62,8 +62,19 @@ threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', 8765), Server).serve_f
 os.makedirs(out, exist_ok=True)
 raw = os.path.join(out, 'maestro')
 started = time.time()
+# What the app prints: an exception on the way shows here and not always in a
+# picture, and the first is the one to look at.
+applog = os.path.join(out, 'app.log')
+log = subprocess.Popen(['xcrun', 'simctl', 'spawn', device, 'log', 'stream', '--style', 'compact', '--level', 'debug',
+                        '--predicate', 'process == "Runner" AND (eventMessage CONTAINS "flutter" OR subsystem CONTAINS "flutter")'],
+                       stdout=open(applog, 'w'), stderr=subprocess.STDOUT)
 code = subprocess.run(['maestro', '--device', device, 'test', '--test-output-dir', raw, *flows]).returncode
 print(f'{len(flows)} screens in {time.time() - started:.0f} s, maestro exit {code}')
+log.terminate()
+log.wait()
+thrown = [l for l in open(applog, errors='replace') if 'EXCEPTION CAUGHT' in l or 'Unhandled Exception' in l]
+for line in thrown[:20]:
+    print('THROWN', line.strip()[:300])
 
 # Maestro files each flow's pictures in folders of its own.
 wanted = {os.path.basename(f)[:-5] for f in flows}
@@ -77,4 +88,6 @@ for png in glob.glob(os.path.join(raw, '**', '*.png'), recursive=True):
 missing = sorted(wanted - found)
 if missing:
     sys.exit('No pictures of: ' + ', '.join(missing))
+if thrown:
+    sys.exit(f'{len(thrown)} exceptions in the app: see app.log')
 sys.exit(code)

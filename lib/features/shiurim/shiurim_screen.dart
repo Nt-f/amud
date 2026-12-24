@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -224,22 +226,21 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
         controller: _amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-        decoration: InputDecoration(labelText: context.tr('Amount'), border: const OutlineInputBorder()),
+        decoration: InputDecoration(labelText: context.tr('Amount'), border: fieldOutline),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 12),
-      Row(children: [
-        Expanded(
-          child: NativeDropdown<String>(
-            key: ValueKey('from-${m.id}-$_from'),
-            value: _from,
-            label: context.tr('From'),
-            outlined: true,
-            items: [for (final u in m.units) item(u)],
-            onChanged: (v) => setState(() => _from = v),
-          ),
-        ),
-        NativeIconButton(
+      LayoutBuilder(builder: (context, c) {
+        Widget pick(String name, String value, ValueChanged<String> set) => NativeDropdown<String>(
+              key: ValueKey('$name-${m.id}-$value'),
+              value: value,
+              label: context.tr(name),
+              outlined: true,
+              items: [for (final u in m.units) item(u)],
+              onChanged: (v) => setState(() => set(v)),
+            );
+        final units = [pick('From', _from, (v) => _from = v), pick('To', _to, (v) => _to = v)];
+        final swap = NativeIconButton(
           tooltip: context.tr('Swap'),
           icon: const Icon(Icons.swap_horiz),
           onPressed: () => setState(() {
@@ -247,18 +248,13 @@ class _ConverterState extends ConsumerState<ShiurimConverter> {
             _from = _to;
             _to = from;
           }),
-        ),
-        Expanded(
-          child: NativeDropdown<String>(
-            key: ValueKey('to-${m.id}-$_to'),
-            value: _to,
-            label: context.tr('To'),
-            outlined: true,
-            items: [for (final u in m.units) item(u)],
-            onChanged: (v) => setState(() => _to = v),
-          ),
-        ),
-      ]),
+        );
+        // Under each other where a unit's name would be cut short.
+        final widest = m.units.fold(0.0, (w, u) => math.max(w, textWidth(context, unitName(u), theme.textTheme.bodyLarge)));
+        return widest + 56 <= (c.maxWidth - 48) / 2
+            ? Row(children: [Expanded(child: units[0]), swap, Expanded(child: units[1])])
+            : Row(children: [Expanded(child: Column(spacing: 12, children: units)), swap]);
+      }),
       const SizedBox(height: 16),
       Card(
         color: theme.colorScheme.primaryContainer,
@@ -358,10 +354,11 @@ class _ShiurimSettingsSheet extends ConsumerWidget {
           Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Text(context.tr('Price of silver'), style: theme.textTheme.titleSmall)),
           Row(children: [
             SizedBox(
-              width: 72,
+              // Wide enough for its own name.
+              width: math.max(72, textWidth(context, context.tr('Currency'), theme.textTheme.bodyLarge) * 0.75 + 34),
               child: TextFormField(
                 initialValue: s.currency,
-                decoration: InputDecoration(labelText: context.tr('Currency'), border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('Currency'), border: fieldOutline),
                 onChanged: (v) => n.update((x) => x.copyWith(currency: v.trim())),
               ),
             ),
@@ -370,7 +367,7 @@ class _ShiurimSettingsSheet extends ConsumerWidget {
               child: TextFormField(
                 initialValue: s.silverPerGram == null ? '' : formatAmount(s.silverPerGram!),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: context.tr('Per gram'), border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: context.tr('Per gram'), border: fieldOutline),
                 onChanged: (v) => n.update((x) => x.copyWith(silverPerGram: () => double.tryParse(v.replaceAll(',', '')))),
               ),
             ),

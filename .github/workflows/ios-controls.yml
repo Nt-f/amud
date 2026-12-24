@@ -11,6 +11,10 @@ name: iOS controls
 # compiles it and it's put into the kept app.
 on:
   workflow_dispatch:
+    inputs:
+      screens:
+        description: Only these (tour/*.yaml, by name, spaces between); all if empty
+        default: ''
   push:
     branches: ['ios-*']
 
@@ -133,7 +137,9 @@ jobs:
           xcrun simctl ui "$UDID" content_size ${{ matrix.size }}
           xcrun simctl install "$UDID" Runner.app
       - name: Tour
-        run: python3 tool/store/controls_tour.py "$UDID" shots
+        env:
+          SCREENS: ${{ inputs.screens }}
+        run: python3 tool/store/controls_tour.py "$UDID" shots $SCREENS
       - if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -69,10 +69,13 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(
-                decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: context.tr('Search fonts'), isDense: true),
-                onChanged: (v) => setState(() => _query = v),
-              ),
+              if (useNativeControls)
+                NativeSearchField(text: _query, hint: context.tr('Search fonts'), onChanged: (v) => setState(() => _query = v))
+              else
+                TextField(
+                  decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: context.tr('Search fonts'), isDense: true),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
               const SizedBox(height: 12),
               ChoiceChips<String>(
                 options: [for (final (label, text) in _samples) (text, context.tr(label))],
@@ -86,7 +89,7 @@ class _FontGalleryScreenState extends ConsumerState<FontGalleryScreen> {
               TextField(
                 controller: _custom,
                 textDirection: TextDirection.rtl,
-                decoration: InputDecoration(hintText: context.tr('Or type your own preview text…'), isDense: true),
+                decoration: InputDecoration(hintText: context.tr('Or type your own preview text…'), isDense: !useNativeControls),
                 onChanged: (_) => setState(() {}),
               ),
               Row(children: [

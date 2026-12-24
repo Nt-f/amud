@@ -1,3 +1,4 @@
+import 'package:amud/core/native.dart';
 import 'package:amud/core/settings.dart';
 import 'package:amud/core/theme.dart';
 import 'package:amud/features/zmanim/day_sky.dart';
@@ -34,6 +35,8 @@ void main() {
           expect(_contrast(c.tertiary, ground), greaterThan(4.5));
         }
         expect(_contrast(c.onPrimary, c.primary), greaterThan(4.5));
+        // iOS 26's filled buttons, which are always written on in white.
+        expect(_contrast(Colors.white, filledTint(c.primary)), greaterThan(4.5));
         expect(_contrast(c.onPrimaryContainer, c.primaryContainer), greaterThan(4.5));
         expect(_contrast(c.onTertiaryContainer, c.tertiaryContainer), greaterThan(4.5));
       });

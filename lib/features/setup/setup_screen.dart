@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:siddur_engine/siddur_engine.dart';
@@ -70,7 +71,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final last = _page == _count - 1;
-    return Scaffold(
+    final dark = theme.brightness == Brightness.dark;
+    // No app bar here to say what colour the status bar's words are.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(statusBarBrightness: theme.brightness, statusBarIconBrightness: dark ? Brightness.light : Brightness.dark),
+      child: Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -138,7 +143,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -314,6 +319,7 @@ class _SiddurPage extends ConsumerWidget {
                   RadioListTile<String>.adaptive(
                     // The checkmark of UIKit's lists.
                     useCupertinoCheckmarkStyle: true,
+                    activeColor: Theme.of(context).colorScheme.primary,
                     value: b.title,
                     title: SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Text(context.term(b.title)),
