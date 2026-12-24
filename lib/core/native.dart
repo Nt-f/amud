@@ -1,110 +1,110 @@
-/// The app's controls and modals. On iOS 26 and later each is UIKit's own,
-/// drawn in Liquid Glass; elsewhere it's the Material (or Cupertino) widget
+/// The app's controls and modals. On iOS 26 and later they have the look of
+/// UIKit's Liquid Glass; elsewhere each is the Material (or Cupertino) widget
 /// it's named for, with the same arguments. Screens use these rather than
-/// `FilledButton`, `Switch.adaptive`, `showDialog` and so on, so nothing on
-/// an iPhone is a drawing of a control.
+/// `FilledButton`, `Switch.adaptive`, `showDialog` and so on.
 ///
-/// UIKit's views can't sit in an `IntrinsicWidth` or `IntrinsicHeight`
-/// (an `AlertDialog` has one): dialogs go through [showNativeDialog].
+/// What UIKit shows over the page (menus, alerts, action sheets, the date
+/// picker's sheet) is UIKit's own. What's in the page is drawn by Flutter:
+/// each UIKit view in a page is composited apart from it on every frame, and
+/// a dozen of them made scrolling and page transitions stutter. The tab bar
+/// (app.dart) is the only one. Don't embed others.
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
+import 'package:cupertino_native_better/utils/native_context_menu.dart' show showNativeContextMenu;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'l10n.dart';
 import 'theme.dart';
 
 export 'theme.dart' show useNativeControls;
 
-/// SF Symbols for the icons that buttons and menus use. One that isn't here
-/// is drawn from its own font.
-final _symbols = <IconData, String>{
-  Icons.add: 'plus',
-  Icons.add_alert: 'bell.badge',
-  Icons.add_alert_outlined: 'bell.badge',
-  Icons.arrow_back: 'chevron.backward',
-  Icons.arrow_downward: 'arrow.down',
-  Icons.arrow_forward: 'arrow.forward',
-  Icons.arrow_upward: 'arrow.up',
-  Icons.article_outlined: 'doc.text',
-  Icons.auto_stories: 'book.fill',
-  Icons.auto_stories_outlined: 'book',
-  Icons.bookmark_add_outlined: 'bookmark',
-  Icons.bookmark_outline: 'bookmark',
-  Icons.calendar_month: 'calendar',
-  Icons.calendar_month_outlined: 'calendar',
-  Icons.check: 'checkmark',
-  Icons.check_circle: 'checkmark.circle.fill',
-  Icons.check_circle_outline: 'checkmark.circle',
-  Icons.chevron_left: 'chevron.left',
-  Icons.chevron_right: 'chevron.right',
-  Icons.chrome_reader_mode: 'text.page.fill',
-  Icons.chrome_reader_mode_outlined: 'text.page',
-  Icons.close: 'xmark',
-  Icons.code: 'chevron.left.forwardslash.chevron.right',
-  Icons.copy: 'doc.on.doc',
-  Icons.copy_all_outlined: 'doc.on.doc',
-  Icons.dashboard_customize_outlined: 'square.grid.2x2',
-  Icons.delete_outline: 'trash',
-  Icons.done_all: 'checkmark.circle',
-  Icons.download: 'arrow.down.circle',
-  Icons.edit_location_alt_outlined: 'mappin.and.ellipse',
-  Icons.edit_outlined: 'pencil',
-  Icons.event: 'calendar',
-  Icons.file_download_outlined: 'square.and.arrow.down',
-  Icons.file_upload_outlined: 'square.and.arrow.up',
-  Icons.font_download_outlined: 'textformat',
-  Icons.grid_view: 'square.grid.2x2',
-  Icons.help_outline: 'questionmark.circle',
-  Icons.info_outline: 'info.circle',
-  Icons.link: 'link',
-  Icons.menu_book: 'book',
-  Icons.menu_book_outlined: 'book',
-  Icons.mic: 'mic.fill',
-  Icons.mic_none: 'mic',
-  Icons.more_vert: 'ellipsis',
-  Icons.my_location: 'location',
-  Icons.notifications_active_outlined: 'bell.badge',
-  Icons.notifications_outlined: 'bell',
-  Icons.open_in_full: 'arrow.up.left.and.arrow.down.right',
-  Icons.north_east: 'arrow.up.right',
-  Icons.open_in_new: 'arrow.up.forward.square',
-  Icons.person_outline: 'person',
-  Icons.play_arrow: 'play.fill',
-  Icons.print: 'printer',
-  Icons.refresh: 'arrow.clockwise',
-  Icons.remove_circle_outline: 'minus.circle',
-  Icons.restart_alt: 'arrow.counterclockwise',
-  Icons.search: 'magnifyingglass',
-  Icons.settings: 'gearshape',
-  Icons.settings_outlined: 'gearshape',
-  Icons.short_text: 'text.alignleft',
-  Icons.stop: 'stop.fill',
-  Icons.subject: 'text.justify',
-  Icons.swap_horiz: 'arrow.left.arrow.right',
-  Icons.sync: 'arrow.triangle.2.circlepath',
-  Icons.system_update: 'arrow.down.app',
-  Icons.text_fields: 'textformat.size',
-  Icons.today: 'calendar',
-  Icons.tune: 'slider.horizontal.3',
-  Icons.unfold_less: 'rectangle.compress.vertical',
-  Icons.unfold_more: 'rectangle.expand.vertical',
-  Icons.upload_file: 'square.and.arrow.up',
-  Icons.view_agenda_outlined: 'rectangle.grid.1x2',
-  Icons.visibility_off_outlined: 'eye.slash',
-  Icons.visibility_outlined: 'eye',
+/// The SF Symbol for each icon that buttons and menus use: its name, for
+/// UIKit's menus, and Flutter's drawing of it. An icon that isn't here is
+/// drawn as it is.
+final _symbols = <IconData, (String, IconData)>{
+  Icons.add: ('plus', CupertinoIcons.plus),
+  Icons.add_alert: ('bell.badge', CupertinoIcons.bell),
+  Icons.add_alert_outlined: ('bell.badge', CupertinoIcons.bell),
+  Icons.arrow_back: ('chevron.backward', CupertinoIcons.back),
+  Icons.arrow_downward: ('arrow.down', CupertinoIcons.arrow_down),
+  Icons.arrow_forward: ('arrow.forward', CupertinoIcons.arrow_right),
+  Icons.arrow_upward: ('arrow.up', CupertinoIcons.arrow_up),
+  Icons.article_outlined: ('doc.text', CupertinoIcons.doc_text),
+  Icons.auto_stories: ('book.fill', CupertinoIcons.book_fill),
+  Icons.auto_stories_outlined: ('book', CupertinoIcons.book),
+  Icons.bookmark_add_outlined: ('bookmark', CupertinoIcons.bookmark),
+  Icons.bookmark_outline: ('bookmark', CupertinoIcons.bookmark),
+  Icons.calendar_month: ('calendar', CupertinoIcons.calendar),
+  Icons.calendar_month_outlined: ('calendar', CupertinoIcons.calendar),
+  Icons.check: ('checkmark', CupertinoIcons.checkmark),
+  Icons.check_circle: ('checkmark.circle.fill', CupertinoIcons.checkmark_circle_fill),
+  Icons.check_circle_outline: ('checkmark.circle', CupertinoIcons.checkmark_circle),
+  Icons.chevron_left: ('chevron.left', CupertinoIcons.chevron_left),
+  Icons.chevron_right: ('chevron.right', CupertinoIcons.chevron_right),
+  Icons.chrome_reader_mode: ('text.page.fill', CupertinoIcons.doc_text_fill),
+  Icons.chrome_reader_mode_outlined: ('text.page', CupertinoIcons.doc_plaintext),
+  Icons.close: ('xmark', CupertinoIcons.xmark),
+  Icons.code: ('chevron.left.forwardslash.chevron.right', CupertinoIcons.chevron_left_slash_chevron_right),
+  Icons.copy: ('doc.on.doc', CupertinoIcons.doc_on_doc),
+  Icons.copy_all_outlined: ('doc.on.doc', CupertinoIcons.doc_on_doc),
+  Icons.dashboard_customize_outlined: ('square.grid.2x2', CupertinoIcons.square_grid_2x2),
+  Icons.delete_outline: ('trash', CupertinoIcons.trash),
+  Icons.done_all: ('checkmark.circle', CupertinoIcons.checkmark_circle),
+  Icons.download: ('arrow.down.circle', CupertinoIcons.arrow_down_circle),
+  Icons.edit_location_alt_outlined: ('mappin.and.ellipse', CupertinoIcons.map_pin_ellipse),
+  Icons.edit_outlined: ('pencil', CupertinoIcons.pencil),
+  Icons.event: ('calendar', CupertinoIcons.calendar),
+  Icons.file_download_outlined: ('square.and.arrow.down', CupertinoIcons.square_arrow_down),
+  Icons.file_upload_outlined: ('square.and.arrow.up', CupertinoIcons.square_arrow_up),
+  Icons.font_download_outlined: ('textformat', CupertinoIcons.textformat),
+  Icons.grid_view: ('square.grid.2x2', CupertinoIcons.square_grid_2x2),
+  Icons.help_outline: ('questionmark.circle', CupertinoIcons.question_circle),
+  Icons.info_outline: ('info.circle', CupertinoIcons.info_circle),
+  Icons.link: ('link', CupertinoIcons.link),
+  Icons.menu_book: ('book', CupertinoIcons.book),
+  Icons.menu_book_outlined: ('book', CupertinoIcons.book),
+  Icons.mic: ('mic.fill', CupertinoIcons.mic_fill),
+  Icons.mic_none: ('mic', CupertinoIcons.mic),
+  Icons.more_vert: ('ellipsis', CupertinoIcons.ellipsis),
+  Icons.my_location: ('location', CupertinoIcons.location),
+  Icons.notifications_active_outlined: ('bell.badge', CupertinoIcons.bell),
+  Icons.notifications_outlined: ('bell', CupertinoIcons.bell),
+  Icons.open_in_full: ('arrow.up.left.and.arrow.down.right', CupertinoIcons.arrow_up_left_arrow_down_right),
+  Icons.north_east: ('arrow.up.right', CupertinoIcons.arrow_up_right),
+  Icons.open_in_new: ('arrow.up.forward.square', CupertinoIcons.arrow_up_right_square),
+  Icons.person_outline: ('person', CupertinoIcons.person),
+  Icons.play_arrow: ('play.fill', CupertinoIcons.play_fill),
+  Icons.print: ('printer', CupertinoIcons.printer),
+  Icons.refresh: ('arrow.clockwise', CupertinoIcons.arrow_clockwise),
+  Icons.remove_circle_outline: ('minus.circle', CupertinoIcons.minus_circle),
+  Icons.restart_alt: ('arrow.counterclockwise', CupertinoIcons.arrow_counterclockwise),
+  Icons.search: ('magnifyingglass', CupertinoIcons.search),
+  Icons.settings: ('gearshape', CupertinoIcons.gear_alt),
+  Icons.settings_outlined: ('gearshape', CupertinoIcons.gear_alt),
+  Icons.short_text: ('text.alignleft', CupertinoIcons.text_alignleft),
+  Icons.stop: ('stop.fill', CupertinoIcons.stop_fill),
+  Icons.subject: ('text.justify', CupertinoIcons.text_justify),
+  Icons.swap_horiz: ('arrow.left.arrow.right', CupertinoIcons.arrow_right_arrow_left),
+  Icons.sync: ('arrow.triangle.2.circlepath', CupertinoIcons.arrow_2_circlepath),
+  Icons.system_update: ('arrow.down.app', CupertinoIcons.square_arrow_down),
+  Icons.text_fields: ('textformat.size', CupertinoIcons.textformat_size),
+  Icons.today: ('calendar', CupertinoIcons.calendar),
+  Icons.tune: ('slider.horizontal.3', CupertinoIcons.slider_horizontal_3),
+  Icons.unfold_less: ('rectangle.compress.vertical', CupertinoIcons.rectangle_compress_vertical),
+  Icons.unfold_more: ('rectangle.expand.vertical', CupertinoIcons.rectangle_expand_vertical),
+  Icons.upload_file: ('square.and.arrow.up', CupertinoIcons.square_arrow_up),
+  Icons.view_agenda_outlined: ('rectangle.grid.1x2', CupertinoIcons.rectangle_grid_1x2),
+  Icons.visibility_off_outlined: ('eye.slash', CupertinoIcons.eye_slash),
+  Icons.visibility_outlined: ('eye', CupertinoIcons.eye),
 };
 
-CNSymbol? _symbol(IconData? i, double size, Color? color) => switch (_symbols[i]) {
-      final name? => CNSymbol(name, size: size, color: color),
-      // The colour of an icon drawn from its font comes from here too.
-      null => i == null ? null : CNSymbol('', size: size, color: color),
-    };
-
-IconData? _custom(IconData? i) => _symbols.containsKey(i) ? null : i;
+IconData _drawn(IconData i) => _symbols[i]?.$2 ?? i;
 
 /// The icon in [w], through a badge or a box around it.
 IconData? _iconIn(Widget? w) => switch (w) {
@@ -113,9 +113,9 @@ IconData? _iconIn(Widget? w) => switch (w) {
       _ => null,
     };
 
-/// The colour of a filled button on iOS 26. UIKit writes on it in white
-/// whatever colour it's given, so an accent too light for that (each of
-/// them, in dark mode) is darkened until white reads on it.
+/// The colour of a filled button on iOS 26, which has white words: an accent
+/// too light for that (each of them, in dark mode) is darkened until they
+/// read on it.
 Color filledTint(Color accent) {
   var c = HSLColor.fromColor(accent);
   while (1.05 / (c.toColor().computeLuminance() + 0.05) < 4.6 && c.lightness > 0) {
@@ -128,10 +128,76 @@ Color filledTint(Color accent) {
 /// is filled (see the theme).
 InputBorder? get fieldOutline => useNativeControls ? null : const OutlineInputBorder();
 
+/// Answers a touch as UIKit's glass does: it swells a little and dims.
+class _Press extends StatefulWidget {
+  final VoidCallback? onPressed;
+  final String? label;
+  final bool? selected;
+  final Widget child;
+  const _Press({required this.onPressed, this.label, this.selected, required this.child});
+
+  @override
+  State<_Press> createState() => _PressState();
+}
+
+class _PressState extends State<_Press> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (mounted && v != _down) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: on,
+      selected: widget.selected,
+      label: widget.label,
+      excludeSemantics: widget.label != null,
+      onTap: widget.onPressed,
+      child: FocusableActionDetector(
+        enabled: on,
+        mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onPressed?.call())},
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapDown: on ? (_) => _set(true) : null,
+          onTapUp: on ? (_) => _set(false) : null,
+          onTapCancel: on ? () => _set(false) : null,
+          onTap: widget.onPressed,
+          child: AnimatedScale(
+            scale: _down ? 1.04 : 1,
+            duration: Duration(milliseconds: _down ? 90 : 220),
+            curve: Curves.easeOut,
+            child: AnimatedOpacity(
+              opacity: !on ? 0.4 : (_down ? 0.65 : 1),
+              duration: Duration(milliseconds: _down ? 60 : 220),
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A piece of glass that sits on a page: a light fill with a bright edge.
+/// It has no blur of its own, so a page can have many.
+ShapeDecoration glassPiece(BuildContext context, {ShapeBorder? shape, Color? fill}) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final side = BorderSide(color: (dark ? Colors.white : Colors.black).withValues(alpha: dark ? 0.16 : 0.08), width: 0.7);
+  return ShapeDecoration(
+    shape: shape ?? StadiumBorder(side: fill == null ? side : BorderSide.none),
+    color: fill ?? (dark ? Colors.white.withValues(alpha: 0.11) : Colors.black.withValues(alpha: 0.055)),
+  );
+}
+
 enum _Look { filled, tonal, outlined, text }
 
-/// A push button: UIKit's in Liquid Glass on iOS 26, Material's elsewhere.
-/// Its label is a [Text]; a button with anything else in it stays Flutter's.
+/// A push button: a capsule of glass on iOS 26, Material's elsewhere.
 class NativeButton extends StatelessWidget {
   final _Look _look;
   final VoidCallback? onPressed;
@@ -154,8 +220,7 @@ class NativeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = switch (label) { Text(:final data) => data, _ => null };
-    if (useNativeControls && text != null) return _native(context, text);
+    if (useNativeControls) return _native(context);
     final i = icon;
     return switch (_look) {
       _Look.filled when i != null => FilledButton.icon(onPressed: onPressed, icon: i, label: label, style: style),
@@ -169,48 +234,38 @@ class NativeButton extends StatelessWidget {
     };
   }
 
-  Widget _native(BuildContext context, String text) {
+  Widget _native(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final filled = _look == _Look.filled;
-    final on = filled ? Colors.white : null;
-    final size = MediaQuery.textScalerOf(context).scale(_look == _Look.text ? 16 : 17);
-    final font = TextStyle(fontSize: size, fontWeight: FontWeight.w600);
+    final filled = _look == _Look.filled, bare = _look == _Look.text;
+    final color = filled ? Colors.white : scheme.primary;
     final data = _iconIn(icon);
-    return LayoutBuilder(builder: (context, c) {
-      // Beside its label: the button's own insets, and the icon.
-      final extra = 36.0 + (data == null ? 0 : size + 10);
-      final p = TextPainter(
-          text: TextSpan(text: text, style: font), textDirection: Directionality.of(context), textAlign: TextAlign.center)
-        ..layout(maxWidth: c.hasBoundedWidth ? math.max(40, c.maxWidth - extra) : double.infinity);
-      final wraps = p.computeLineMetrics().length > 1;
-      final height = math.max(_look == _Look.text ? 40.0 : 46.0, p.height + 20);
-      p.dispose();
-      return CNButton(
-        label: text,
-        icon: _symbol(data, size, on),
-        customIcon: _custom(data),
-        onPressed: onPressed,
-        enabled: onPressed != null,
-        tint: filled ? filledTint(scheme.primary) : scheme.primary,
-        config: CNButtonConfig(
-          style: switch (_look) {
-            _Look.filled => CNButtonStyle.prominentGlass,
-            _Look.tonal || _Look.outlined => CNButtonStyle.glass,
-            _Look.text => CNButtonStyle.plain,
-          },
-          // Full width where the layout stretches it, else its label's.
-          shrinkWrap: !c.hasTightWidth && !wraps,
-          minHeight: height,
-          // A long label (Yiddish, large text) takes more lines, never "…".
-          maxLines: wraps ? 4 : 1,
-          customIconSize: size,
-          imagePadding: 6,
-          labelFontSize: size,
-          labelFontWeight: FontWeight.w600,
-          labelColor: on,
+    final size = bare ? 16.0 : 17.0;
+    return _Press(
+      onPressed: onPressed,
+      child: DecoratedBox(
+        decoration: bare ? const BoxDecoration() : glassPiece(context, fill: filled ? filledTint(scheme.primary) : null),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: bare ? 40 : 46, minWidth: 44),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: bare ? 10 : 18, vertical: 8),
+            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (icon != null) ...[
+                data == null ? icon! : Icon(_drawn(data), size: MediaQuery.textScalerOf(context).scale(size + 1), color: color),
+                const SizedBox(width: 7),
+              ],
+              // A long label (Yiddish, large text) takes more lines, never "…".
+              Flexible(
+                child: DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(fontSize: size, fontWeight: FontWeight.w600, color: color, height: 1.2),
+                  child: label,
+                ),
+              ),
+            ]),
+          ),
         ),
-      );
-    });
+      ),
+    );
   }
 }
 
@@ -241,15 +296,21 @@ class NativeIconButton extends StatelessWidget {
     // A badge (a picked date), or a tool that's on, takes the accent.
     final marked = isSelected == true || (shown is Badge && shown.isLabelVisible);
     final tint = color ?? (shown is Icon ? shown.color : null) ?? (marked ? theme.colorScheme.primary : IconTheme.of(context).color ?? theme.colorScheme.onSurface);
-    final size = math.min(iconSize ?? 19, 24.0);
-    return CNButton.icon(
-      icon: _symbol(data, size, tint),
-      customIcon: _custom(data),
+    final size = math.min(iconSize ?? 21, 24.0);
+    final glyph = Icon(_drawn(data), size: size, color: tint);
+    return _Press(
       onPressed: onPressed,
-      enabled: onPressed != null,
-      tint: tint,
-      semanticLabel: tooltip,
-      config: CNButtonConfig(style: CNButtonStyle.plain, width: 44, minHeight: 44, customIconSize: size),
+      label: tooltip,
+      selected: isSelected,
+      child: SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: switch (shown) {
+            Badge(isLabelVisible: true, :final label) => Badge(label: label, child: glyph),
+            _ => glyph,
+          },
+        ),
+      ),
     );
   }
 }
@@ -277,18 +338,16 @@ class NativeSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
-  /// What VoiceOver calls it: a UIKit view can't take the name beside it.
+  /// What VoiceOver calls it.
   final String? label;
   const NativeSwitch({super.key, required this.value, required this.onChanged, this.label});
 
   @override
   Widget build(BuildContext context) => useNativeControls
-      ? CNSwitch(
-          value: value,
-          enabled: onChanged != null,
-          onChanged: (v) => onChanged?.call(v),
-          color: Theme.of(context).colorScheme.primary,
-          semanticLabel: label)
+      ? Semantics(
+          label: label,
+          child: CupertinoSwitch(value: value, onChanged: onChanged, activeTrackColor: Theme.of(context).colorScheme.primary),
+        )
       : Switch.adaptive(value: value, onChanged: onChanged);
 }
 
@@ -366,49 +425,70 @@ class NativeSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => useNativeControls
-      // UIKit's track runs to the view's edges, against any words beside it.
-      ? Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: CNSlider(
-              value: value.clamp(min, max).toDouble(),
-              min: min,
-              max: max,
-              step: divisions == null ? null : (max - min) / divisions!,
-              enabled: onChanged != null,
-              onChanged: (v) => onChanged?.call(v),
-              color: Theme.of(context).colorScheme.primary,
-              semanticLabel: semanticLabel),
+      ? Semantics(
+          label: semanticLabel,
+          child: SizedBox(
+            width: double.infinity,
+            child: CupertinoSlider(
+                value: value.clamp(min, max).toDouble(),
+                min: min,
+                max: max,
+                divisions: divisions,
+                activeColor: Theme.of(context).colorScheme.primary,
+                onChanged: onChanged),
+          ),
         )
       : Slider.adaptive(value: value, min: min, max: max, divisions: divisions, label: label, onChanged: onChanged);
 }
 
-/// UIKit's segmented control for [labels].
+/// A segmented control for [labels]; [selected] is -1 for none.
 class NativeSegments extends StatelessWidget {
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
-
-  /// Its labels' own width, for a row that scrolls.
-  final bool shrinkWrap;
-  const NativeSegments({super.key, required this.labels, required this.selected, required this.onChanged, this.shrinkWrap = false});
+  const NativeSegments({super.key, required this.labels, required this.selected, required this.onChanged});
 
   static double fontSize(BuildContext context) => MediaQuery.textScalerOf(context).scale(14);
 
   @override
-  Widget build(BuildContext context) => CNSegmentedControl(
-        labels: labels,
-        selectedIndex: selected,
-        onValueChanged: onChanged,
-        height: math.max(36, fontSize(context) + 20),
-        shrinkWrap: shrinkWrap,
-        labelFontSize: fontSize(context),
-        labelFontWeight: FontWeight.w500,
-        selectedLabelFontWeight: FontWeight.w600,
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: CupertinoSlidingSegmentedControl<int>(
+        groupValue: selected < 0 ? null : selected,
+        thumbColor: theme.brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.24) : Colors.white,
+        onValueChanged: (i) {
+          if (i != null) onChanged(i);
+        },
+        children: {
+          for (final (i, l) in labels.indexed)
+            i: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l,
+                    maxLines: 1,
+                    style: theme.textTheme.bodyMedium!
+                        .copyWith(fontSize: 14, fontWeight: i == selected ? FontWeight.w600 : FontWeight.w500, color: theme.colorScheme.onSurface)),
+              ),
+            ),
+        },
+      ),
+    );
+  }
 }
 
-/// Picks one of [items] from a menu: UIKit's pop-up button, with [label]
-/// before it, on iOS; a dropdown field elsewhere.
+/// UIKit's own menu, opened from the control [context] is in; null when it
+/// was closed without a choice.
+Future<int?> _openMenu(BuildContext context, List<CNPopupMenuItem> items) async {
+  final box = context.findRenderObject()! as RenderBox;
+  final path = await showNativeContextMenu(context, items: items, globalPosition: box.localToGlobal(box.size.center(Offset.zero)));
+  return path?.firstOrNull;
+}
+
+/// Picks one of [items] from UIKit's menu, on a button with [label] before
+/// it, on iOS; a dropdown field elsewhere.
 class NativeDropdown<T> extends StatelessWidget {
   final String? label;
   final T value;
@@ -433,15 +513,32 @@ class NativeDropdown<T> extends StatelessWidget {
         onChanged: onChanged == null ? null : (v) => onChanged!(v as T),
       );
     }
-    final menu = CNPopUpButton<T>(
-      items: [for (final (v, text) in items) CNPopUpButtonItem(value: v, label: text)],
-      value: value,
-      onChanged: onChanged,
-      enabled: onChanged != null,
-      buttonStyle: CNButtonStyle.glass,
-      tint: Theme.of(context).colorScheme.primary,
-      height: 40,
-      semanticLabel: label,
+    final scheme = Theme.of(context).colorScheme;
+    final shown = items.where((i) => i.$1 == value).firstOrNull?.$2 ?? '';
+    final menu = Builder(
+      builder: (context) => _Press(
+        label: [?label, shown].join(', '),
+        onPressed: onChanged == null
+            ? null
+            : () async {
+                final i = await _openMenu(context, [for (final (v, text) in items) CNPopupMenuItem(label: text, checked: v == value)]);
+                if (i != null && i < items.length) onChanged!(items[i].$1);
+              },
+        child: DecoratedBox(
+          decoration: glassPiece(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(child: Text(shown, style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: scheme.primary, fontWeight: FontWeight.w500))),
+                const SizedBox(width: 6),
+                Icon(CupertinoIcons.chevron_up_chevron_down, size: 13, color: scheme.primary),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
     if (label == null) return Align(alignment: center ? Alignment.center : AlignmentDirectional.centerStart, heightFactor: 1, child: menu);
     // The menu goes under its name where the two don't fit on a line.
@@ -507,26 +604,26 @@ class NativeMenuButton extends StatelessWidget {
     }
     final data = icon ?? Icons.more_vert;
     final color = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
-    return CNPopupMenuButton.icon(
-      buttonIcon: _symbol(data, 19, color),
-      buttonCustomIcon: _custom(data),
-      buttonCustomIconColor: color,
-      buttonStyle: CNButtonStyle.plain,
-      semanticLabel: tooltip ?? MaterialLocalizations.of(context).showMenuTooltip,
-      textDirection: Directionality.of(context),
-      items: [
-        for (final i in items)
-          CNPopupMenuItem(
-            label: i.label,
-            subtitle: i.subtitle,
-            icon: _symbols.containsKey(i.icon) ? _symbol(i.icon, 17, null) : null,
-            customIcon: _custom(i.icon),
-            checked: i.checked ?? false,
-            isDestructive: i.destructive,
-            enabled: i.onSelected != null,
-          ),
-      ],
-      onSelected: (i) => items[i].onSelected?.call(),
+    return Builder(
+      builder: (context) => _Press(
+        label: tooltip ?? MaterialLocalizations.of(context).showMenuTooltip,
+        onPressed: () async {
+          final i = await _openMenu(context, [
+            for (final i in items)
+              CNPopupMenuItem(
+                label: i.label,
+                subtitle: i.subtitle,
+                icon: switch (_symbols[i.icon]) { (final name, _) => CNSymbol(name, size: 17), _ => null },
+                customIcon: _symbols.containsKey(i.icon) ? null : i.icon,
+                checked: i.checked ?? false,
+                isDestructive: i.destructive,
+                enabled: i.onSelected != null,
+              ),
+          ]);
+          if (i != null && i < items.length) items[i].onSelected?.call();
+        },
+        child: SizedBox.square(dimension: 44, child: Icon(_drawn(data), size: 21, color: color)),
+      ),
     );
   }
 }
@@ -574,7 +671,7 @@ class NativeCheck extends StatelessWidget {
   }
 }
 
-/// UIKit's search field in glass, for iOS 26 only ([useNativeControls]).
+/// A search field in glass, for iOS 26 only ([useNativeControls]).
 /// [text] is what's searched for, kept by the page above.
 class NativeSearchField extends StatefulWidget {
   final String text;
@@ -590,41 +687,46 @@ class NativeSearchField extends StatefulWidget {
 }
 
 class _NativeSearchFieldState extends State<NativeSearchField> {
-  final _controller = CNSearchBarController();
-
-  /// What the field shows, so that only a change from elsewhere is sent to
-  /// it (sending back what was just typed would move the cursor).
-  late String _shown = widget.text;
+  late final _controller = TextEditingController(text: widget.text);
 
   @override
   void didUpdateWidget(NativeSearchField old) {
     super.didUpdateWidget(old);
-    if (widget.text != _shown) {
-      _shown = widget.text;
-      _controller.setText(_shown);
-    }
+    // Only a change from elsewhere: setting what was just typed would move
+    // the cursor.
+    if (widget.text != _controller.text) _controller.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return CNSearchBar(
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final quiet = widget.onDark ? Colors.white.withValues(alpha: 0.88) : scheme.onSurfaceVariant;
+    final style = theme.textTheme.bodyLarge!;
+    return CupertinoSearchTextField(
       controller: _controller,
-      initialText: _shown,
       placeholder: widget.hint,
-      expandable: false,
-      showCancelButton: false,
-      expandedHeight: 48,
-      labelFontSize: 17,
       autocorrect: false,
-      tint: widget.onDark ? Colors.white : scheme.onSurfaceVariant,
-      textColor: widget.onDark ? Colors.white : scheme.onSurface,
-      placeholderColor: widget.onDark ? Colors.white.withValues(alpha: 0.88) : scheme.onSurfaceVariant,
-      clearButtonSemanticLabel: context.tr('Clear'),
-      onChanged: (v) {
-        if (v == _shown) return;
-        _shown = v;
-        widget.onChanged(v);
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12),
+      prefixInsets: const EdgeInsetsDirectional.only(start: 14),
+      suffixInsets: const EdgeInsetsDirectional.only(end: 12),
+      itemColor: quiet,
+      style: style.copyWith(color: widget.onDark ? Colors.white : scheme.onSurface),
+      placeholderStyle: style.copyWith(color: quiet),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(100),
+        color: widget.onDark ? Colors.white.withValues(alpha: 0.2) : scheme.onSurface.withValues(alpha: theme.brightness == Brightness.dark ? 0.12 : 0.06),
+      ),
+      onChanged: widget.onChanged,
+      onSuffixTap: () {
+        _controller.clear();
+        widget.onChanged('');
       },
     );
   }
@@ -636,7 +738,7 @@ class NativeSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      useNativeControls ? const CNProgressIndicator(style: CNProgressStyle.spinner) : const CircularProgressIndicator.adaptive();
+      useNativeControls ? const CupertinoActivityIndicator(radius: 12) : const CircularProgressIndicator.adaptive();
 }
 
 /// A bar of progress; [value] null while how much is left isn't known.
@@ -644,15 +746,16 @@ class NativeProgressBar extends StatelessWidget {
   final double? value;
   final Color? color;
 
-  /// Off iOS; UIKit's bar has its own.
   final double? minHeight;
   final BorderRadius? borderRadius;
   const NativeProgressBar({super.key, this.value, this.color, this.minHeight, this.borderRadius});
 
   @override
-  Widget build(BuildContext context) => useNativeControls
-      ? CNProgressIndicator(value: value, tint: color ?? Theme.of(context).colorScheme.primary)
-      : LinearProgressIndicator(value: value, color: color, minHeight: minHeight, borderRadius: borderRadius);
+  Widget build(BuildContext context) => LinearProgressIndicator(
+      value: value,
+      color: color,
+      minHeight: minHeight ?? (useNativeControls ? 6 : null),
+      borderRadius: borderRadius ?? (useNativeControls ? BorderRadius.circular(3) : null));
 }
 
 /// Tabs under a page's title, for the [DefaultTabController] above.
@@ -672,6 +775,11 @@ class NativeTabBar extends StatelessWidget implements PreferredSizeWidget {
           tabAlignment: scrollable ? TabAlignment.start : null,
           tabs: [for (final t in tabs) Tab(text: t)]);
     }
+    // The bar's height is set, so its words stop growing where they fill it.
+    return MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: Builder(builder: _bar));
+  }
+
+  Widget _bar(BuildContext context) {
     final c = DefaultTabController.of(context);
     final font = TextStyle(fontSize: NativeSegments.fontSize(context), fontWeight: FontWeight.w600);
     return SizedBox(
@@ -709,15 +817,14 @@ void showNotice(BuildContext context, String text) => showNoticeOn(ScaffoldMesse
 void showNoticeOn(ScaffoldMessengerState messenger, NavigatorState navigator, String text) {
   final over = navigator.overlay?.context;
   if (useNativeControls && over != null && over.mounted) {
-    CNToast.show(context: over, message: text, position: CNToastPosition.bottom);
+    CNToast.show(context: over, message: text, position: CNToastPosition.bottom, useGlassEffect: false);
   } else {
     messenger.showSnackBar(SnackBar(content: Text(text)));
   }
 }
 
 /// A sheet from the bottom: on iOS 26 a sheet of Liquid Glass with the
-/// page showing through, as UIKit's partial sheets are. (UIKit's own sheet
-/// can't hold Flutter content; the glass and the controls in it are UIKit's.)
+/// page showing through, as UIKit's partial sheets are.
 /// [controllers] are the sheet's own, disposed once it's gone: not when this
 /// returns, while its fields are still on their way off the screen.
 Future<T?> showNativeSheet<T>({
@@ -781,12 +888,10 @@ class _GlassSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final solid = MediaQuery.highContrastOf(context);
-    final body = ClipRSuperellipse(
-      borderRadius: BorderRadius.circular(_radius),
-      child: Material(
+    final body = Material(
         // Enough of the page's colour that text on the glass reads over
         // whatever is behind it.
-        color: scheme.surfaceContainerHigh.withValues(alpha: solid ? 1 : 0.78),
+        color: scheme.surfaceContainerHigh.withValues(alpha: solid ? 1 : 0.82),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Semantics(
             label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -800,19 +905,16 @@ class _GlassSheet extends StatelessWidget {
           ),
           Flexible(child: child),
         ]),
-      ),
     );
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * (full ? 0.92 : 0.6)),
       child: Padding(
         // Off the screen's edges, as a partial sheet sits on iOS 26.
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        child: solid
-            ? body
-            : LiquidGlassContainer(
-                config: const LiquidGlassConfig(shape: CNGlassEffectShape.rect, cornerRadius: _radius),
-                child: body,
-              ),
+        child: ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(_radius),
+          child: solid ? body : BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: body),
+        ),
       ),
     );
   }
@@ -877,37 +979,38 @@ Future<T?> showNativeDialog<T>({required BuildContext context, required WidgetBu
         ? showNativeSheet<T>(context: context, isScrollControlled: true, useRootNavigator: true, controllers: controllers, builder: builder)
         : showDialog<T>(context: context, builder: (_) => _Owner(controllers: controllers, builder: builder));
 
-/// Picks a day: UIKit's calendar on iOS, Material's elsewhere.
+/// Picks a day: UIKit's calendar in its own sheet on iOS 26
+/// (ios/Runner/IntegrationBridge.swift), Material's elsewhere.
 Future<DateTime?> showNativeDatePicker({
   required BuildContext context,
   required DateTime initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
   String? helpText,
-}) {
-  if (!useNativeControls) {
-    return showDatePicker(context: context, initialDate: initialDate, firstDate: firstDate, lastDate: lastDate, helpText: helpText);
+}) async {
+  if (useNativeControls) {
+    final theme = Theme.of(context);
+    FocusManager.instance.primaryFocus?.unfocus();
+    try {
+      final d = await const MethodChannel('amud/date_picker').invokeMethod<String>('show', {
+        // Days, not moments: no time zone or change of clocks moves them.
+        'day': _dayText(initialDate),
+        'first': _dayText(firstDate),
+        'last': _dayText(lastDate),
+        'title': helpText ?? context.tr('Choose date'),
+        'cancel': context.tr('Cancel'),
+        'done': context.tr('Done'),
+        'locale': Localizations.localeOf(context).toLanguageTag(),
+        'dark': theme.brightness == Brightness.dark,
+        'tint': theme.colorScheme.primary.toARGB32(),
+      });
+      return d == null ? null : DateTime.parse(d);
+    } on MissingPluginException catch (_) {
+      // A test: Material's.
+    } on PlatformException catch (_) {}
+    if (!context.mounted) return null;
   }
-  // Noon, so no time zone's change of clocks moves the day.
-  var day = DateTime(initialDate.year, initialDate.month, initialDate.day, 12);
-  return showNativeDialog<DateTime>(
-    context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, setState) => NativeDialog(
-        title: Text(helpText ?? context.tr('Choose date')),
-        content: CNDatePicker(
-          value: day,
-          minimumDate: firstDate,
-          maximumDate: lastDate,
-          style: CNDatePickerStyle.inline,
-          locale: Localizations.localeOf(context),
-          onChanged: (d) => setState(() => day = d),
-        ),
-        actions: [
-          NativeDialogAction(context.tr('Cancel'), onPressed: () => Navigator.pop(context)),
-          NativeDialogAction(context.tr('Done'), primary: true, onPressed: () => Navigator.pop(context, DateTime(day.year, day.month, day.day))),
-        ],
-      ),
-    ),
-  );
+  return showDatePicker(context: context, initialDate: initialDate, firstDate: firstDate, lastDate: lastDate, helpText: helpText);
 }
+
+String _dayText(DateTime d) => '${'${d.year}'.padLeft(4, '0')}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';

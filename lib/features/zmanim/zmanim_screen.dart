@@ -120,8 +120,8 @@ class ZmanimScreen extends ConsumerWidget {
       if (!searching || customShown.isNotEmpty)
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-        child: Row(children: [
-          Expanded(child: Text(context.tr('My zmanim'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary))),
+        child: SplitRow(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Text(context.tr('My zmanim'), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
           NativeButton.textIcon(
             onPressed: () => showCustomZmanEditor(context, ref),
             icon: const Icon(Icons.add, size: 18),
