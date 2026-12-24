@@ -728,7 +728,7 @@ void main() {
                 builder: (context) => ChoiceBar<JumpDetail>(
                   options: [
                     (JumpDetail.keyPoints, context.tr('Key points'), null),
-                    (JumpDetail.parts, context.tr('Main sections'), null),
+                    (JumpDetail.parts, context.tr('Every prayer'), null),
                     (JumpDetail.sections, context.tr('Every section'), null),
                   ],
                   selected: JumpDetail.parts,
@@ -739,7 +739,7 @@ void main() {
           ),
         ));
         expect(t.takeException(), isNull);
-        for (final label in ['Key points', 'Main sections', 'Every section']) {
+        for (final label in ['Key points', 'Every prayer', 'Every section']) {
           final text = find.text(AppText(lang: lang, ashkenazi: true, child: const SizedBox()).tr(label));
           expect(text, findsOneWidget, reason: label);
           final p = t.renderObject<RenderParagraph>(text);

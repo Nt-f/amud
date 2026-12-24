@@ -65,97 +65,97 @@
             {"kind": "prayer", "role": "individual", "voice": "undertone", "text": " שֵׁם כְּבוֹד מַלְכוּתוֹ,"},
             {"kind": "prayer", "role": "individual", "voice": "undertone", "text": " לְעוֹלָם וָעֶד:</small>"}
           ]},
-          {"ref": "9", "kind": "prayer", "role": "together", "voice": "aloud", "gestures": ["turn_west"], "text": "<b>לְכָה דוֹדִי לִקְרַאת כַּלָּה, פְּנֵי שַׁבָּת נְקַבְּלָה:</b>"},
+          {"ref": "9", "kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "gestures": ["turn_west"], "text": "<b>לְכָה דוֹדִי לִקְרַאת כַּלָּה, פְּנֵי שַׁבָּת נְקַבְּלָה:</b>"},
           {"ref": "10", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>שָׁ</b>מוֹר וְזָכוֹר בְּדִבּוּר אֶחָד,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " הִשְׁמִיעָנוּ אֵל הַמְּיֻחָד,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " יְהֹוָה אֶחָד וּשְׁמוֹ אֶחָד,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " לְשֵׁם וּלְתִפְאֶרֶת וְלִתְהִלָּה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>שָׁ</b>מוֹר וְזָכוֹר בְּדִבּוּר אֶחָד,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " הִשְׁמִיעָנוּ אֵל הַמְּיֻחָד,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " יְהֹוָה אֶחָד וּשְׁמוֹ אֶחָד,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " לְשֵׁם וּלְתִפְאֶרֶת וְלִתְהִלָּה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "11", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>לִ</b>קְרַאת שַׁבָּת לְכוּ וְנֵלְכָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " כִּי הִיא מְקוֹר הַבְּרָכָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " מֵרֹאשׁ מִקֶּדֶם נְסוּכָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " סוֹף מַעֲשֶׂה בְּמַחֲשָׁבָה תְּחִלָּה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>לִ</b>קְרַאת שַׁבָּת לְכוּ וְנֵלְכָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " כִּי הִיא מְקוֹר הַבְּרָכָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " מֵרֹאשׁ מִקֶּדֶם נְסוּכָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " סוֹף מַעֲשֶׂה בְּמַחֲשָׁבָה תְּחִלָּה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "12", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>מִ</b>קְדַּשׁ מֶלֶךְ עִיר מְלוּכָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " קוּמִי צְאִי מִתּוֹךְ הַהֲפֵכָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " רַב לָךְ שֶׁבֶת בְּעֵמֶק הַבָּכָא,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " וְהוּא יַחְמוֹל עָלַיִךְ חֶמְלָה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>מִ</b>קְדַּשׁ מֶלֶךְ עִיר מְלוּכָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " קוּמִי צְאִי מִתּוֹךְ הַהֲפֵכָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " רַב לָךְ שֶׁבֶת בְּעֵמֶק הַבָּכָא,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " וְהוּא יַחְמוֹל עָלַיִךְ חֶמְלָה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "13", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>הִ</b>תְנַעֲרִי מֵעָפָר קוּמִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " לִבְשִׁי בִּגְדֵי תִפְאַרְתֵּךְ עַמִּי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " עַל יַד בֶּן יִשַּׁי בֵּית הַלַּחְמִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " קָרְבָה אֶל נַפְשִׁי גְּאָלָהּ: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>הִ</b>תְנַעֲרִי מֵעָפָר קוּמִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " לִבְשִׁי בִּגְדֵי תִפְאַרְתֵּךְ עַמִּי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " עַל יַד בֶּן יִשַּׁי בֵּית הַלַּחְמִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " קָרְבָה אֶל נַפְשִׁי גְּאָלָהּ: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "14", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>הִ</b>תְעוֹרְרִי הִתְעוֹרְרִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " כִּי בָא אוֹרֵךְ קוּמִי אוֹרִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " עוּרִי עוּרִי שִׁיר דַּבֵּרִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " כְּבוֹד יְהֹוָה עָלַיִךְ נִגְלָה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>הִ</b>תְעוֹרְרִי הִתְעוֹרְרִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " כִּי בָא אוֹרֵךְ קוּמִי אוֹרִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " עוּרִי עוּרִי שִׁיר דַּבֵּרִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " כְּבוֹד יְהֹוָה עָלַיִךְ נִגְלָה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "15", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>לֹ</b>א תֵבוֹשִׁי וְלֹא תִכָּלְמִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " מַה תִּשְׁתּוֹחֲחִי וּמַה תֶּהֱמִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " בָּךְ יֶחֱסוּ עֲנִיֵּי עַמִּי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " וְנִבְנְתָה עִיר עַל תִּלָּהּ: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>לֹ</b>א תֵבוֹשִׁי וְלֹא תִכָּלְמִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " מַה תִּשְׁתּוֹחֲחִי וּמַה תֶּהֱמִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " בָּךְ יֶחֱסוּ עֲנִיֵּי עַמִּי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " וְנִבְנְתָה עִיר עַל תִּלָּהּ: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "16", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>וְ</b>הָיוּ לִמְשִׁסָּה שׁוֹסַיִךְ,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " וְרָחֲקוּ כָּל מְבַלְּעָיִךְ,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " יָשִׂישׂ עָלַיִךְ אֱלֹהָיִךְ,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " כִּמְשׂוֹשׂ חָתָן עַל כַּלָּה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>וְ</b>הָיוּ לִמְשִׁסָּה שׁוֹסַיִךְ,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " וְרָחֲקוּ כָּל מְבַלְּעָיִךְ,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " יָשִׂישׂ עָלַיִךְ אֱלֹהָיִךְ,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " כִּמְשׂוֹשׂ חָתָן עַל כַּלָּה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "17", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>יָ</b>מִין וּשְׂמֹאל תִּפְרוֹצִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " וְאֶת יְהֹוָה תַּעֲרִיצִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " עַל יַד אִישׁ בֶּן פַּרְצִי,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " וְנִשְׂמְחָה וְנָגִילָה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>יָ</b>מִין וּשְׂמֹאל תִּפְרוֹצִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " וְאֶת יְהֹוָה תַּעֲרִיצִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " עַל יַד אִישׁ בֶּן פַּרְצִי,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " וְנִשְׂמְחָה וְנָגִילָה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
           {"ref": "18", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "<b>בֹּ</b>אִי בְשָׁלוֹם עֲטֶרֶת בַּעְלָהּ,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " גַּם בְּשִׂמְחָה בְּרִנָּה וּבְצָהֳלָה,"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": " תּוֹךְ אֱמוּנֵי עַם סְגֻלָּה: "},
-            {"kind": "instruction", "en": "Come", "text": "<small>לכה</small>"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "<b>בֹּ</b>אִי בְשָׁלוֹם עֲטֶרֶת בַּעְלָהּ,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " גַּם בְּשִׂמְחָה בְּרִנָּה וּבְצָהֳלָה,"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": " תּוֹךְ אֱמוּנֵי עַם סְגֻלָּה: "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Come", "text": "<small>לכה</small>"}
           ]},
-          {"ref": "19", "kind": "instruction", "en": "And say aloud:", "text": "<small>ויאמר בקול</small>  "},
+          {"ref": "19", "kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "And say aloud:", "text": "<small>ויאמר בקול</small>  "},
           {"ref": "20", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "בֹּאִי כַלָּה "},
-            {"kind": "instruction", "en": "Turn to the right side", "gloss": "Facing the right side of the room", "text": "<small>יפנה לצד ימין</small>"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": ", "}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "בֹּאִי כַלָּה "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Turn to the right side", "gloss": "Facing the right side of the room", "text": "<small>יפנה לצד ימין</small>"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": ", "}
           ]},
           {"ref": "21", "parts": [
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": "בֹּאִי כַלָּה "},
-            {"kind": "instruction", "en": "Turn to the left side", "gloss": "Facing the left side of the room", "text": "<small>יפנה לצד שמאל</small>"},
-            {"kind": "prayer", "role": "together", "voice": "aloud", "text": ","}
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "בֹּאִי כַלָּה "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "Turn to the left side", "gloss": "Facing the left side of the room", "text": "<small>יפנה לצד שמאל</small>"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": ","}
           ]},
-          {"ref": "22", "kind": "prayer", "role": "together", "voice": "aloud", "text": "תּוֹךְ אֱמוּנֵי עַם סְגֻלָּה:  "},
-          {"ref": "23", "kind": "instruction", "en": "When saying 'Bo'i Kallah' for the third time, intend to receive the additional soul, and say quietly:", "text": "<small>כשיאמר בואי כלה פעם שלישית יכוין לקבל תוספת הנפש, ויאמר בלחש</small> "},
-          {"ref": "24", "kind": "prayer", "role": "individual", "voice": "undertone", "text": "בֹּאִי כַלָּה, שַׁבָּת מַלְכְּתָא:"},
+          {"ref": "22", "kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "together", "voice": "aloud", "text": "תּוֹךְ אֱמוּנֵי עַם סְגֻלָּה:  "},
+          {"ref": "23", "kind": "instruction", "node": "kabbalat_shabbat.lecha_dodi", "en": "When saying 'Bo'i Kallah' for the third time, intend to receive the additional soul, and say quietly:", "text": "<small>כשיאמר בואי כלה פעם שלישית יכוין לקבל תוספת הנפש, ויאמר בלחש</small> "},
+          {"ref": "24", "kind": "prayer", "node": "kabbalat_shabbat.lecha_dodi", "role": "individual", "voice": "undertone", "text": "בֹּאִי כַלָּה, שַׁבָּת מַלְכְּתָא:"},
           {"ref": "25", "parts": [
-            {"kind": "prayer", "role": "responsive", "voice": "aloud", "text": "<b>מִזְמ֥וֹר</b> "},
-            {"kind": "instruction", "en": "(Psalms 92:1-3)", "text": "<small>(תהילים צ״ב:א׳-ג׳)</small>"},
-            {"kind": "prayer", "role": "responsive", "voice": "aloud", "text": " שִׁ֗יר לְי֣וֹם הַשַּׁבָּֽת׃ ט֗וֹב לְהֹד֥וֹת לַיהֹוָ֑ה וּלְזַמֵּ֖ר לְשִׁמְךָ֣ עֶלְיֽוֹן׃ לְהַגִּ֣יד בַּבֹּ֣קֶר חַסְדֶּ֑ךָ וֶ֝אֱמ֥וּנָתְךָ֗ בַּלֵּילֽוֹת׃ עֲֽלֵי־עָ֭שׂוֹר וַעֲלֵי־נָ֑בֶל עֲלֵ֖י הִגָּי֣וֹן בְּכִנּֽוֹר׃ כִּ֤י שִׂמַּחְתַּ֣נִי יְהֹוָ֣ה בְּפׇעֳלֶ֑ךָ בְּֽמַעֲשֵׂ֖י יָדֶ֣יךָ אֲרַנֵּֽן׃ מַה־גָּדְל֣וּ מַעֲשֶׂ֣יךָ יְהֹוָ֑ה מְ֝אֹ֗ד עָמְק֥וּ מַחְשְׁבֹתֶֽיךָ׃ אִֽישׁ־בַּ֭עַר לֹ֣א יֵדָ֑ע וּ֝כְסִ֗יל לֹא־יָבִ֥ין אֶת־זֹֽאת׃ בִּפְרֹ֤חַ רְשָׁעִ֨ים ׀ כְּמ֥וֹ עֵ֗שֶׂב וַ֭יָּצִיצוּ כׇּל־פֹּ֣עֲלֵי אָ֑וֶן לְהִשָּׁמְדָ֥ם עֲדֵי־עַֽד׃ וְאַתָּ֥ה מָר֗וֹם לְעֹלָ֥ם יְהֹוָֽה׃ כִּ֤י הִנֵּ֪ה אֹיְבֶ֡יךָ ׀ יְֽהֹוָ֗ה כִּֽי־הִנֵּ֣ה אֹיְבֶ֣יךָ יֹאבֵ֑דוּ יִ֝תְפָּרְד֗וּ כׇּל־פֹּ֥עֲלֵי אָֽוֶן׃ וַתָּ֣רֶם כִּרְאֵ֣ים קַרְנִ֑י בַּ֝לֹּתִ֗י בְּשֶׁ֣מֶן רַעֲנָֽן׃ וַתַּבֵּ֥ט עֵינִ֗י בְּשׁ֫וּרָ֥י בַּקָּמִ֖ים עָלַ֥י מְרֵעִ֗ים תִּשְׁמַ֥עְנָה אׇזְנָֽי׃ צַ֭דִּיק כַּתָּמָ֣ר יִפְרָ֑ח כְּאֶ֖רֶז בַּלְּבָנ֣וֹן יִשְׂגֶּֽה׃ שְׁ֭תוּלִים בְּבֵ֣ית יְהֹוָ֑ה בְּחַצְר֖וֹת אֱלֹהֵ֣ינוּ יַפְרִֽיחוּ׃ ע֭וֹד יְנוּב֣וּן בְּשֵׂיבָ֑ה דְּשֵׁנִ֖ים וְֽרַעֲנַנִּ֣ים יִהְיֽוּ׃ לְ֭הַגִּיד כִּֽי־יָשָׁ֣ר יְהֹוָ֑ה צ֝וּרִ֗י וְֽלֹא־[עַוְלָ֥תָה] עלתה בּֽוֹ׃  "}
+            {"kind": "prayer", "node": "kabbalat_shabbat.mizmor_shir", "role": "responsive", "voice": "aloud", "text": "<b>מִזְמ֥וֹר</b> "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.mizmor_shir", "en": "(Psalms 92:1-3)", "text": "<small>(תהילים צ״ב:א׳-ג׳)</small>"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.mizmor_shir", "role": "responsive", "voice": "aloud", "text": " שִׁ֗יר לְי֣וֹם הַשַּׁבָּֽת׃ ט֗וֹב לְהֹד֥וֹת לַיהֹוָ֑ה וּלְזַמֵּ֖ר לְשִׁמְךָ֣ עֶלְיֽוֹן׃ לְהַגִּ֣יד בַּבֹּ֣קֶר חַסְדֶּ֑ךָ וֶ֝אֱמ֥וּנָתְךָ֗ בַּלֵּילֽוֹת׃ עֲֽלֵי־עָ֭שׂוֹר וַעֲלֵי־נָ֑בֶל עֲלֵ֖י הִגָּי֣וֹן בְּכִנּֽוֹר׃ כִּ֤י שִׂמַּחְתַּ֣נִי יְהֹוָ֣ה בְּפׇעֳלֶ֑ךָ בְּֽמַעֲשֵׂ֖י יָדֶ֣יךָ אֲרַנֵּֽן׃ מַה־גָּדְל֣וּ מַעֲשֶׂ֣יךָ יְהֹוָ֑ה מְ֝אֹ֗ד עָמְק֥וּ מַחְשְׁבֹתֶֽיךָ׃ אִֽישׁ־בַּ֭עַר לֹ֣א יֵדָ֑ע וּ֝כְסִ֗יל לֹא־יָבִ֥ין אֶת־זֹֽאת׃ בִּפְרֹ֤חַ רְשָׁעִ֨ים ׀ כְּמ֥וֹ עֵ֗שֶׂב וַ֭יָּצִיצוּ כׇּל־פֹּ֣עֲלֵי אָ֑וֶן לְהִשָּׁמְדָ֥ם עֲדֵי־עַֽד׃ וְאַתָּ֥ה מָר֗וֹם לְעֹלָ֥ם יְהֹוָֽה׃ כִּ֤י הִנֵּ֪ה אֹיְבֶ֡יךָ ׀ יְֽהֹוָ֗ה כִּֽי־הִנֵּ֣ה אֹיְבֶ֣יךָ יֹאבֵ֑דוּ יִ֝תְפָּרְד֗וּ כׇּל־פֹּ֥עֲלֵי אָֽוֶן׃ וַתָּ֣רֶם כִּרְאֵ֣ים קַרְנִ֑י בַּ֝לֹּתִ֗י בְּשֶׁ֣מֶן רַעֲנָֽן׃ וַתַּבֵּ֥ט עֵינִ֗י בְּשׁ֫וּרָ֥י בַּקָּמִ֖ים עָלַ֥י מְרֵעִ֗ים תִּשְׁמַ֥עְנָה אׇזְנָֽי׃ צַ֭דִּיק כַּתָּמָ֣ר יִפְרָ֑ח כְּאֶ֖רֶז בַּלְּבָנ֣וֹן יִשְׂגֶּֽה׃ שְׁ֭תוּלִים בְּבֵ֣ית יְהֹוָ֑ה בְּחַצְר֖וֹת אֱלֹהֵ֣ינוּ יַפְרִֽיחוּ׃ ע֭וֹד יְנוּב֣וּן בְּשֵׂיבָ֑ה דְּשֵׁנִ֖ים וְֽרַעֲנַנִּ֣ים יִהְיֽוּ׃ לְ֭הַגִּיד כִּֽי־יָשָׁ֣ר יְהֹוָ֑ה צ֝וּרִ֗י וְֽלֹא־[עַוְלָ֥תָה] עלתה בּֽוֹ׃  "}
           ]},
           {"ref": "26", "parts": [
-            {"kind": "prayer", "role": "responsive", "voice": "aloud", "text": "<b>יְהֹוָ֣ה</b> "},
-            {"kind": "instruction", "en": "(Psalms 93:1-2)", "text": "<small>(תהילים צ״ג:א׳-ב׳)</small>"},
-            {"kind": "prayer", "role": "responsive", "voice": "aloud", "text": " מָלָךְ֮ גֵּא֢וּת לָ֫בֵ֥שׁ לָבֵ֣שׁ יְ֭הֹוָה עֹ֣ז הִתְאַזָּ֑ר אַף־תִּכּ֥וֹן תֵּ֝בֵ֗ל בַּל־תִּמּֽוֹט׃ נָכ֣וֹן כִּסְאֲךָ֣ מֵאָ֑ז מֵעוֹלָ֣ם אָֽתָּה׃ נָשְׂא֤וּ נְהָר֨וֹת ׀ יְֽהֹוָ֗ה נָשְׂא֣וּ נְהָר֣וֹת קוֹלָ֑ם יִשְׂא֖וּ נְהָר֣וֹת דׇּכְיָֽם׃ מִקֹּל֨וֹת ׀ מַ֤יִם רַבִּ֗ים אַדִּירִ֣ים מִשְׁבְּרֵי־יָ֑ם אַדִּ֖יר בַּמָּר֣וֹם יְהֹוָֽה׃ עֵֽדֹתֶ֨יךָ ׀ נֶאֶמְנ֬וּ מְאֹ֗ד לְבֵיתְךָ֥ נַאֲוָה־קֹ֑דֶשׁ יְ֝הֹוָ֗ה לְאֹ֣רֶךְ יָמִֽים׃"}
+            {"kind": "prayer", "node": "kabbalat_shabbat.hashem_malach", "role": "responsive", "voice": "aloud", "text": "<b>יְהֹוָ֣ה</b> "},
+            {"kind": "instruction", "node": "kabbalat_shabbat.hashem_malach", "en": "(Psalms 93:1-2)", "text": "<small>(תהילים צ״ג:א׳-ב׳)</small>"},
+            {"kind": "prayer", "node": "kabbalat_shabbat.hashem_malach", "role": "responsive", "voice": "aloud", "text": " מָלָךְ֮ גֵּא֢וּת לָ֫בֵ֥שׁ לָבֵ֣שׁ יְ֭הֹוָה עֹ֣ז הִתְאַזָּ֑ר אַף־תִּכּ֥וֹן תֵּ֝בֵ֗ל בַּל־תִּמּֽוֹט׃ נָכ֣וֹן כִּסְאֲךָ֣ מֵאָ֑ז מֵעוֹלָ֣ם אָֽתָּה׃ נָשְׂא֤וּ נְהָר֨וֹת ׀ יְֽהֹוָ֗ה נָשְׂא֣וּ נְהָר֣וֹת קוֹלָ֑ם יִשְׂא֖וּ נְהָר֣וֹת דׇּכְיָֽם׃ מִקֹּל֨וֹת ׀ מַ֤יִם רַבִּ֗ים אַדִּירִ֣ים מִשְׁבְּרֵי־יָ֑ם אַדִּ֖יר בַּמָּר֣וֹם יְהֹוָֽה׃ עֵֽדֹתֶ֨יךָ ׀ נֶאֶמְנ֬וּ מְאֹ֗ד לְבֵיתְךָ֥ נַאֲוָה־קֹ֑דֶשׁ יְ֝הֹוָ֗ה לְאֹ֣רֶךְ יָמִֽים׃"}
           ]},
-          {"ref": "27", "kind": "prayer", "role": "individual", "voice": "silent", "gloss": "Statement of faith: All Israel have a share in the World to Come", "text": "<b>כָּל</b> יִשְׂרָאֵל יֵשׁ לָהֶם חֵלֶק לָעוֹלָם הַבָּא, שֶׁנֶּאֱמַר וְעַמְּךָ כֻּלָּם צַדִּיקִים, לְעוֹלָם יִיְרְשׁוּ אָרֶץ, נֵצֶר מַטָּעַי מַעֲשֵׂה יָדַי להִתְפָּאֵר: "},
-          {"ref": "28", "kind": "instruction", "en": "Do not say Bameh Madlikin on Erev Shabbat that falls on Yom Tov or Erev Yom Tov, nor on Chol HaMoed, nor on Erev Shabbat Chanukah or Erev Chanukah, nor in a house of mourning; instead, limit it to the statement of Rabbi Elazar.", "text": "<small>אין אומרים במה מדליקין בערב שבת שחל בו יום טוב או ערב יום טוב, ולא בחול המועד, ולא בערב שבת חנוכה או ערב חנוכה, ולא בבית האבל, אלא יתחיל במאמר רבי אלעזר.</small> "},
-          {"ref": "29", "kind": "prayer", "role": "individual", "voice": "silent", "gloss": "Mishnah Bameh Madlikin (Shabbat 2:1-7)", "text": "<small> <b>א.</b> <b>בַּמֶּה מַדְלִיקִין</b> וּבַמֶּה אֵין מַדְלִיקִין אֵין מַדְלִיקִין לֹא בְלֶכֶשׁ, וְלֹא בְחֹסֶן, וְלֹא בְכָלָךְ, וְלֹא בִּפְתִילַת הָאִידָן, וְלֹא בִּפְתִילַת הַמִּדְבָּר, וְלֹא בִירוֹקָה שֶׁעַל פּנֵי הַמָּיִם. לֹא בְזֶפֶת וְלֹא בשַׁעֲוָה, וְלֹא בְשֶׁמֶן קִיק, וְלֹא בְשֶׁמֶן שְׂרֵפָה, וְלֹא בְאַלְיָה, וְלֹא בְחֵלֶב. נַחוּם הַמָּדִי אוֹמֵר מַדְלִיקִין בְּחֵלֶב מְבֻשָּׁל, וַחֲכָמִים אוֹמְרִים אֶחָד מְבֻשָּׁל וְאֶחָד שֶׁאֵינוֹ מְבֻשָּׁל אֵין מַדְלִיקִין בּוֹ: <b>ב.</b> אֵין מַדְלִיקִין בְּשֶׁמֶן שְׂרֵפָה בְּיוֹם טוֹב, רִבִּי יִשְׁמָעֵאל אוֹמֵר אֵין מַדְלִיקִין בְּעִטְרָן מִפְּנֵי כְּבוֹד הַשַּׁבָּת, וַחֲכָמִים מַתִּירִים בְּכָל הַשּׁמָנִים בְּשֶׁמֶן שֻׁמְשְׁמִין, בְּשֶׁמֶן אֱגוֹזִים, בְּשֶׁמֶן צְנוֹנוֹת, בְּשֶׁמֶן דָּגִים, בְּשֶׁמֶן פַּקּוּעוֹת, בְּעִטְרָן וּבְנֵפְטְ. רִבִּי טַרְפוֹן אוֹמֵר אֵין מַדְלִיקִין אֶלָּא בְשֶׁמֶן זַיִת בִּלְבָד: <b>ג.</b> כָּל הַיּוֹצֵא מִן הָעֵץ אֵין מַדְלִיקִין בּוֹ אֶלָּא פִשְׁתָּן, וְכָל הַיּוֹצֵא מִן הָעֵץ אֵינוֹ מִטַּמֵּא טֻמְאַת אֹהָלִים, אֶלָּא פִשְׁתָּן. פְּתִילַת הַבֶּגֶד שֶׁקִּפְּלָהּ וְלֹא הִבְהֲבָהּ, רִבִּי אֱלִיעֶזֶר אוֹמֵר טְמֵאָה הִיא, וְאֵין מַדְלִיקִין בָּהּ, רִבִּי עֲקִיבָא אוֹמֵר טְהוֹרָה הִיא, וּמַדְלִיקִין בָּהּ: <b>ד.</b> לֹא יִקּוֹב אָדָם שְׁפוֹפֶרֶת שֶׁל בֵּיצָה, וִימַלּאֶנָּה שֶׁמֶן, וְיִתּנֶנָּה עַל פִּי הַנֵּר בִּשְׁבִיל שֶׁתְּהֵא מְנַטֶּפֶת, וַאֲפִלּוּ הִיא שֶׁל חֶרֶס, וְרִבִּי יְהוּדָה מַתִּיר, אֲבָל אִם חִבְּרָהּ הַיּוֹצֵר מִתְּחִלָּה מֻתָּר, מִפְּנֵי שֶׁהוּא כְּלִי אֶחָד: לֹא יְמַלֵּא אָדָם קְעָרָה שֶׁמֶן, וְיִתּנֶנָּה בְּצַד הַנֵּר, ויִתֵּן רֹאשׁ הַפְּתִילָה בְּתוֹכָהּ, בִּשְׁבִיל שֶׁתְּהֵא שׁוֹאֶבֶת, וְרִבִּי יְהוּדָה מַתִּיר: <b>ה.</b> הַמְכַבֶּה אֶת הַנֵּר מִפְּנֵי שֶׁהוּא מִתְיָרֵא מִפְּנֵי גוֹיִם, מִפְּנֵי לִסְטִים, מִפְּנֵי רוּחַ רָעָה, מִפְּנֵי הַחוֹלֶה שֶׁיִּשָׁן פָּטוּר. כְּחָס עַל הַנֵּר, כְּחָס עַל הַשֶּׁמֶן, כְּחָס עַל הַפְּתִילָה חַיָּב, וְרִבִּי יוֹסֵי פּוֹטֵר בְּכֻלָּן, חוּץ מִן הַפְּתִילָה, מִפְּנֵי שֶׁהוּא עוֹשָׂהּ פֶּחָם: <b>ו.</b> עַל שָׁלֹשׁ עֲבֵירוֹת נָשִׁים מֵתוֹת בִּשְׁעַת לִדְתָּן עַל שֶׁאֵינָן זְהִירוֹת בַּנִּדָּה וּבַחַלָּה וּבְהַדְלָקַת הַנֵּר: <b>ז.</b> שְׁלֹשָׁה דְבָרִים צָרִיךְ אָדָם לוֹמַר בּתוֹךְ בֵּיתוֹ עֶרֶב שַׁבָּת עִם חֲשֵׁכָה, עִשַּׂרְתֶּן, עֵרַבְתֶּן, הַדְלִיקוּ אֶת הַנֵּר. סָפֵק חֲשֵׁכָה, סָפֵק אֵינָהּ חֲשֵׁכָה, אֵין מעַשְּׂרִין אֶת הַוַּדַּאי, וְאֵין מַטְבִּילִין אֶת הַכֵּלִים, וְאֵין מַדְלִיקִין אֶת הַנֵּרוֹת, אֲבָל מעַשְּׂרִין אֶת הַדְּמַאי, וּמְעָרבִין וְטוֹמנִין אֶת הַחַמִּין: </small> "},
-          {"ref": "30", "kind": "prayer", "role": "individual", "voice": "silent", "gloss": "Rabbi Elazar's statement on peace", "text": "<b>אָמַר</b> רִבִּי אֶלְעָזָר אָמַר רִבִּי חֲנִינָא תַּלְמִידֵי חֲכָמִים מַרְבִּים שָׁלוֹם בָּעוֹלָם, שֶׁנֶּאֱמַר וְכׇל־בָּנַ֖יִךְ לִמּוּדֵ֣י יְהֹוָ֑ה וְרַ֖ב שְׁל֥וֹם בָּנָֽיִךְ׃ אַל תִּקְרֵי בָנַיִךְ אֶלָּא בוֹנָיִךְ: יְהִי־שָׁל֥וֹם בְּחֵילֵ֑ךְ שַׁ֝לְוָ֗ה בְּאַרְמְנוֹתָֽיִךְ׃ לְ֭מַעַן אַחַ֣י וְרֵעָ֑י אֲדַבְּרָה־נָּ֖א שָׁל֣וֹם בָּֽךְ׃ לְ֭מַעַן בֵּית־יְהֹוָ֣ה אֱלֹהֵ֑ינוּ אֲבַקְשָׁ֖ה ט֣וֹב לָֽךְ׃ וּרְאֵֽה־בָנִ֥ים לְבָנֶ֑יךָ שָׁ֝ל֗וֹם עַל־יִשְׂרָאֵֽל׃ שָׁל֣וֹם רָ֭ב לְאֹהֲבֵ֣י תוֹרָתֶ֑ךָ וְאֵֽין־לָ֥מוֹ מִכְשֽׁוֹל׃ יְֽהֹוָ֗ה עֹ֭ז לְעַמּ֣וֹ יִתֵּ֑ן יְהֹוָ֓ה ׀ יְבָרֵ֖ךְ אֶת־עַמּ֣וֹ בַשָּׁלֽוֹם׃"},
+          {"ref": "27", "kind": "prayer", "node": "kabbalat_shabbat.bameh_madlikin", "role": "individual", "voice": "silent", "gloss": "Statement of faith: All Israel have a share in the World to Come", "text": "<b>כָּל</b> יִשְׂרָאֵל יֵשׁ לָהֶם חֵלֶק לָעוֹלָם הַבָּא, שֶׁנֶּאֱמַר וְעַמְּךָ כֻּלָּם צַדִּיקִים, לְעוֹלָם יִיְרְשׁוּ אָרֶץ, נֵצֶר מַטָּעַי מַעֲשֵׂה יָדַי להִתְפָּאֵר: "},
+          {"ref": "28", "kind": "instruction", "node": "kabbalat_shabbat.bameh_madlikin", "en": "Do not say Bameh Madlikin on Erev Shabbat that falls on Yom Tov or Erev Yom Tov, nor on Chol HaMoed, nor on Erev Shabbat Chanukah or Erev Chanukah, nor in a house of mourning; instead, limit it to the statement of Rabbi Elazar.", "text": "<small>אין אומרים במה מדליקין בערב שבת שחל בו יום טוב או ערב יום טוב, ולא בחול המועד, ולא בערב שבת חנוכה או ערב חנוכה, ולא בבית האבל, אלא יתחיל במאמר רבי אלעזר.</small> "},
+          {"ref": "29", "kind": "prayer", "node": "kabbalat_shabbat.bameh_madlikin", "role": "individual", "voice": "silent", "gloss": "Mishnah Bameh Madlikin (Shabbat 2:1-7)", "text": "<small> <b>א.</b> <b>בַּמֶּה מַדְלִיקִין</b> וּבַמֶּה אֵין מַדְלִיקִין אֵין מַדְלִיקִין לֹא בְלֶכֶשׁ, וְלֹא בְחֹסֶן, וְלֹא בְכָלָךְ, וְלֹא בִּפְתִילַת הָאִידָן, וְלֹא בִּפְתִילַת הַמִּדְבָּר, וְלֹא בִירוֹקָה שֶׁעַל פּנֵי הַמָּיִם. לֹא בְזֶפֶת וְלֹא בשַׁעֲוָה, וְלֹא בְשֶׁמֶן קִיק, וְלֹא בְשֶׁמֶן שְׂרֵפָה, וְלֹא בְאַלְיָה, וְלֹא בְחֵלֶב. נַחוּם הַמָּדִי אוֹמֵר מַדְלִיקִין בְּחֵלֶב מְבֻשָּׁל, וַחֲכָמִים אוֹמְרִים אֶחָד מְבֻשָּׁל וְאֶחָד שֶׁאֵינוֹ מְבֻשָּׁל אֵין מַדְלִיקִין בּוֹ: <b>ב.</b> אֵין מַדְלִיקִין בְּשֶׁמֶן שְׂרֵפָה בְּיוֹם טוֹב, רִבִּי יִשְׁמָעֵאל אוֹמֵר אֵין מַדְלִיקִין בְּעִטְרָן מִפְּנֵי כְּבוֹד הַשַּׁבָּת, וַחֲכָמִים מַתִּירִים בְּכָל הַשּׁמָנִים בְּשֶׁמֶן שֻׁמְשְׁמִין, בְּשֶׁמֶן אֱגוֹזִים, בְּשֶׁמֶן צְנוֹנוֹת, בְּשֶׁמֶן דָּגִים, בְּשֶׁמֶן פַּקּוּעוֹת, בְּעִטְרָן וּבְנֵפְטְ. רִבִּי טַרְפוֹן אוֹמֵר אֵין מַדְלִיקִין אֶלָּא בְשֶׁמֶן זַיִת בִּלְבָד: <b>ג.</b> כָּל הַיּוֹצֵא מִן הָעֵץ אֵין מַדְלִיקִין בּוֹ אֶלָּא פִשְׁתָּן, וְכָל הַיּוֹצֵא מִן הָעֵץ אֵינוֹ מִטַּמֵּא טֻמְאַת אֹהָלִים, אֶלָּא פִשְׁתָּן. פְּתִילַת הַבֶּגֶד שֶׁקִּפְּלָהּ וְלֹא הִבְהֲבָהּ, רִבִּי אֱלִיעֶזֶר אוֹמֵר טְמֵאָה הִיא, וְאֵין מַדְלִיקִין בָּהּ, רִבִּי עֲקִיבָא אוֹמֵר טְהוֹרָה הִיא, וּמַדְלִיקִין בָּהּ: <b>ד.</b> לֹא יִקּוֹב אָדָם שְׁפוֹפֶרֶת שֶׁל בֵּיצָה, וִימַלּאֶנָּה שֶׁמֶן, וְיִתּנֶנָּה עַל פִּי הַנֵּר בִּשְׁבִיל שֶׁתְּהֵא מְנַטֶּפֶת, וַאֲפִלּוּ הִיא שֶׁל חֶרֶס, וְרִבִּי יְהוּדָה מַתִּיר, אֲבָל אִם חִבְּרָהּ הַיּוֹצֵר מִתְּחִלָּה מֻתָּר, מִפְּנֵי שֶׁהוּא כְּלִי אֶחָד: לֹא יְמַלֵּא אָדָם קְעָרָה שֶׁמֶן, וְיִתּנֶנָּה בְּצַד הַנֵּר, ויִתֵּן רֹאשׁ הַפְּתִילָה בְּתוֹכָהּ, בִּשְׁבִיל שֶׁתְּהֵא שׁוֹאֶבֶת, וְרִבִּי יְהוּדָה מַתִּיר: <b>ה.</b> הַמְכַבֶּה אֶת הַנֵּר מִפְּנֵי שֶׁהוּא מִתְיָרֵא מִפְּנֵי גוֹיִם, מִפְּנֵי לִסְטִים, מִפְּנֵי רוּחַ רָעָה, מִפְּנֵי הַחוֹלֶה שֶׁיִּשָׁן פָּטוּר. כְּחָס עַל הַנֵּר, כְּחָס עַל הַשֶּׁמֶן, כְּחָס עַל הַפְּתִילָה חַיָּב, וְרִבִּי יוֹסֵי פּוֹטֵר בְּכֻלָּן, חוּץ מִן הַפְּתִילָה, מִפְּנֵי שֶׁהוּא עוֹשָׂהּ פֶּחָם: <b>ו.</b> עַל שָׁלֹשׁ עֲבֵירוֹת נָשִׁים מֵתוֹת בִּשְׁעַת לִדְתָּן עַל שֶׁאֵינָן זְהִירוֹת בַּנִּדָּה וּבַחַלָּה וּבְהַדְלָקַת הַנֵּר: <b>ז.</b> שְׁלֹשָׁה דְבָרִים צָרִיךְ אָדָם לוֹמַר בּתוֹךְ בֵּיתוֹ עֶרֶב שַׁבָּת עִם חֲשֵׁכָה, עִשַּׂרְתֶּן, עֵרַבְתֶּן, הַדְלִיקוּ אֶת הַנֵּר. סָפֵק חֲשֵׁכָה, סָפֵק אֵינָהּ חֲשֵׁכָה, אֵין מעַשְּׂרִין אֶת הַוַּדַּאי, וְאֵין מַטְבִּילִין אֶת הַכֵּלִים, וְאֵין מַדְלִיקִין אֶת הַנֵּרוֹת, אֲבָל מעַשְּׂרִין אֶת הַדְּמַאי, וּמְעָרבִין וְטוֹמנִין אֶת הַחַמִּין: </small> "},
+          {"ref": "30", "kind": "prayer", "node": "kabbalat_shabbat.bameh_madlikin", "role": "individual", "voice": "silent", "gloss": "Rabbi Elazar's statement on peace", "text": "<b>אָמַר</b> רִבִּי אֶלְעָזָר אָמַר רִבִּי חֲנִינָא תַּלְמִידֵי חֲכָמִים מַרְבִּים שָׁלוֹם בָּעוֹלָם, שֶׁנֶּאֱמַר וְכׇל־בָּנַ֖יִךְ לִמּוּדֵ֣י יְהֹוָ֑ה וְרַ֖ב שְׁל֥וֹם בָּנָֽיִךְ׃ אַל תִּקְרֵי בָנַיִךְ אֶלָּא בוֹנָיִךְ: יְהִי־שָׁל֥וֹם בְּחֵילֵ֑ךְ שַׁ֝לְוָ֗ה בְּאַרְמְנוֹתָֽיִךְ׃ לְ֭מַעַן אַחַ֣י וְרֵעָ֑י אֲדַבְּרָה־נָּ֖א שָׁל֣וֹם בָּֽךְ׃ לְ֭מַעַן בֵּית־יְהֹוָ֣ה אֱלֹהֵ֑ינוּ אֲבַקְשָׁ֖ה ט֣וֹב לָֽךְ׃ וּרְאֵֽה־בָנִ֥ים לְבָנֶ֑יךָ שָׁ֝ל֗וֹם עַל־יִשְׂרָאֵֽל׃ שָׁל֣וֹם רָ֭ב לְאֹהֲבֵ֣י תוֹרָתֶ֑ךָ וְאֵֽין־לָ֥מוֹ מִכְשֽׁוֹל׃ יְֽהֹוָ֗ה עֹ֭ז לְעַמּ֣וֹ יִתֵּ֑ן יְהֹוָ֓ה ׀ יְבָרֵ֖ךְ אֶת־עַמּ֣וֹ בַשָּׁלֽוֹם׃"},
           {"ref": "31", "kind": "instruction", "en": "And say Kaddish 'Al Yisrael'", "text": "<small>ואומרים קדיש \"על ישראל\"</small> "},
           {"ref": "32", "parts": [
             {"kind": "prayer", "node": "kaddish.derabbanan", "role": "chazzan", "voice": "aloud", "text": "<small><b>יִתְגַּדַּל</b> וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא. <small>[אָמֵן]</small>"},
@@ -242,43 +242,43 @@
         "segs": [
           {"ref": "1", "kind": "heading", "en": "Recitation of Shema and Its Blessings", "text": "<big><b>ק\"ש וברכותיה</b></big>"},
           {"ref": "2", "kind": "prayer", "text": "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה, אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר בִּדְבָרוֹ מַעֲרִיב עֲרָבִים בְּחָכְמָה, פּוֹתֵחַ שְׁעָרִים בִּתְבוּנָה, מְשַׁנֶּה עִתִּים וּמַחֲלִיף אֶת הַזְּמַנִּים, וּמְסַדֵּר אֶת הַכּוֹכָבִים בְּמִשְׁמְרוֹתֵיהֶם בָּרָקִיעַ כִּרְצוֹנוֹ, בּוֹרֵא יוֹמָם וָלַיְלָה, גּוֹלֵל אוֹר מִפְּנֵי חֹשֶׁךְ וְחֹשֶׁךְ מִפְּנֵי אוֹר, הַמַּעֲבִיר יוֹם וּמֵבִיא לַיְלָה, וּמַבְדִּיל בֵּין יוֹם וּבֵין לָיְלָה. יְהֹוָה צְבָאוֹת שְׁמוֹ. בָּרוּךְ אַתָּה יְהֹוָה, הַמַּעֲרִיב עֲרָבִים: "},
-          {"ref": "3", "kind": "prayer", "text": "<b>אַהֲבַת</b> עוֹלָם בֵּית יִשְׂרָאֵל עַמְּךָ אָהַבְתָּ, תּוֹרָה וּמִצְוֹת חֻקִּים וּמִשְׁפָּטִים אוֹתָנוּ לִמַּדְתָּ. עַל כֵּן יְהֹוָה אֱלֹהֵינוּ, בְּשֹׁכְבֵנוּ וּבְקוּמֵנוּ נָשִׂיחַ בְּחֻקֶּיךָ, וְנִשְׂמַח וְנַעֲלֹז בְּדִבְרֵי תַלְמוּד תּוֹרָתֶךָ, וּמִצְוֹתֶיךָ וְחֻקּוֹתֶיךָ לְעוֹלָם וָעֶד, כִּי הֵם חַיֵּינוּ וְאֹרֶךְ יָמֵינוּ, וּבָהֶם נֶהְגֶּה יוֹמָם וָלָיְלָה. וְאַהֲבָתְךָ לֹא תָסוּר מִמֶּנּוּ לְעוֹלָמִים, בָּרוּךְ אַתָּה יְהֹוָה, אוֹהֵב אֶת עַמּוֹ יִשְׂרָאֵל: "},
-          {"ref": "4", "kind": "note", "en": "Before reciting the Shema, one should intend to fulfill the positive commandment to recite the Shema twice daily, and also to fulfill the positive commandment to unify the Name. One should close one's eyes with the right hand at the first verse until finishing 'Blessed be His Name', as it says here 'Hear O Israel', meaning accept these matters, understand them, and know them to believe in them. For the Lord is our God, and the Lord is One. Thus there is acceptance and acknowledgment of two matters: the first is the acceptance of the Kingship of Heaven by saying 'The Lord is our God', acknowledging that we accept His divinity to be our God and we are His servants; the second is the matter of the Unification of the Name by saying 'The Lord is One', that He has no partner. (Orach Chaim, Parashat Va'era 6-7)", "cite": "בא\"ח וארא ה\"ו-ז", "text": "<small>קודם שיקרא קריאת שמע יכוין לקיים מצוות עשה שנצטוינו לקרא קריאת שמע שתי פעמים ביום, וגם יכוין לקיים מצות עשה ליחד את השם, ויסגור עיניו ביד ימינו בפסוק ראשון עד שישלים ברוך שם, וכן הוא כאן אומר שמע ישראל כלומר קבל דברים אלו והבינם ותדעם שתאמין בם והוא כי ה' הוא אלהינו, ועוד הנה הוא ה' אחד, ונמצא בזה יש קבלה והודאה בשתי דברים האחד הוא קבלת מלכות שמים באומרו ה' אלהינו דמודה שקבלנו אלהותו להיות לנו לאלוה ואנחנו עבדים לו, והשני הוא ענין יחוד השם באומרו ה' אחד שהוא בלי שיתוף אחר <small>(בא\"ח וארא ה\"ו-ז)</small></small> "},
-          {"ref": "5", "kind": "prayer", "role": "individual", "voice": "aloud", "gestures": ["cover_eyes"], "text": "<b>שְׁמַ֖<big>ע</big> יִשְׂרָאֵ֑ל יְהֹוָ֥ה אֱלֹהֵ֖ינוּ יְהֹוָ֥ה ׀ אֶחָֽ<big>ד</big></b>"},
-          {"ref": "6", "kind": "prayer", "role": "individual", "voice": "undertone", "text": "<small>בלחש: בָּרוּךְ שֵּׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד:</small> "},
+          {"ref": "3", "kind": "prayer", "node": "shema.ahavat_olam", "text": "<b>אַהֲבַת</b> עוֹלָם בֵּית יִשְׂרָאֵל עַמְּךָ אָהַבְתָּ, תּוֹרָה וּמִצְוֹת חֻקִּים וּמִשְׁפָּטִים אוֹתָנוּ לִמַּדְתָּ. עַל כֵּן יְהֹוָה אֱלֹהֵינוּ, בְּשֹׁכְבֵנוּ וּבְקוּמֵנוּ נָשִׂיחַ בְּחֻקֶּיךָ, וְנִשְׂמַח וְנַעֲלֹז בְּדִבְרֵי תַלְמוּד תּוֹרָתֶךָ, וּמִצְוֹתֶיךָ וְחֻקּוֹתֶיךָ לְעוֹלָם וָעֶד, כִּי הֵם חַיֵּינוּ וְאֹרֶךְ יָמֵינוּ, וּבָהֶם נֶהְגֶּה יוֹמָם וָלָיְלָה. וְאַהֲבָתְךָ לֹא תָסוּר מִמֶּנּוּ לְעוֹלָמִים, בָּרוּךְ אַתָּה יְהֹוָה, אוֹהֵב אֶת עַמּוֹ יִשְׂרָאֵל: "},
+          {"ref": "4", "kind": "note", "node": "shema.shema", "en": "Before reciting the Shema, one should intend to fulfill the positive commandment to recite the Shema twice daily, and also to fulfill the positive commandment to unify the Name. One should close one's eyes with the right hand at the first verse until finishing 'Blessed be His Name', as it says here 'Hear O Israel', meaning accept these matters, understand them, and know them to believe in them. For the Lord is our God, and the Lord is One. Thus there is acceptance and acknowledgment of two matters: the first is the acceptance of the Kingship of Heaven by saying 'The Lord is our God', acknowledging that we accept His divinity to be our God and we are His servants; the second is the matter of the Unification of the Name by saying 'The Lord is One', that He has no partner. (Orach Chaim, Parashat Va'era 6-7)", "cite": "בא\"ח וארא ה\"ו-ז", "text": "<small>קודם שיקרא קריאת שמע יכוין לקיים מצוות עשה שנצטוינו לקרא קריאת שמע שתי פעמים ביום, וגם יכוין לקיים מצות עשה ליחד את השם, ויסגור עיניו ביד ימינו בפסוק ראשון עד שישלים ברוך שם, וכן הוא כאן אומר שמע ישראל כלומר קבל דברים אלו והבינם ותדעם שתאמין בם והוא כי ה' הוא אלהינו, ועוד הנה הוא ה' אחד, ונמצא בזה יש קבלה והודאה בשתי דברים האחד הוא קבלת מלכות שמים באומרו ה' אלהינו דמודה שקבלנו אלהותו להיות לנו לאלוה ואנחנו עבדים לו, והשני הוא ענין יחוד השם באומרו ה' אחד שהוא בלי שיתוף אחר <small>(בא\"ח וארא ה\"ו-ז)</small></small> "},
+          {"ref": "5", "kind": "prayer", "node": "shema.shema", "role": "individual", "voice": "aloud", "gestures": ["cover_eyes"], "text": "<b>שְׁמַ֖<big>ע</big> יִשְׂרָאֵ֑ל יְהֹוָ֥ה אֱלֹהֵ֖ינוּ יְהֹוָ֥ה ׀ אֶחָֽ<big>ד</big></b>"},
+          {"ref": "6", "kind": "prayer", "node": "shema.shema", "role": "individual", "voice": "undertone", "text": "<small>בלחש: בָּרוּךְ שֵּׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד:</small> "},
           {"ref": "7", "parts": [
-            {"kind": "prayer", "text": "<b>וְאָ֣הַבְתָּ֔</b> "},
-            {"kind": "instruction", "en": "(Deuteronomy 6:5)", "text": "<small>(דברים ו ה)</small>"},
-            {"kind": "prayer", "text": " אֵ֖ת יְהֹוָ֣ה אֱלֹהֶ֑יךָ בְּכׇל־לְבָבְךָ֥ וּבְכׇל־נַפְשְׁךָ֖ וּבְכׇל־מְאֹדֶֽךָ׃ וְהָי֞וּ הַדְּבָרִ֣ים הָאֵ֗לֶּה אֲשֶׁ֨ר אָנֹכִ֧י מְצַוְּךָ֛ הַיּ֖וֹם עַל־לְבָבֶֽךָ׃ וְשִׁנַּנְתָּ֣ם לְבָנֶ֔יךָ וְדִבַּרְתָּ֖ בָּ֑ם בְּשִׁבְתְּךָ֤ בְּבֵיתֶ֙ךָ֙ וּבְלֶכְתְּךָ֣ בַדֶּ֔רֶךְ וּֽבְשׇׁכְבְּךָ֖ וּבְקוּמֶֽךָ׃ וּקְשַׁרְתָּ֥ם לְא֖וֹת עַל־יָדֶ֑ךָ וְהָי֥וּ לְטֹטָפֹ֖ת בֵּ֥ין עֵינֶֽיךָ׃ וּכְתַבְתָּ֛ם עַל־מְזֻז֥וֹת בֵּיתֶ֖ךָ וּבִשְׁעָרֶֽיךָ׃  "}
+            {"kind": "prayer", "node": "shema.shema", "text": "<b>וְאָ֣הַבְתָּ֔</b> "},
+            {"kind": "instruction", "node": "shema.shema", "en": "(Deuteronomy 6:5)", "text": "<small>(דברים ו ה)</small>"},
+            {"kind": "prayer", "node": "shema.shema", "text": " אֵ֖ת יְהֹוָ֣ה אֱלֹהֶ֑יךָ בְּכׇל־לְבָבְךָ֥ וּבְכׇל־נַפְשְׁךָ֖ וּבְכׇל־מְאֹדֶֽךָ׃ וְהָי֞וּ הַדְּבָרִ֣ים הָאֵ֗לֶּה אֲשֶׁ֨ר אָנֹכִ֧י מְצַוְּךָ֛ הַיּ֖וֹם עַל־לְבָבֶֽךָ׃ וְשִׁנַּנְתָּ֣ם לְבָנֶ֔יךָ וְדִבַּרְתָּ֖ בָּ֑ם בְּשִׁבְתְּךָ֤ בְּבֵיתֶ֙ךָ֙ וּבְלֶכְתְּךָ֣ בַדֶּ֔רֶךְ וּֽבְשׇׁכְבְּךָ֖ וּבְקוּמֶֽךָ׃ וּקְשַׁרְתָּ֥ם לְא֖וֹת עַל־יָדֶ֑ךָ וְהָי֥וּ לְטֹטָפֹ֖ת בֵּ֥ין עֵינֶֽיךָ׃ וּכְתַבְתָּ֛ם עַל־מְזֻז֥וֹת בֵּיתֶ֖ךָ וּבִשְׁעָרֶֽיךָ׃  "}
           ]},
           {"ref": "8", "parts": [
-            {"kind": "prayer", "text": "<b>וְהָיָ֗ה</b> "},
-            {"kind": "instruction", "en": "(Deuteronomy 11:13)", "text": "<small>(דברים יא יג)</small>"},
-            {"kind": "prayer", "text": " אִם־שָׁמֹ֤עַ תִּשְׁמְעוּ֙ אֶל־מִצְוֺתַ֔י אֲשֶׁ֧ר אָנֹכִ֛י מְצַוֶּ֥ה אֶתְכֶ֖ם הַיּ֑וֹם לְאַהֲבָ֞ה אֶת־יְהֹוָ֤ה אֱלֹֽהֵיכֶם֙ וּלְעׇבְד֔וֹ בְּכׇל־לְבַבְכֶ֖ם וּבְכׇל־נַפְשְׁכֶֽם׃ וְנָתַתִּ֧י מְטַֽר־אַרְצְכֶ֛ם בְּעִתּ֖וֹ יוֹרֶ֣ה וּמַלְק֑וֹשׁ וְאָסַפְתָּ֣ דְגָנֶ֔ךָ וְתִֽירֹשְׁךָ֖ וְיִצְהָרֶֽךָ׃ וְנָתַתִּ֛י עֵ֥שֶׂב בְּשָׂדְךָ֖ לִבְהֶמְתֶּ֑ךָ וְאָכַלְתָּ֖ וְשָׂבָֽעְתָּ׃ הִשָּֽׁמְר֣וּ לָכֶ֔ם פֶּ֥ן יִפְתֶּ֖ה לְבַבְכֶ֑ם וְסַרְתֶּ֗ם וַעֲבַדְתֶּם֙ אֱלֹהִ֣ים אֲחֵרִ֔ים וְהִשְׁתַּחֲוִיתֶ֖ם לָהֶֽם׃ וְחָרָ֨ה אַף־יְהֹוָ֜ה בָּכֶ֗ם וְעָצַ֤ר אֶת־הַשָּׁמַ֙יִם֙ וְלֹֽא־יִהְיֶ֣ה מָטָ֔ר וְהָ֣אֲדָמָ֔ה לֹ֥א תִתֵּ֖ן אֶת־יְבוּלָ֑הּ וַאֲבַדְתֶּ֣ם מְהֵרָ֗ה מֵעַל֙ הָאָ֣רֶץ הַטֹּבָ֔ה אֲשֶׁ֥ר יְהֹוָ֖ה נֹתֵ֥ן לָכֶֽם׃ וְשַׂמְתֶּם֙ אֶת־דְּבָרַ֣י אֵ֔לֶּה עַל־לְבַבְכֶ֖ם וְעַֽל־נַפְשְׁכֶ֑ם וּקְשַׁרְתֶּ֨ם אֹתָ֤ם לְאוֹת֙ עַל־יֶדְכֶ֔ם וְהָי֥וּ לְטוֹטָפֹ֖ת בֵּ֥ין עֵינֵיכֶֽם׃ וְלִמַּדְתֶּ֥ם אֹתָ֛ם אֶת־בְּנֵיכֶ֖ם לְדַבֵּ֣ר בָּ֑ם בְּשִׁבְתְּךָ֤ בְּבֵיתֶ֙ךָ֙ וּבְלֶכְתְּךָ֣ בַדֶּ֔רֶךְ וּֽבְשׇׁכְבְּךָ֖ וּבְקוּמֶֽךָ׃ וּכְתַבְתָּ֛ם עַל־מְזוּז֥וֹת בֵּיתֶ֖ךָ וּבִשְׁעָרֶֽיךָ׃ לְמַ֨עַן יִרְבּ֤וּ יְמֵיכֶם֙ וִימֵ֣י בְנֵיכֶ֔ם עַ֚ל הָֽאֲדָמָ֔ה אֲשֶׁ֨ר נִשְׁבַּ֧ע יְהֹוָ֛ה לַאֲבֹתֵיכֶ֖ם לָתֵ֣ת לָהֶ֑ם כִּימֵ֥י הַשָּׁמַ֖יִם עַל־הָאָֽרֶץ׃"}
+            {"kind": "prayer", "node": "shema.vehaya", "text": "<b>וְהָיָ֗ה</b> "},
+            {"kind": "instruction", "node": "shema.vehaya", "en": "(Deuteronomy 11:13)", "text": "<small>(דברים יא יג)</small>"},
+            {"kind": "prayer", "node": "shema.vehaya", "text": " אִם־שָׁמֹ֤עַ תִּשְׁמְעוּ֙ אֶל־מִצְוֺתַ֔י אֲשֶׁ֧ר אָנֹכִ֛י מְצַוֶּ֥ה אֶתְכֶ֖ם הַיּ֑וֹם לְאַהֲבָ֞ה אֶת־יְהֹוָ֤ה אֱלֹֽהֵיכֶם֙ וּלְעׇבְד֔וֹ בְּכׇל־לְבַבְכֶ֖ם וּבְכׇל־נַפְשְׁכֶֽם׃ וְנָתַתִּ֧י מְטַֽר־אַרְצְכֶ֛ם בְּעִתּ֖וֹ יוֹרֶ֣ה וּמַלְק֑וֹשׁ וְאָסַפְתָּ֣ דְגָנֶ֔ךָ וְתִֽירֹשְׁךָ֖ וְיִצְהָרֶֽךָ׃ וְנָתַתִּ֛י עֵ֥שֶׂב בְּשָׂדְךָ֖ לִבְהֶמְתֶּ֑ךָ וְאָכַלְתָּ֖ וְשָׂבָֽעְתָּ׃ הִשָּֽׁמְר֣וּ לָכֶ֔ם פֶּ֥ן יִפְתֶּ֖ה לְבַבְכֶ֑ם וְסַרְתֶּ֗ם וַעֲבַדְתֶּם֙ אֱלֹהִ֣ים אֲחֵרִ֔ים וְהִשְׁתַּחֲוִיתֶ֖ם לָהֶֽם׃ וְחָרָ֨ה אַף־יְהֹוָ֜ה בָּכֶ֗ם וְעָצַ֤ר אֶת־הַשָּׁמַ֙יִם֙ וְלֹֽא־יִהְיֶ֣ה מָטָ֔ר וְהָ֣אֲדָמָ֔ה לֹ֥א תִתֵּ֖ן אֶת־יְבוּלָ֑הּ וַאֲבַדְתֶּ֣ם מְהֵרָ֗ה מֵעַל֙ הָאָ֣רֶץ הַטֹּבָ֔ה אֲשֶׁ֥ר יְהֹוָ֖ה נֹתֵ֥ן לָכֶֽם׃ וְשַׂמְתֶּם֙ אֶת־דְּבָרַ֣י אֵ֔לֶּה עַל־לְבַבְכֶ֖ם וְעַֽל־נַפְשְׁכֶ֑ם וּקְשַׁרְתֶּ֨ם אֹתָ֤ם לְאוֹת֙ עַל־יֶדְכֶ֔ם וְהָי֥וּ לְטוֹטָפֹ֖ת בֵּ֥ין עֵינֵיכֶֽם׃ וְלִמַּדְתֶּ֥ם אֹתָ֛ם אֶת־בְּנֵיכֶ֖ם לְדַבֵּ֣ר בָּ֑ם בְּשִׁבְתְּךָ֤ בְּבֵיתֶ֙ךָ֙ וּבְלֶכְתְּךָ֣ בַדֶּ֔רֶךְ וּֽבְשׇׁכְבְּךָ֖ וּבְקוּמֶֽךָ׃ וּכְתַבְתָּ֛ם עַל־מְזוּז֥וֹת בֵּיתֶ֖ךָ וּבִשְׁעָרֶֽיךָ׃ לְמַ֨עַן יִרְבּ֤וּ יְמֵיכֶם֙ וִימֵ֣י בְנֵיכֶ֔ם עַ֚ל הָֽאֲדָמָ֔ה אֲשֶׁ֨ר נִשְׁבַּ֧ע יְהֹוָ֛ה לַאֲבֹתֵיכֶ֖ם לָתֵ֣ת לָהֶ֑ם כִּימֵ֥י הַשָּׁמַ֖יִם עַל־הָאָֽרֶץ׃"}
           ]},
           {"ref": "9", "parts": [
-            {"kind": "prayer", "text": "<b>וַיֹּ֥אמֶר</b> "},
-            {"kind": "instruction", "en": "(Numbers 15:37)", "text": "<small>(במדבר טו לז)</small>"},
-            {"kind": "prayer", "text": " יְהֹוָ֖ה אֶל־מֹשֶׁ֥ה לֵּאמֹֽר׃ דַּבֵּ֞ר אֶל־בְּנֵ֤י יִשְׂרָאֵל֙ וְאָמַרְתָּ֣ אֲלֵהֶ֔ם וְעָשׂ֨וּ לָהֶ֥ם צִיצִ֛ת עַל־כַּנְפֵ֥י בִגְדֵיהֶ֖ם לְדֹרֹתָ֑ם וְנָ֥תְנ֛וּ עַל־צִיצִ֥ת הַכָּנָ֖ף פְּתִ֥יל תְּכֵֽלֶת׃ וְהָיָ֣ה לָכֶם֮ לְצִיצִת֒ וּרְאִיתֶ֣ם אֹת֗וֹ וּזְכַרְתֶּם֙ אֶת־כׇּל־מִצְוֺ֣ת יְהֹוָ֔ה וַעֲשִׂיתֶ֖ם אֹתָ֑ם וְלֹֽא־תָת֜וּרוּ אַחֲרֵ֤י לְבַבְכֶם֙ וְאַחֲרֵ֣י עֵֽינֵיכֶ֔ם אֲשֶׁר־אַתֶּ֥ם זֹנִ֖ים אַחֲרֵיהֶֽם׃ לְמַ֣עַן תִּזְכְּר֔וּ וַעֲשִׂיתֶ֖ם אֶת־כׇּל־מִצְוֺתָ֑י וִהְיִיתֶ֥ם קְדֹשִׁ֖ים לֵאלֹֽהֵיכֶֽם׃ אֲנִ֞י יְהֹוָ֣ה אֱלֹֽהֵיכֶ֗ם אֲשֶׁ֨ר הוֹצֵ֤אתִי אֶתְכֶם֙ מֵאֶ֣רֶץ מִצְרַ֔יִם לִהְי֥וֹת לָכֶ֖ם לֵאלֹהִ֑ים אֲנִ֖י יְהֹוָ֥ה אֱלֹהֵיכֶֽם׃ אֱמֶת."}
+            {"kind": "prayer", "node": "shema.vayomer", "text": "<b>וַיֹּ֥אמֶר</b> "},
+            {"kind": "instruction", "node": "shema.vayomer", "en": "(Numbers 15:37)", "text": "<small>(במדבר טו לז)</small>"},
+            {"kind": "prayer", "node": "shema.vayomer", "text": " יְהֹוָ֖ה אֶל־מֹשֶׁ֥ה לֵּאמֹֽר׃ דַּבֵּ֞ר אֶל־בְּנֵ֤י יִשְׂרָאֵל֙ וְאָמַרְתָּ֣ אֲלֵהֶ֔ם וְעָשׂ֨וּ לָהֶ֥ם צִיצִ֛ת עַל־כַּנְפֵ֥י בִגְדֵיהֶ֖ם לְדֹרֹתָ֑ם וְנָ֥תְנ֛וּ עַל־צִיצִ֥ת הַכָּנָ֖ף פְּתִ֥יל תְּכֵֽלֶת׃ וְהָיָ֣ה לָכֶם֮ לְצִיצִת֒ וּרְאִיתֶ֣ם אֹת֗וֹ וּזְכַרְתֶּם֙ אֶת־כׇּל־מִצְוֺ֣ת יְהֹוָ֔ה וַעֲשִׂיתֶ֖ם אֹתָ֑ם וְלֹֽא־תָת֜וּרוּ אַחֲרֵ֤י לְבַבְכֶם֙ וְאַחֲרֵ֣י עֵֽינֵיכֶ֔ם אֲשֶׁר־אַתֶּ֥ם זֹנִ֖ים אַחֲרֵיהֶֽם׃ לְמַ֣עַן תִּזְכְּר֔וּ וַעֲשִׂיתֶ֖ם אֶת־כׇּל־מִצְוֺתָ֑י וִהְיִיתֶ֥ם קְדֹשִׁ֖ים לֵאלֹֽהֵיכֶֽם׃ אֲנִ֞י יְהֹוָ֣ה אֱלֹֽהֵיכֶ֗ם אֲשֶׁ֨ר הוֹצֵ֤אתִי אֶתְכֶם֙ מֵאֶ֣רֶץ מִצְרַ֔יִם לִהְי֥וֹת לָכֶ֖ם לֵאלֹהִ֑ים אֲנִ֖י יְהֹוָ֥ה אֱלֹהֵיכֶֽם׃ אֱמֶת."}
           ]},
           {"ref": "10", "parts": [
-            {"kind": "instruction", "en": "The chazzan repeats:", "text": "<small>וחוזר החזן:</small>"},
-            {"kind": "prayer", "role": "chazzan", "voice": "aloud", "text": " יְהֹוָה אֱלֹהֵיכֶם אֱמֶת: "}
+            {"kind": "instruction", "node": "shema.vayomer", "en": "The chazzan repeats:", "text": "<small>וחוזר החזן:</small>"},
+            {"kind": "prayer", "node": "shema.vayomer", "role": "chazzan", "voice": "aloud", "text": " יְהֹוָה אֱלֹהֵיכֶם אֱמֶת: "}
           ]},
-          {"ref": "11", "kind": "prayer", "role": "individual", "text": "<b>וֶאֱמוּנָה</b> כָּל זֹאת וְקַיָּם עָלֵינוּ, כִּי הוּא יְהֹוָה אֱלֹהֵינוּ וְאֵין זוּלָתוֹ, וַאֲנַחְנוּ יִשְׂרָאֵל עַמּוֹ, הַפּוֹדֵנוּ מִיַּד מְלָכִים, הַגֹּאֲלֵנוּ מַלְכֵּנוּ מִכַּף כָּל עָרִיצִים, הָאֵל הַנִּפְרָע לָנוּ מִצָּרֵינוּ, הַמְשַׁלֵּם גְּמוּל לְכָל אוֹיְבֵי נַפְשֵׁנוּ, הַשָּׂם נַפְשֵׁנוּ בַּחַיִּים, וְלֹא נָתַן לַמּוֹט רַגְלֵנוּ, הַמַּדְרִיכֵנוּ עַל בָּמוֹת אוֹיְבֵינוּ, וַיָּרֶם קַרְנֵנוּ עַל כָּל שׂוֹנְאֵינוּ, הָאֵל הָעֹשֶׂה לָנוּ נְקָמָה בְּפַרְעֹה, בְּאוֹתוֹת וּבְמוֹפְתִים בְּאַדְמַת בְּנֵי חָם. הַמַּכֶּה בְעֶבְרָתו כָּל בְּכוֹרֵי מִצְרָיִם, וַיּוֹצִיא אֶת עַמּוֹ יִשְׂרָאֵל מִתּוֹכָם לְחֵרוּת עוֹלָם, הַמַּעֲבִיר בָּנָיו בֵּין גִּזְרֵי יַם סוּף, וְאֶת רוֹדְפֵיהֶם וְאֶת שׂונְאֵיהֶם בִּתְהוֹמוֹת טִבַּע. רָאוּ בָנִים אֶת גְּבוּרָתוֹ, שִׁבְּחוּ וְהוֹדוּ לִשְׁמוֹ, וּמַלְכוּתוֹ בְּרָצוֹן קִבְּלוּ עֲלֵיהֶם. מֹשֶׁה וּבְנֵי יִשְׂרָאֵל, לְךָ עָנוּ שִׁירָה בְשִׂמְחָה רַבָּה, וְאָמְרוּ כֻלָּם מִֽי־כָמֹ֤כָה בָּֽאֵלִם֙ יְהֹוָ֔ה מִ֥י כָּמֹ֖כָה נֶאְדָּ֣ר בַּקֹּ֑דֶשׁ נוֹרָ֥א תְהִלֹּ֖ת עֹ֥שֵׂה פֶֽלֶא׃ מַלְכוּתְךָ יְהֹוָה אֱלֹהֵינוּ רָאוּ בָנֶיךָ עַל הַיָּם, יַחַד כֻּלָּם הוֹדוּ וְהִמְלִיכוּ וְאָמְרוּ יְהֹוָ֥ה ׀ יִמְלֹ֖ךְ לְעֹלָ֥ם וָעֶֽד׃ וְנֶאֱמַר: כִּֽי־פָדָ֥ה יְהֹוָ֖ה אֶֽת־יַעֲקֹ֑ב וּגְאָל֕וֹ מִיַּ֖ד חָזָ֥ק מִמֶּֽנּוּ׃ בָּרוּךְ אַתָּה יְהֹוָה, גָּאַל יִשְׂרָאֵל: "},
+          {"ref": "11", "kind": "prayer", "node": "shema.emet_veemuna", "role": "individual", "text": "<b>וֶאֱמוּנָה</b> כָּל זֹאת וְקַיָּם עָלֵינוּ, כִּי הוּא יְהֹוָה אֱלֹהֵינוּ וְאֵין זוּלָתוֹ, וַאֲנַחְנוּ יִשְׂרָאֵל עַמּוֹ, הַפּוֹדֵנוּ מִיַּד מְלָכִים, הַגֹּאֲלֵנוּ מַלְכֵּנוּ מִכַּף כָּל עָרִיצִים, הָאֵל הַנִּפְרָע לָנוּ מִצָּרֵינוּ, הַמְשַׁלֵּם גְּמוּל לְכָל אוֹיְבֵי נַפְשֵׁנוּ, הַשָּׂם נַפְשֵׁנוּ בַּחַיִּים, וְלֹא נָתַן לַמּוֹט רַגְלֵנוּ, הַמַּדְרִיכֵנוּ עַל בָּמוֹת אוֹיְבֵינוּ, וַיָּרֶם קַרְנֵנוּ עַל כָּל שׂוֹנְאֵינוּ, הָאֵל הָעֹשֶׂה לָנוּ נְקָמָה בְּפַרְעֹה, בְּאוֹתוֹת וּבְמוֹפְתִים בְּאַדְמַת בְּנֵי חָם. הַמַּכֶּה בְעֶבְרָתו כָּל בְּכוֹרֵי מִצְרָיִם, וַיּוֹצִיא אֶת עַמּוֹ יִשְׂרָאֵל מִתּוֹכָם לְחֵרוּת עוֹלָם, הַמַּעֲבִיר בָּנָיו בֵּין גִּזְרֵי יַם סוּף, וְאֶת רוֹדְפֵיהֶם וְאֶת שׂונְאֵיהֶם בִּתְהוֹמוֹת טִבַּע. רָאוּ בָנִים אֶת גְּבוּרָתוֹ, שִׁבְּחוּ וְהוֹדוּ לִשְׁמוֹ, וּמַלְכוּתוֹ בְּרָצוֹן קִבְּלוּ עֲלֵיהֶם. מֹשֶׁה וּבְנֵי יִשְׂרָאֵל, לְךָ עָנוּ שִׁירָה בְשִׂמְחָה רַבָּה, וְאָמְרוּ כֻלָּם מִֽי־כָמֹ֤כָה בָּֽאֵלִם֙ יְהֹוָ֔ה מִ֥י כָּמֹ֖כָה נֶאְדָּ֣ר בַּקֹּ֑דֶשׁ נוֹרָ֥א תְהִלֹּ֖ת עֹ֥שֵׂה פֶֽלֶא׃ מַלְכוּתְךָ יְהֹוָה אֱלֹהֵינוּ רָאוּ בָנֶיךָ עַל הַיָּם, יַחַד כֻּלָּם הוֹדוּ וְהִמְלִיכוּ וְאָמְרוּ יְהֹוָ֥ה ׀ יִמְלֹ֖ךְ לְעֹלָ֥ם וָעֶֽד׃ וְנֶאֱמַר: כִּֽי־פָדָ֥ה יְהֹוָ֖ה אֶֽת־יַעֲקֹ֑ב וּגְאָל֕וֹ מִיַּ֖ד חָזָ֥ק מִמֶּֽנּוּ׃ בָּרוּךְ אַתָּה יְהֹוָה, גָּאַל יִשְׂרָאֵל: "},
           {"ref": "12", "parts": [
-            {"kind": "prayer", "text": "<b>הַשְׁכִּיבֵנוּ</b> אָבִינוּ לְשָׁלוֹם,"},
-            {"kind": "prayer", "text": " וְהַעֲמִידֵנוּ מַלְכֵּנוּ לְחַיִּים טוֹבִים וּלְשָׁלוֹם,"},
-            {"kind": "prayer", "text": " וּפְרֹשׂ עָלֵינוּ סֻכַּת שְׁלוֹמֶךָ,"},
-            {"kind": "prayer", "text": " וְתַקְּנֵנוּ מַלְכֵּנוּ בְּעֵצָה טוֹבָה מִלְּפָנֶיךָ,"},
-            {"kind": "prayer", "text": " וְהוֹשִׁיעֵנוּ מְהֵרָה לְמַעַן שְׁמְךָ,"},
-            {"kind": "prayer", "text": " וְהָגֵן בַּעֲדֵנוּ, "},
-            {"kind": "instruction", "en": "Upon saying 'And spread upon us', stand and concentrate on receiving the additional soul", "text": "<small>באמרו \"ופרש עלינו\" יעמוד ויכון לקבל תוספת נשמה</small>"},
-            {"kind": "prayer", "text": " וּפְרֹשׂ עָלֵינוּ וְעַל יְרוּשָׁלַיִם עִירְךָ סֻכַּת [רַחֲמִים וְ]שָׁלוֹם. בָּרוּךְ אַתָּה יְהֹוָה,"},
-            {"kind": "prayer", "text": " הַפּוֹרֵשׂ סֻכַּת שָׁלוֹם עָלֵינוּ וְעַל־כָּל־עַמּוֹ יִשְׂרָאֵל,"},
-            {"kind": "prayer", "text": " וְעַל־יְרוּשָׁלַיִם. אָמֵן: "}
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": "<b>הַשְׁכִּיבֵנוּ</b> אָבִינוּ לְשָׁלוֹם,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וְהַעֲמִידֵנוּ מַלְכֵּנוּ לְחַיִּים טוֹבִים וּלְשָׁלוֹם,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וּפְרֹשׂ עָלֵינוּ סֻכַּת שְׁלוֹמֶךָ,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וְתַקְּנֵנוּ מַלְכֵּנוּ בְּעֵצָה טוֹבָה מִלְּפָנֶיךָ,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וְהוֹשִׁיעֵנוּ מְהֵרָה לְמַעַן שְׁמְךָ,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וְהָגֵן בַּעֲדֵנוּ, "},
+            {"kind": "instruction", "node": "shema.hashkiveinu", "en": "Upon saying 'And spread upon us', stand and concentrate on receiving the additional soul", "text": "<small>באמרו \"ופרש עלינו\" יעמוד ויכון לקבל תוספת נשמה</small>"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וּפְרֹשׂ עָלֵינוּ וְעַל יְרוּשָׁלַיִם עִירְךָ סֻכַּת [רַחֲמִים וְ]שָׁלוֹם. בָּרוּךְ אַתָּה יְהֹוָה,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " הַפּוֹרֵשׂ סֻכַּת שָׁלוֹם עָלֵינוּ וְעַל־כָּל־עַמּוֹ יִשְׂרָאֵל,"},
+            {"kind": "prayer", "node": "shema.hashkiveinu", "text": " וְעַל־יְרוּשָׁלַיִם. אָמֵן: "}
           ]},
-          {"ref": "13", "kind": "prayer", "text": "<b>וְשָׁמְר֥וּ</b> בְנֵֽי־יִשְׂרָאֵ֖ל אֶת־הַשַּׁבָּ֑ת לַעֲשׂ֧וֹת אֶת־הַשַּׁבָּ֛ת לְדֹרֹתָ֖ם בְּרִ֥ית עוֹלָֽם׃ בֵּינִ֗י וּבֵין֙ בְּנֵ֣י יִשְׂרָאֵ֔ל א֥וֹת הִ֖וא לְעֹלָ֑ם כִּי־שֵׁ֣שֶׁת יָמִ֗ים עָשָׂ֤ה יְהֹוָה֙ אֶת־הַשָּׁמַ֣יִם וְאֶת־הָאָ֔רֶץ וּבַיּוֹם֙ הַשְּׁבִיעִ֔י שָׁבַ֖ת וַיִּנָּפַֽשׁ׃"},
+          {"ref": "13", "kind": "prayer", "node": "shema.veshamru", "text": "<b>וְשָׁמְר֥וּ</b> בְנֵֽי־יִשְׂרָאֵ֖ל אֶת־הַשַּׁבָּ֑ת לַעֲשׂ֧וֹת אֶת־הַשַּׁבָּ֛ת לְדֹרֹתָ֖ם בְּרִ֥ית עוֹלָֽם׃ בֵּינִ֗י וּבֵין֙ בְּנֵ֣י יִשְׂרָאֵ֔ל א֥וֹת הִ֖וא לְעֹלָ֑ם כִּי־שֵׁ֣שֶׁת יָמִ֗ים עָשָׂ֤ה יְהֹוָה֙ אֶת־הַשָּׁמַ֣יִם וְאֶת־הָאָ֔רֶץ וּבַיּוֹם֙ הַשְּׁבִיעִ֔י שָׁבַ֖ת וַיִּנָּפַֽשׁ׃"},
           {"ref": "14", "kind": "instruction", "node": "kaddish.half", "en": "The chazzan says Half Kaddish", "text": "<small>ואומר החזן חצי קדיש</small> "},
           {"ref": "15", "parts": [
             {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": "<small><b>יִתְגַּדַּל</b> וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא. <small>[אָמֵן]</small>"},
@@ -325,7 +325,7 @@
     {
       "path": "Shabbat Arvit/Magen Avot",
       "title": "תפילת שבע",
-      "node": "kaddish.shalem",
+      "node": "amidah.avot",
       "service": "maariv",
       "he": {
         "version": "Shaliehsaboo Edition",
@@ -353,25 +353,25 @@
           ]},
           {"ref": "4", "kind": "prayer", "node": "amidah.gevurot", "text": "<b>אַתָּה</b> גִבּוֹר לְעוֹלָם אֲדֹנָי, מְחַיֶּה מֵתִים אַתָּה, רַב לְהוֹשִֽׁיעַ.  "},
           {"ref": "5", "parts": [
-            {"kind": "instruction", "when": "!mashivHaruach", "en": "In summer:", "text": "<small>בקיץ:</small>"},
-            {"kind": "prayer", "when": "!mashivHaruach", "alt": "geshem", "text": " מוֹרִיד הַטָּל. "},
-            {"kind": "instruction", "when": "mashivHaruach", "en": "In winter:", "text": "<small>בחורף:</small>"},
-            {"kind": "prayer", "when": "mashivHaruach", "alt": "geshem", "text": " מַשִּׁיב הָרֽוּחַ וּמוֹרִיד הַגֶּֽשֶׁם. "}
+            {"kind": "instruction", "when": "!mashivHaruach", "node": "amidah.gevurot", "en": "In summer:", "text": "<small>בקיץ:</small>"},
+            {"kind": "prayer", "when": "!mashivHaruach", "alt": "geshem", "node": "amidah.gevurot", "text": " מוֹרִיד הַטָּל. "},
+            {"kind": "instruction", "when": "mashivHaruach", "node": "amidah.gevurot", "en": "In winter:", "text": "<small>בחורף:</small>"},
+            {"kind": "prayer", "when": "mashivHaruach", "alt": "geshem", "node": "amidah.gevurot", "text": " מַשִּׁיב הָרֽוּחַ וּמוֹרִיד הַגֶּֽשֶׁם. "}
           ]},
           {"ref": "6", "parts": [
-            {"kind": "prayer", "text": "מְכַלְכֵּל חַיִּים בְּחֶֽסֶד,"},
-            {"kind": "prayer", "text": " מְחַיֵּה מֵתִים בְּרַֽחֲמִים רַבִּים,"},
-            {"kind": "prayer", "text": " סוֹמֵךְ נֽוֹפְלִים,"},
-            {"kind": "prayer", "text": " וְרוֹפֵא חוֹלִים,"},
-            {"kind": "prayer", "text": " וּמַתִּיר אֲסוּרִים,"},
-            {"kind": "prayer", "text": " וּמְקַיֵּם אֱמֽוּנָתוֹ לִֽישֵׁנֵי עָפָר. מִי כָמֽוֹךָ בַּֽעַל גְּבוּרוֹת,"},
-            {"kind": "prayer", "text": " וּמִי דֽוֹמֶה לָךְ,"},
-            {"kind": "prayer", "text": " מֶֽלֶךְ מֵמִית וּמְחַיֶּה וּמַצְמִֽיחַ יְשׁוּעָה. "},
-            {"kind": "instruction", "when": "shabbatShuva", "en": "On Shabbat Shuva:", "text": "<small><small>בשבת תשובה אומרים:</small>"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " מִי כָמוֹךָ אָב הָרַחֲמָן,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " זוֹכֵר יְצוּרָיו בְּרַחֲמִים לְחַיִּים."},
-            {"kind": "prayer", "text": "</small> וְנֶֽאֱמָן אַתָּה לְהַֽחֲיוֹת מֵתִים: בָּרוּךְ אַתָּה יֵהֵוֵהֵ,"},
-            {"kind": "prayer", "text": " מְחַיֵּה הַמֵּתִים:"}
+            {"kind": "prayer", "node": "amidah.gevurot", "text": "מְכַלְכֵּל חַיִּים בְּחֶֽסֶד,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " מְחַיֵּה מֵתִים בְּרַֽחֲמִים רַבִּים,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " סוֹמֵךְ נֽוֹפְלִים,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " וְרוֹפֵא חוֹלִים,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " וּמַתִּיר אֲסוּרִים,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " וּמְקַיֵּם אֱמֽוּנָתוֹ לִֽישֵׁנֵי עָפָר. מִי כָמֽוֹךָ בַּֽעַל גְּבוּרוֹת,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " וּמִי דֽוֹמֶה לָךְ,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " מֶֽלֶךְ מֵמִית וּמְחַיֶּה וּמַצְמִֽיחַ יְשׁוּעָה. "},
+            {"kind": "instruction", "when": "shabbatShuva", "node": "amidah.gevurot", "en": "On Shabbat Shuva:", "text": "<small><small>בשבת תשובה אומרים:</small>"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.gevurot", "text": " מִי כָמוֹךָ אָב הָרַחֲמָן,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.gevurot", "text": " זוֹכֵר יְצוּרָיו בְּרַחֲמִים לְחַיִּים."},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": "</small> וְנֶֽאֱמָן אַתָּה לְהַֽחֲיוֹת מֵתִים: בָּרוּךְ אַתָּה יֵהֵוֵהֵ,"},
+            {"kind": "prayer", "node": "amidah.gevurot", "text": " מְחַיֵּה הַמֵּתִים:"}
           ]},
           {"ref": "7", "parts": [
             {"kind": "prayer", "node": "amidah.kedushat_hashem", "text": "<b>אַתָּה</b> קָדוֹשׁ וְשִׁמְךָ קָדוֹשׁ,"},
@@ -388,118 +388,118 @@
           {"ref": "13", "kind": "instruction", "when": "roshChodesh || cholHamoed", "en": "On Rosh Chodesh and Chol HaMoed, say:", "text": "<small>בראש חודש ובחול המועד אומרים:</small>"},
           {"ref": "14", "kind": "prayer", "when": "roshChodesh || cholHamoed", "node": "amidah.yaaleh_veyavo", "text": "<small>אֱלֹהֵֽינוּ וֵאלֹהֵי אֲבוֹתֵֽינוּ, יַעֲלֶה וְיָבֹא, וְיַגִּֽיעַ וְיֵרָאֶה, וְיֵרָצֶה וְיִשָּׁמַע, וְיִפָּקֵד וְיִזָּכֵר, זִכְרוֹנֵֽנוּ וְזִכְרוֹן אֲבוֹתֵֽינוּ, זִכְרוֹן יְרוּשָׁלַֽיִם עִירָךְ, וְזִכְרוֹן מָשִֽׁיחַ בֶּן־דָּוִד עַבְדָּךְ, וְזִכְרוֹן כָּל־עַמְּךָ בֵּית יִשְׂרָאֵל לְפָנֶֽיךָ, לִפְלֵיטָה, לְטוֹבָה, לְחֵן, לְחֶֽסֶד וּלְרַחֲמִים, לְחַיִּים טוֹבִים וּלְשָׁלוֹם, בְּיוֹם</small> "},
           {"ref": "15", "parts": [
-            {"kind": "instruction", "en": "On Rosh Chodesh:", "text": "<small><small>בראש חדש:</small>"},
-            {"kind": "prayer", "when": "roshChodesh", "alt": "yaaleh_veyavo", "text": " רֹאשׁ חֹֽדֶשׁ הַזֶּה,</small>"}
+            {"kind": "instruction", "node": "amidah.yaaleh_veyavo", "en": "On Rosh Chodesh:", "text": "<small><small>בראש חדש:</small>"},
+            {"kind": "prayer", "when": "roshChodesh", "alt": "yaaleh_veyavo", "node": "amidah.yaaleh_veyavo", "text": " רֹאשׁ חֹֽדֶשׁ הַזֶּה,</small>"}
           ]},
           {"ref": "16", "parts": [
-            {"kind": "instruction", "when": "cholHamoedPesach", "en": "On Chol HaMoed Pesach:", "text": "<small><small>בחוה\"מ פסח:</small>"},
-            {"kind": "prayer", "when": "cholHamoedPesach", "text": " חַג הַמַּצּוֹת הַזֶּה,"},
-            {"kind": "prayer", "when": "cholHamoedPesach", "text": " בְּיוֹם מִקְרָא קֹֽדֶשׁ הַזֶּה,</small>"}
+            {"kind": "instruction", "when": "cholHamoedPesach", "node": "amidah.yaaleh_veyavo", "en": "On Chol HaMoed Pesach:", "text": "<small><small>בחוה\"מ פסח:</small>"},
+            {"kind": "prayer", "when": "cholHamoedPesach", "node": "amidah.yaaleh_veyavo", "text": " חַג הַמַּצּוֹת הַזֶּה,"},
+            {"kind": "prayer", "when": "cholHamoedPesach", "node": "amidah.yaaleh_veyavo", "text": " בְּיוֹם מִקְרָא קֹֽדֶשׁ הַזֶּה,</small>"}
           ]},
           {"ref": "17", "parts": [
-            {"kind": "instruction", "when": "cholHamoedSukkot", "en": "On Chol HaMoed Sukkot:", "gloss": "Ya'aleh VeYavo insertion", "text": "<small><small>בחוה\"מ סוכות:</small>"},
-            {"kind": "prayer", "when": "cholHamoedSukkot", "text": " חַג הַסֻּכּוֹת הַזֶּה,"},
-            {"kind": "prayer", "when": "cholHamoedSukkot", "text": " בְּיוֹם מִקְרָא קֹֽדֶשׁ הַזֶּה,</small>"}
+            {"kind": "instruction", "when": "cholHamoedSukkot", "node": "amidah.yaaleh_veyavo", "en": "On Chol HaMoed Sukkot:", "gloss": "Ya'aleh VeYavo insertion", "text": "<small><small>בחוה\"מ סוכות:</small>"},
+            {"kind": "prayer", "when": "cholHamoedSukkot", "node": "amidah.yaaleh_veyavo", "text": " חַג הַסֻּכּוֹת הַזֶּה,"},
+            {"kind": "prayer", "when": "cholHamoedSukkot", "node": "amidah.yaaleh_veyavo", "text": " בְּיוֹם מִקְרָא קֹֽדֶשׁ הַזֶּה,</small>"}
           ]},
-          {"ref": "18", "kind": "prayer", "when": "roshChodesh || cholHamoed", "text": "<small>לְרַחֵם בּוֹ עָלֵֽינוּ וּלְהוֹשִׁיעֵֽנוּ. זָכְרֵֽנוּ יְהֹוָה אֱלֹהֵֽינוּ בּוֹ לְטוֹבָה, וּפָקְדֵֽנוּ בוֹ לִבְרָכָה, וְהוֹשִׁיעֵֽנוּ בוֹ לְחַיִּים טוֹבִים, בִּדְבַר יְשׁוּעָה וְרַחֲמִים. חוּס וְחָנֵּֽנוּ, וַחֲמוֹל וְרַחֵם עָלֵֽינוּ, וְהוֹשִׁיעֵֽנוּ כִּי אֵלֶֽיךָ עֵינֵֽינוּ, כִּי אֵל מֶֽלֶךְ חַנּוּן וְרַחוּם אָֽתָּה:</small> "},
-          {"ref": "19", "kind": "prayer", "when": "roshChodesh || cholHamoed", "text": "<b>וְאַתָּה</b> בְּרַֽחֲמֶֽיךָ הָרַבִּים, תַּחְפֹּץ בָּֽנוּ וְתִרְצֵֽנוּ, וְתֶֽחֱזֶֽינָה עֵינֵֽינוּ בְּשֽׁוּבְךָ לְצִיּוֹן בְּרַֽחֲמִים: בָּרוּךְ אַתָּה יִהִוִהִ, הַמַּֽחֲזִיר שְׁכִֽינָתוֹ לְצִיּוֹן:"},
-          {"ref": "20", "kind": "instruction", "en": "In the blessing of 'Modim', bow at 'Modim' and rise at the Name.", "cite": "שולחן ערוך אורח חיים סימן קכא סעיף א", "text": "<small>בברכת \"מודים\" יכרע ב\"מודים\" ויזקוף בשם <small>(בא\"ח בשלח הכ\"א)</small></small>"},
-          {"ref": "21", "kind": "prayer", "text": "<b>מוֹדִים</b> אֲנַֽחְנוּ לָךְ, שֶׁאַתָּה הוּא יְהֹוָה אֱלֹהֵֽינוּ וֵֽאלֹהֵי אֲבוֹתֵֽינוּ לְעוֹלָם וָעֶד, צוּרֵֽנוּ צוּר חַיֵּֽינוּ וּמָגֵן יִשְׁעֵֽנוּ אַתָּה הוּא, לְדוֹר וָדוֹר נוֹדֶה לְךָ וּנְסַפֵּר תְּהִלָּתֶֽךָ, עַל חַיֵּֽינוּ הַמְּסוּרִים בְּיָדֶֽךָ, וְעַל נִשְׁמוֹתֵֽינוּ הַפְּקוּדוֹת לָךְ, וְעַל נִסֶּֽיךָ שֶׁבְּכָל־יוֹם עִמָּֽנוּ, וְעַל נִפְלְאוֹתֶֽיךָ וְטֽוֹבוֹתֶֽיךָ שֶׁבְּכָל־עֵת, עֶֽרֶב וָבֹֽקֶר וְצָֽהֳרָֽיִם. הַטּוֹב, כִּי לֹא כָלוּ רַחֲמֶֽיךָ, הַמְּרַחֵם, כִּי לֹא תַֽמּוּ חֲסָדֶֽיךָ, כִּי מֵֽעוֹלָם קִוִּֽינוּ לָךְ: "},
-          {"ref": "22", "kind": "instruction", "when": "chanukah || purim", "en": "On Chanukah and Purim, say:", "gloss": "Al HaNissim insertion", "text": "<small>בחנוכה ופורים אומרים:</small>"},
-          {"ref": "23", "kind": "prayer", "when": "chanukah || purim", "text": "<small><b>עַל הַנִּסִּים</b> וְעַל הַפֻּרְקָן וְעַל הַגְּבוּרוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת וְעַל הַנֶּחָמוֹת שֶׁעָשִֽׂיתָ לַאֲבוֹתֵֽינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה:</small>"},
+          {"ref": "18", "kind": "prayer", "when": "roshChodesh || cholHamoed", "node": "amidah.yaaleh_veyavo", "text": "<small>לְרַחֵם בּוֹ עָלֵֽינוּ וּלְהוֹשִׁיעֵֽנוּ. זָכְרֵֽנוּ יְהֹוָה אֱלֹהֵֽינוּ בּוֹ לְטוֹבָה, וּפָקְדֵֽנוּ בוֹ לִבְרָכָה, וְהוֹשִׁיעֵֽנוּ בוֹ לְחַיִּים טוֹבִים, בִּדְבַר יְשׁוּעָה וְרַחֲמִים. חוּס וְחָנֵּֽנוּ, וַחֲמוֹל וְרַחֵם עָלֵֽינוּ, וְהוֹשִׁיעֵֽנוּ כִּי אֵלֶֽיךָ עֵינֵֽינוּ, כִּי אֵל מֶֽלֶךְ חַנּוּן וְרַחוּם אָֽתָּה:</small> "},
+          {"ref": "19", "kind": "prayer", "when": "roshChodesh || cholHamoed", "node": "amidah.avoda", "text": "<b>וְאַתָּה</b> בְּרַֽחֲמֶֽיךָ הָרַבִּים, תַּחְפֹּץ בָּֽנוּ וְתִרְצֵֽנוּ, וְתֶֽחֱזֶֽינָה עֵינֵֽינוּ בְּשֽׁוּבְךָ לְצִיּוֹן בְּרַֽחֲמִים: בָּרוּךְ אַתָּה יִהִוִהִ, הַמַּֽחֲזִיר שְׁכִֽינָתוֹ לְצִיּוֹן:"},
+          {"ref": "20", "kind": "instruction", "node": "amidah.modim", "en": "In the blessing of 'Modim', bow at 'Modim' and rise at the Name.", "cite": "שולחן ערוך אורח חיים סימן קכא סעיף א", "text": "<small>בברכת \"מודים\" יכרע ב\"מודים\" ויזקוף בשם <small>(בא\"ח בשלח הכ\"א)</small></small>"},
+          {"ref": "21", "kind": "prayer", "node": "amidah.modim", "text": "<b>מוֹדִים</b> אֲנַֽחְנוּ לָךְ, שֶׁאַתָּה הוּא יְהֹוָה אֱלֹהֵֽינוּ וֵֽאלֹהֵי אֲבוֹתֵֽינוּ לְעוֹלָם וָעֶד, צוּרֵֽנוּ צוּר חַיֵּֽינוּ וּמָגֵן יִשְׁעֵֽנוּ אַתָּה הוּא, לְדוֹר וָדוֹר נוֹדֶה לְךָ וּנְסַפֵּר תְּהִלָּתֶֽךָ, עַל חַיֵּֽינוּ הַמְּסוּרִים בְּיָדֶֽךָ, וְעַל נִשְׁמוֹתֵֽינוּ הַפְּקוּדוֹת לָךְ, וְעַל נִסֶּֽיךָ שֶׁבְּכָל־יוֹם עִמָּֽנוּ, וְעַל נִפְלְאוֹתֶֽיךָ וְטֽוֹבוֹתֶֽיךָ שֶׁבְּכָל־עֵת, עֶֽרֶב וָבֹֽקֶר וְצָֽהֳרָֽיִם. הַטּוֹב, כִּי לֹא כָלוּ רַחֲמֶֽיךָ, הַמְּרַחֵם, כִּי לֹא תַֽמּוּ חֲסָדֶֽיךָ, כִּי מֵֽעוֹלָם קִוִּֽינוּ לָךְ: "},
+          {"ref": "22", "kind": "instruction", "when": "chanukah || purim", "node": "amidah.al_hanissim", "en": "On Chanukah and Purim, say:", "gloss": "Al HaNissim insertion", "text": "<small>בחנוכה ופורים אומרים:</small>"},
+          {"ref": "23", "kind": "prayer", "when": "chanukah || purim", "node": "amidah.al_hanissim", "text": "<small><b>עַל הַנִּסִּים</b> וְעַל הַפֻּרְקָן וְעַל הַגְּבוּרוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַנִּפְלָאוֹת וְעַל הַנֶּחָמוֹת שֶׁעָשִֽׂיתָ לַאֲבוֹתֵֽינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה:</small>"},
           {"ref": "24", "parts": [
-            {"kind": "instruction", "when": "chanukah", "en": "On Chanukah:", "gloss": "Al HaNissim for Chanukah", "text": "<small><small>בחנוכה אומרים:</small>"},
-            {"kind": "prayer", "when": "chanukah", "text": " <b>בִּימֵי מַתִּתְיָה</b> בֶן־יוֹחָנָן כֹּהֵן גָּדוֹל. חַשְׁמוֹנָאִי וּבָנָיו כְּשֶׁעָֽמְדָֽה מַלְכוּת יָוָן הָרְשָׁעָה עַל עַמְּךָ יִשְׂרָאֵל. לְשַׁכְּחָם תּוֹרָתָךְ וּלְהַעֲבִירָם מֵחֻקֵּי רְצוֹנָךְ. וְאַתָּה בְּרַחֲמֶֽיךָ הָרַבִּים עָמַֽדְתָּ לָהֶם בְּעֵת צָרָתָם. רַֽבְתָּ אֶת רִיבָם. דַּֽנְתָּ אֶת דִּינָם. נָקַֽמְתָּ אֶת נִקְמָתָם. מָסַֽרְתָּ גִבּוֹרִים בְּיַד חַלָּשִׁים. וְרַבִּים בְּיַד מְעַטִּים. וּרְשָׁעִים בְּיַד צַדִּיקִים. וּטְמֵאִים בְּיַד טְהוֹרִים. וְזֵדִים בְּיַד עֽוֹסְקֵֽי תוֹרָתֶֽךָ. לְךָ עָשִֽׂיתָ שֵׁם גָּדוֹל וְקָדוֹשׁ בְּעוֹלָמָךְ. וּלְעַמְּךָ יִשְׂרָאֵל עָשִֽׂיתָ תְּשׁוּעָה גְדוֹלָה וּפֻרְקָן כְּהַיּוֹם הַזֶּה. וְאַחַר כָּךְ בָּֽאוּ בָנֶֽיךָ לִדְבִיר בֵּיתֶֽךָ. וּפִנּוּ אֶת־הֵיכָלֶֽךָ. וְטִהֲרוּ אֶת־מִקְדָּשֶֽׁךָ. וְהִדְלִֽיקוּ נֵרוֹת בְּחַצְרוֹת קָדְשֶֽׁךָ. וְקָֽבְעֽוּ שְׁמוֹנַת יְמֵי חֲנֻכָּה אֵֽלּוּ בְּהַלֵּל וּבְהוֹדָאָה. וְעָשִֽׂיתָ עִמָּהֶם נִסִּים וְנִפְלָאוֹת וְנוֹדֶה לְשִׁמְךָ הַגָּדוֹל סֶֽלָה:</small>"}
+            {"kind": "instruction", "when": "chanukah", "node": "amidah.al_hanissim", "en": "On Chanukah:", "gloss": "Al HaNissim for Chanukah", "text": "<small><small>בחנוכה אומרים:</small>"},
+            {"kind": "prayer", "when": "chanukah", "node": "amidah.al_hanissim", "text": " <b>בִּימֵי מַתִּתְיָה</b> בֶן־יוֹחָנָן כֹּהֵן גָּדוֹל. חַשְׁמוֹנָאִי וּבָנָיו כְּשֶׁעָֽמְדָֽה מַלְכוּת יָוָן הָרְשָׁעָה עַל עַמְּךָ יִשְׂרָאֵל. לְשַׁכְּחָם תּוֹרָתָךְ וּלְהַעֲבִירָם מֵחֻקֵּי רְצוֹנָךְ. וְאַתָּה בְּרַחֲמֶֽיךָ הָרַבִּים עָמַֽדְתָּ לָהֶם בְּעֵת צָרָתָם. רַֽבְתָּ אֶת רִיבָם. דַּֽנְתָּ אֶת דִּינָם. נָקַֽמְתָּ אֶת נִקְמָתָם. מָסַֽרְתָּ גִבּוֹרִים בְּיַד חַלָּשִׁים. וְרַבִּים בְּיַד מְעַטִּים. וּרְשָׁעִים בְּיַד צַדִּיקִים. וּטְמֵאִים בְּיַד טְהוֹרִים. וְזֵדִים בְּיַד עֽוֹסְקֵֽי תוֹרָתֶֽךָ. לְךָ עָשִֽׂיתָ שֵׁם גָּדוֹל וְקָדוֹשׁ בְּעוֹלָמָךְ. וּלְעַמְּךָ יִשְׂרָאֵל עָשִֽׂיתָ תְּשׁוּעָה גְדוֹלָה וּפֻרְקָן כְּהַיּוֹם הַזֶּה. וְאַחַר כָּךְ בָּֽאוּ בָנֶֽיךָ לִדְבִיר בֵּיתֶֽךָ. וּפִנּוּ אֶת־הֵיכָלֶֽךָ. וְטִהֲרוּ אֶת־מִקְדָּשֶֽׁךָ. וְהִדְלִֽיקוּ נֵרוֹת בְּחַצְרוֹת קָדְשֶֽׁךָ. וְקָֽבְעֽוּ שְׁמוֹנַת יְמֵי חֲנֻכָּה אֵֽלּוּ בְּהַלֵּל וּבְהוֹדָאָה. וְעָשִֽׂיתָ עִמָּהֶם נִסִּים וְנִפְלָאוֹת וְנוֹדֶה לְשִׁמְךָ הַגָּדוֹל סֶֽלָה:</small>"}
           ]},
           {"ref": "25", "parts": [
-            {"kind": "instruction", "when": "purim", "en": "On Purim:", "gloss": "Al HaNissim for Purim", "text": "<small><small>בפורים אומרים</small>"},
-            {"kind": "prayer", "when": "purim", "text": " <b>בִּימֵי מָרְדְּכַי</b> וְאֶסְתֵּר בְּשׁוּשַׁן הַבִּירָה. כְּשֶׁעָמַד עֲלֵיהֶם הָמָן הָרָשָׁע. בִּקֵּשׁ לְהַשְׁמִיד לַהֲרֹג וּלְאַבֵּד אֶת־כָּל־הַיְּהוּדִים מִנַּֽעַר וְעַד זָקֵן טַף וְנָשִׁים בְּיוֹם אֶחָד. בִּשְׁלֹשָׁה עָשָׂר לְחֹֽדֶשׁ שְׁנֵים עָשָׂר. הוּא חֹֽדֶשׁ אֲדָר. וּשְׁלָלָם לָבוֹז. וְאַתָּה בְּרַחֲמֶֽיךָ הָרַבִּים הֵפַֽרְתָּ אֶת־עֲצָתוֹ וְקִלְקַֽלְתָּ אֶת־מַחֲשַׁבְתּוֹ. וַהֲשֵׁבֽוֹתָ לּוֹ גְּמוּלוֹ בְרֹאשׁוֹ. וְתָלוּ אוֹתוֹ וְאֶת־בָּנָיו עַל הָעֵץ. וְעָשִֽׂיתָ עִמָּהֶם נֵס וָפֶֽלֶא וְנוֹדֶה לְשִׁמְךָ הַגָּדוֹל סֶֽלָה:</small>"}
+            {"kind": "instruction", "when": "purim", "node": "amidah.al_hanissim", "en": "On Purim:", "gloss": "Al HaNissim for Purim", "text": "<small><small>בפורים אומרים</small>"},
+            {"kind": "prayer", "when": "purim", "node": "amidah.al_hanissim", "text": " <b>בִּימֵי מָרְדְּכַי</b> וְאֶסְתֵּר בְּשׁוּשַׁן הַבִּירָה. כְּשֶׁעָמַד עֲלֵיהֶם הָמָן הָרָשָׁע. בִּקֵּשׁ לְהַשְׁמִיד לַהֲרֹג וּלְאַבֵּד אֶת־כָּל־הַיְּהוּדִים מִנַּֽעַר וְעַד זָקֵן טַף וְנָשִׁים בְּיוֹם אֶחָד. בִּשְׁלֹשָׁה עָשָׂר לְחֹֽדֶשׁ שְׁנֵים עָשָׂר. הוּא חֹֽדֶשׁ אֲדָר. וּשְׁלָלָם לָבוֹז. וְאַתָּה בְּרַחֲמֶֽיךָ הָרַבִּים הֵפַֽרְתָּ אֶת־עֲצָתוֹ וְקִלְקַֽלְתָּ אֶת־מַחֲשַׁבְתּוֹ. וַהֲשֵׁבֽוֹתָ לּוֹ גְּמוּלוֹ בְרֹאשׁוֹ. וְתָלוּ אוֹתוֹ וְאֶת־בָּנָיו עַל הָעֵץ. וְעָשִֽׂיתָ עִמָּהֶם נֵס וָפֶֽלֶא וְנוֹדֶה לְשִׁמְךָ הַגָּדוֹל סֶֽלָה:</small>"}
           ]},
           {"ref": "26", "parts": [
-            {"kind": "prayer", "text": "<b>וְעַל</b> כֻּלָּם יִתְבָּרַךְ,"},
-            {"kind": "prayer", "text": " וְיִתְרוֹמָם,"},
-            {"kind": "prayer", "text": " וְיִתְנַשֵּׂא,"},
-            {"kind": "prayer", "text": " תָּמִיד,"},
-            {"kind": "prayer", "text": " שִׁמְךָ מַלְכֵּֽנוּ,"},
-            {"kind": "prayer", "text": " לְעוֹלָם וָעֶד. וְכָל־הַחַיִּים יוֹדֽוּךָ סֶּֽלָה: "},
-            {"kind": "instruction", "when": "shabbatShuva", "en": "On Shabbat Shuva:", "gloss": "Addition for Shabbat Shuva", "text": "<small><small>בשבת תשובה אומרים:</small>"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וּכְתֹב לְחַיִּים טוֹבִים כָּל בְּנֵי בְרִיתֶךָ.</small> וִֽיהַֽלְלוּ וִֽיבָֽרְכוּ אֶת־שִׁמְךָ הַגָּדוֹל בֶּֽאֱמֶת לְעוֹלָם כִּי טוֹב,"},
-            {"kind": "prayer", "text": " הָאֵל יְשֽׁוּעָתֵֽנוּ וְעֶזְרָתֵֽנוּ סֶֽלָה,"},
-            {"kind": "prayer", "text": " הָאֵל הַטּוֹב: בָּרוּךְ אַתָּה יֻהֻוֻהֻ,"},
-            {"kind": "prayer", "text": " הַטּוֹב שִׁמְךָ וּלְךָ נָאֶה לְהוֹדוֹת:"}
+            {"kind": "prayer", "node": "amidah.modim", "text": "<b>וְעַל</b> כֻּלָּם יִתְבָּרַךְ,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " וְיִתְרוֹמָם,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " וְיִתְנַשֵּׂא,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " תָּמִיד,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " שִׁמְךָ מַלְכֵּֽנוּ,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " לְעוֹלָם וָעֶד. וְכָל־הַחַיִּים יוֹדֽוּךָ סֶּֽלָה: "},
+            {"kind": "instruction", "when": "shabbatShuva", "node": "amidah.modim", "en": "On Shabbat Shuva:", "gloss": "Addition for Shabbat Shuva", "text": "<small><small>בשבת תשובה אומרים:</small>"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.modim", "text": " וּכְתֹב לְחַיִּים טוֹבִים כָּל בְּנֵי בְרִיתֶךָ.</small> וִֽיהַֽלְלוּ וִֽיבָֽרְכוּ אֶת־שִׁמְךָ הַגָּדוֹל בֶּֽאֱמֶת לְעוֹלָם כִּי טוֹב,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " הָאֵל יְשֽׁוּעָתֵֽנוּ וְעֶזְרָתֵֽנוּ סֶֽלָה,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " הָאֵל הַטּוֹב: בָּרוּךְ אַתָּה יֻהֻוֻהֻ,"},
+            {"kind": "prayer", "node": "amidah.modim", "text": " הַטּוֹב שִׁמְךָ וּלְךָ נָאֶה לְהוֹדוֹת:"}
           ]},
           {"ref": "27", "parts": [
-            {"kind": "prayer", "text": "<b>שִׂים</b> שָׁלוֹם טוֹבָה וּבְרָכָה,"},
-            {"kind": "prayer", "text": " חַיִּים חֵן וָחֶֽסֶד וְרַֽחֲמִים,"},
-            {"kind": "prayer", "text": " עָלֵֽינוּ וְעַל כָּל־יִשְׂרָאֵל עַמֶּֽךָ. וּבָֽרְכֵֽנוּ אָבִֽינוּ כֻּלָּֽנוּ כְּאֶחָד בְּאוֹר פָּנֶֽיךָ,"},
-            {"kind": "prayer", "text": " כִּי בְאוֹר פָּנֶֽיךָ נָתַֽתָּ לָּֽנוּ יְהֹוָה אֱלֹהֵֽינוּ תּוֹרָה וְחַיִּים,"},
-            {"kind": "prayer", "text": " אַֽהֲבָה וָחֶֽסֶד,"},
-            {"kind": "prayer", "text": " צְדָקָה וְרַֽחֲמִים,"},
-            {"kind": "prayer", "text": " בְּרָכָה וְשָׁלוֹם. וְטוֹב בְּעֵינֶֽיךָ לְבָֽרְכֵֽנוּ וּלְבָרֵךְ אֶת־כָּל־עַמְּךָ יִשְׂרָאֵל,"},
-            {"kind": "prayer", "text": " בְּרֹב עֹז וְשָׁלוֹם: "},
-            {"kind": "instruction", "when": "shabbatShuva", "en": "On Shabbat Shuva:", "gloss": "Addition for Shabbat Shuva", "text": "<small><small>בשבת תשובה אומרים:</small>"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וּבְסֵפֶר חַיִּים,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " בְּרָכָה וְשָׁלוֹם,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וּפַרְנָסָה טוֹבָה וִישׁוּעָה וְנֶחָמָה,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וּגְזֵרוֹת טוֹבוֹת,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " נִזָּכֵר וְנִכָּתֵב לְפָנֶיךָ,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " אֲנַחְנוּ וְכָל עַמְּךָ בֵּית יִשְׂרָאֵל,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " לְחַיִּים טוֹבִים וּלְשָׁלוֹם.</small> בָּרוּךְ אַתָּה יְהֹוָה,"},
-            {"kind": "prayer", "text": " הַמְּבָרֵךְ אֶת עַמּוֹ יִשְׂרָאֵל בַּשָּׁלוֹם. אָמֵן: "}
+            {"kind": "prayer", "node": "amidah.shalom", "text": "<b>שִׂים</b> שָׁלוֹם טוֹבָה וּבְרָכָה,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " חַיִּים חֵן וָחֶֽסֶד וְרַֽחֲמִים,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " עָלֵֽינוּ וְעַל כָּל־יִשְׂרָאֵל עַמֶּֽךָ. וּבָֽרְכֵֽנוּ אָבִֽינוּ כֻּלָּֽנוּ כְּאֶחָד בְּאוֹר פָּנֶֽיךָ,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " כִּי בְאוֹר פָּנֶֽיךָ נָתַֽתָּ לָּֽנוּ יְהֹוָה אֱלֹהֵֽינוּ תּוֹרָה וְחַיִּים,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " אַֽהֲבָה וָחֶֽסֶד,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " צְדָקָה וְרַֽחֲמִים,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " בְּרָכָה וְשָׁלוֹם. וְטוֹב בְּעֵינֶֽיךָ לְבָֽרְכֵֽנוּ וּלְבָרֵךְ אֶת־כָּל־עַמְּךָ יִשְׂרָאֵל,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " בְּרֹב עֹז וְשָׁלוֹם: "},
+            {"kind": "instruction", "when": "shabbatShuva", "node": "amidah.shalom", "en": "On Shabbat Shuva:", "gloss": "Addition for Shabbat Shuva", "text": "<small><small>בשבת תשובה אומרים:</small>"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " וּבְסֵפֶר חַיִּים,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " בְּרָכָה וְשָׁלוֹם,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " וּפַרְנָסָה טוֹבָה וִישׁוּעָה וְנֶחָמָה,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " וּגְזֵרוֹת טוֹבוֹת,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " נִזָּכֵר וְנִכָּתֵב לְפָנֶיךָ,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " אֲנַחְנוּ וְכָל עַמְּךָ בֵּית יִשְׂרָאֵל,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.shalom", "text": " לְחַיִּים טוֹבִים וּלְשָׁלוֹם.</small> בָּרוּךְ אַתָּה יְהֹוָה,"},
+            {"kind": "prayer", "node": "amidah.shalom", "text": " הַמְּבָרֵךְ אֶת עַמּוֹ יִשְׂרָאֵל בַּשָּׁלוֹם. אָמֵן: "}
           ]},
-          {"ref": "28", "kind": "prayer", "text": "<b>יִֽהְי֥וּ</b> לְרָצ֨וֹן ׀ אִמְרֵי־פִ֡י וְהֶגְי֣וֹן לִבִּ֣י לְפָנֶ֑יךָ יְ֝הֹוָ֗ה צוּרִ֥י וְגֹאֲלִֽי׃  "},
+          {"ref": "28", "kind": "prayer", "node": "amidah.elokai_netzor", "text": "<b>יִֽהְי֥וּ</b> לְרָצ֨וֹן ׀ אִמְרֵי־פִ֡י וְהֶגְי֣וֹן לִבִּ֣י לְפָנֶ֑יךָ יְ֝הֹוָ֗ה צוּרִ֥י וְגֹאֲלִֽי׃  "},
           {"ref": "29", "parts": [
-            {"kind": "prayer", "text": "<b>אֱלֹהַי</b>,"},
-            {"kind": "prayer", "text": " נְצֹר לְשׁוֹנִי מֵרָע וְשִׂפְתוֹתַי מִדַּבֵּר מִרְמָה,"},
-            {"kind": "prayer", "text": " וְלִמְקַלְלַי נַפְשִׁי תִדֹּם,"},
-            {"kind": "prayer", "text": " וְנַפְשִׁי כֶּֽעָפָר לַכֹּל תִּֽהְיֶה,"},
-            {"kind": "prayer", "text": " פְּתַח לִבִּי בְּתוֹרָתֶֽךָ,"},
-            {"kind": "prayer", "text": " וְאַחֲרֵי מִצְוֹתֶֽיךָ תִּרְדֹּף נַפְשִׁי. וְכָל־הַקָּמִים עָלַי לְרָעָה,"},
-            {"kind": "prayer", "text": " מְהֵרָה הָפֵר עֲצָתָם וְקַלְקֵל מַחְשְׁבוֹתָם. "},
-            {"kind": "prayer", "text": "<small>יִֽהְי֗וּ כְּמֹ֥ץ לִפְנֵי־ר֑וּחַ וּמַלְאַ֖ךְ יְהֹוָ֣ה דּוֹחֶֽה. קַבֵּל רִנַּת עַמֶּךָ. שַׂגְּבֵנוּ טַהֲרֵנוּ נוֹרָא.</small>"},
-            {"kind": "prayer", "text": " עֲשֵׂה לְמַֽעַן שְׁמָךְ,"},
-            {"kind": "prayer", "text": " עֲשֵׂה לְמַֽעַן יְמִינָךְ,"},
-            {"kind": "prayer", "text": " עֲשֵׂה לְמַֽעַן תּֽוֹרָתָךְ,"},
-            {"kind": "prayer", "text": " עֲשֵׂה לְמַֽעַן קְדֻשָּׁתָךְ."}
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": "<b>אֱלֹהַי</b>,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " נְצֹר לְשׁוֹנִי מֵרָע וְשִׂפְתוֹתַי מִדַּבֵּר מִרְמָה,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " וְלִמְקַלְלַי נַפְשִׁי תִדֹּם,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " וְנַפְשִׁי כֶּֽעָפָר לַכֹּל תִּֽהְיֶה,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " פְּתַח לִבִּי בְּתוֹרָתֶֽךָ,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " וְאַחֲרֵי מִצְוֹתֶֽיךָ תִּרְדֹּף נַפְשִׁי. וְכָל־הַקָּמִים עָלַי לְרָעָה,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " מְהֵרָה הָפֵר עֲצָתָם וְקַלְקֵל מַחְשְׁבוֹתָם. "},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": "<small>יִֽהְי֗וּ כְּמֹ֥ץ לִפְנֵי־ר֑וּחַ וּמַלְאַ֖ךְ יְהֹוָ֣ה דּוֹחֶֽה. קַבֵּל רִנַּת עַמֶּךָ. שַׂגְּבֵנוּ טַהֲרֵנוּ נוֹרָא.</small>"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " עֲשֵׂה לְמַֽעַן שְׁמָךְ,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " עֲשֵׂה לְמַֽעַן יְמִינָךְ,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " עֲשֵׂה לְמַֽעַן תּֽוֹרָתָךְ,"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " עֲשֵׂה לְמַֽעַן קְדֻשָּׁתָךְ."}
           ]},
           {"ref": "30", "parts": [
-            {"kind": "instruction", "en": "A remedy: say the verse that begins and ends with the same letter as the name you are invoking.", "gloss": "Customary addition for personal supplication", "text": "<small>סגולה לומר פסוק המתחיל וגומר באות שמתחיל וגומר שמו</small>"},
-            {"kind": "prayer", "text": " לְ֭מַעַן יֵחָלְצ֣וּן יְדִידֶ֑יךָ הוֹשִׁ֖יעָה יְמִֽינְךָ֣ וַעֲנֵֽנִי:"}
+            {"kind": "instruction", "node": "amidah.elokai_netzor", "en": "A remedy: say the verse that begins and ends with the same letter as the name you are invoking.", "gloss": "Customary addition for personal supplication", "text": "<small>סגולה לומר פסוק המתחיל וגומר באות שמתחיל וגומר שמו</small>"},
+            {"kind": "prayer", "node": "amidah.elokai_netzor", "text": " לְ֭מַעַן יֵחָלְצ֣וּן יְדִידֶ֑יךָ הוֹשִׁ֖יעָה יְמִֽינְךָ֣ וַעֲנֵֽנִי:"}
           ]},
-          {"ref": "31", "kind": "prayer", "text": "<b>יִֽהְי֥וּ</b> לְרָצ֨וֹן ׀ אִמְרֵי־פִ֡י וְהֶגְי֣וֹן לִבִּ֣י לְפָנֶ֑יךָ יְ֝הֹוָ֗ה צוּרִ֥י וְגֹאֲלִֽי׃  "},
+          {"ref": "31", "kind": "prayer", "node": "amidah.elokai_netzor", "text": "<b>יִֽהְי֥וּ</b> לְרָצ֨וֹן ׀ אִמְרֵי־פִ֡י וְהֶגְי֣וֹן לִבִּ֣י לְפָנֶ֑יךָ יְ֝הֹוָ֗ה צוּרִ֥י וְגֹאֲלִֽי׃  "},
           {"ref": "32", "parts": [
-            {"kind": "prayer", "text": "<b>עֹשֶׂה</b> שָׁלוֹם "},
-            {"kind": "instruction", "when": "shabbatShuva", "en": "On Shabbat Shuva:", "text": "<small><small>בשבת תשובה אומרים:</small>"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " הַשָּׁלוֹם</small> בִּמְרוֹמָיו,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " הוּא בְּרַחֲמָיו יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וְעַל כָּל־עַמּוֹ יִשְׂרָאֵל,"},
-            {"kind": "prayer", "when": "shabbatShuva", "text": " וְאִמְרוּ אָמֵן:"}
+            {"kind": "prayer", "node": "amidah.oseh_shalom", "text": "<b>עֹשֶׂה</b> שָׁלוֹם "},
+            {"kind": "instruction", "when": "shabbatShuva", "node": "amidah.oseh_shalom", "en": "On Shabbat Shuva:", "text": "<small><small>בשבת תשובה אומרים:</small>"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.oseh_shalom", "text": " הַשָּׁלוֹם</small> בִּמְרוֹמָיו,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.oseh_shalom", "text": " הוּא בְּרַחֲמָיו יַעֲשֶׂה שָׁלוֹם עָלֵֽינוּ,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.oseh_shalom", "text": " וְעַל כָּל־עַמּוֹ יִשְׂרָאֵל,"},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "amidah.oseh_shalom", "text": " וְאִמְרוּ אָמֵן:"}
           ]},
           {"ref": "33", "kind": "prayer", "node": "amidah.yehi_ratzon_mikdash", "text": "<small><b>יְהִי רָצוֹן</b> מִלְּפָנֶיךָ יְהֹוָה אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ, שֶׁתִּבְנֶה בֵּית הַמִּקְדָּשׁ בִּמְהֵרָה בְּיָמֵינוּ, וְתֵן חֶלְקֵנוּ בְּתוֹרָתָךְ, לַעֲשׂוֹת חֻקֵּי רְצוֹנָךְ וּלְעָבְדָךְ בְּלֵבָב שָׁלֵם: </small> "},
-          {"ref": "34", "kind": "instruction", "en": "Stand and say:", "text": "<small>עומדים ואומרים</small> "},
+          {"ref": "34", "kind": "instruction", "node": "maariv.vayechulu", "en": "Stand and say:", "text": "<small>עומדים ואומרים</small> "},
           {"ref": "35", "kind": "prayer", "node": "maariv.vayechulu", "text": "<b>וַיְכֻלּ֛וּ</b> הַשָּׁמַ֥יִם וְהָאָ֖רֶץ וְכׇל־צְבָאָֽם וַיְכַ֤ל אֱלֹהִים֙ בַּיּ֣וֹם הַשְּׁבִיעִ֔י מְלַאכְתּ֖וֹ אֲשֶׁ֣ר עָשָׂ֑ה וַיִּשְׁבֹּת֙ בַּיּ֣וֹם הַשְּׁבִיעִ֔י מִכׇּל־מְלַאכְתּ֖וֹ אֲשֶׁ֥ר עָשָֽׂה׃ וַיְבָ֤רֶךְ אֱלֹהִים֙ אֶת־י֣וֹם הַשְּׁבִיעִ֔י וַיְקַדֵּ֖שׁ אֹת֑וֹ כִּ֣י ב֤וֹ שָׁבַת֙ מִכׇּל־מְלַאכְתּ֔וֹ אֲשֶׁר־בָּרָ֥א אֱלֹהִ֖ים לַעֲשֽׂוֹת׃"},
-          {"ref": "36", "kind": "instruction", "en": "The chazzan alone recites the blessing of the seven (Me'ein Sheva):", "text": "<small>ואומר החזן ברכת מעין שבע לבדו</small> "},
+          {"ref": "36", "kind": "instruction", "node": "maariv.magen_avot", "en": "The chazzan alone recites the blessing of the seven (Me'ein Sheva):", "text": "<small>ואומר החזן ברכת מעין שבע לבדו</small> "},
           {"ref": "37", "parts": [
-            {"kind": "prayer", "text": "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה,"},
-            {"kind": "prayer", "text": " אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ,"},
-            {"kind": "prayer", "text": " אֱלֹהֵי אַבְרָהָם,"},
-            {"kind": "prayer", "text": " אֱלֹהֵי יִצְחָק וֵאלֹהֵי יַעֲקֹב,"},
-            {"kind": "prayer", "text": " הָאֵל הַגָּדוֹל,"},
-            {"kind": "prayer", "text": " הַגִּבּוֹר וְהַנּוֹרָא,"},
-            {"kind": "prayer", "text": " אֵל עֶלְיוֹן,"},
-            {"kind": "prayer", "text": " קוֹנֵה בְרַחֲמָיו שָׁמַיִם וָאָרֶץ,"},
-            {"kind": "prayer", "text": " מָגֵן אָבוֹת בִּדְבָרוֹ,"},
-            {"kind": "prayer", "text": " מְחַיֵּה מֵתִים בְּמַאֲמָרוֹ,"},
-            {"kind": "instruction", "en": "On Shabbat Shuva, say:", "text": " הָאֵל "},
-            {"kind": "prayer", "when": "shabbatShuva", "text": "<small><small>בשבת תשובה אומר:</small>"},
-            {"kind": "prayer", "when": "!shabbatShuva", "text": " הַמֶּלֶךְ</small> הַקָּדוֹשׁ שֶׁאֵין כָּמוֹהוּ,"},
-            {"kind": "prayer", "text": " הַמֵּנִיחַ לְעַמּוֹ בְּיוֹם שַׁבַּת קָדְשׁוֹ,"},
-            {"kind": "prayer", "text": " כִּי בָם רָצָה לְהָנִיחַ לָהֶם. לְפָנָיו נַעֲבֹד בְּיִרְאָה וָפַחַד,"},
-            {"kind": "prayer", "text": " וְנוֹדֶה לִשְׁמוֹ בְּכָל יוֹם תָּמִיד מֵעֵין הַבְּרָכוֹת וְהַהוֹדָאוֹת,"},
-            {"kind": "prayer", "text": " לַאֲדוֹן הַשָּׁלוֹם,"},
-            {"kind": "prayer", "text": " מְקַדֵּשׁ הַשַּׁבָּת וּמְבָרֵךְ הַשְּׁבִיעִי,"},
-            {"kind": "prayer", "text": " וּמֵנִיחַ בִּקְדֻשָּׁה לְעַם מדֻשְּׁנֵי עֹנֶג,"},
-            {"kind": "prayer", "text": " זֵכֶר לְמַעֲשֵׂה בְרֵאשִׁית: "}
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " אֱלֹהֵי אַבְרָהָם,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " אֱלֹהֵי יִצְחָק וֵאלֹהֵי יַעֲקֹב,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " הָאֵל הַגָּדוֹל,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " הַגִּבּוֹר וְהַנּוֹרָא,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " אֵל עֶלְיוֹן,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " קוֹנֵה בְרַחֲמָיו שָׁמַיִם וָאָרֶץ,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " מָגֵן אָבוֹת בִּדְבָרוֹ,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " מְחַיֵּה מֵתִים בְּמַאֲמָרוֹ,"},
+            {"kind": "instruction", "node": "maariv.magen_avot", "en": "On Shabbat Shuva, say:", "text": " הָאֵל "},
+            {"kind": "prayer", "when": "shabbatShuva", "node": "maariv.magen_avot", "text": "<small><small>בשבת תשובה אומר:</small>"},
+            {"kind": "prayer", "when": "!shabbatShuva", "node": "maariv.magen_avot", "text": " הַמֶּלֶךְ</small> הַקָּדוֹשׁ שֶׁאֵין כָּמוֹהוּ,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " הַמֵּנִיחַ לְעַמּוֹ בְּיוֹם שַׁבַּת קָדְשׁוֹ,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " כִּי בָם רָצָה לְהָנִיחַ לָהֶם. לְפָנָיו נַעֲבֹד בְּיִרְאָה וָפַחַד,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " וְנוֹדֶה לִשְׁמוֹ בְּכָל יוֹם תָּמִיד מֵעֵין הַבְּרָכוֹת וְהַהוֹדָאוֹת,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " לַאֲדוֹן הַשָּׁלוֹם,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " מְקַדֵּשׁ הַשַּׁבָּת וּמְבָרֵךְ הַשְּׁבִיעִי,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " וּמֵנִיחַ בִּקְדֻשָּׁה לְעַם מדֻשְּׁנֵי עֹנֶג,"},
+            {"kind": "prayer", "node": "maariv.magen_avot", "text": " זֵכֶר לְמַעֲשֵׂה בְרֵאשִׁית: "}
           ]},
           {"ref": "38", "kind": "prayer", "node": "x.mein_shalosh_shabbat", "text": "<b>אֱלֹהֵינוּ</b> וֵאלֹהֵי אֲבוֹתֵינוּ, רְצֵה נָא בִּמְנוּחָתֵנוּ, קַדְּשֵׁנוּ בְּמִצְוֹתֶיךָ, שִׂים חֶלְקֵנוּ בְּתוֹרָתָךְ, שַׂבְּעֵנוּ מִטּוּבָךְ, שַׂמֵּחַ נַפְשֵׁנוּ בִּישׁוּעָתָךְ, וְטַהֵר לִבֵּנוּ לְעָבְדּךָ בֶאֱמֶת. וְהַנְחִילֵנוּ יְהֹוָה אֱלֹהֵינוּ בְּאַהֲבָה וּבְרָצוֹן שַׁבָּת קָדְשֶׁךָ, וְיָנוּחוּ בָהּ כָּל יִשְׂרָאֵל מְקַדּשֵׁי שְׁמֶךָ. בָּרוּךְ אַתָּה יְהֹוָה, מְקַדֵּשׁ הַשַּׁבָּת: "},
           {"ref": "39", "kind": "instruction", "node": "kaddish.shalem", "en": "The chazzan says Kaddish Titkabal:", "text": "<small>ואומר החזן קדיש תתקבל</small> "},
@@ -528,9 +528,9 @@
           {"ref": "42", "kind": "prayer", "node": "kaddish.shalem", "role": "congregation", "voice": "aloud", "en": "Amen", "text": "<small><b>יְהֵא</b> שְׁלָמָא רַבָּא מִן שְׁמַיָּא. חַיִּים וְשָׂבָע וִישׁוּעָה וְנֶחָמָה. וְשֵׁיזָבָא וּרְפוּאָה וּגְאוּלָה וּסְלִיחָה וְכַפָּרָה וְרֶוַח וְהַצָּלָה לָנוּ וּלְכָל עַמּוֹ יִשְׂרָאֵל. וְאִמְרוּ אָמֵן. <small>[אָמֵן]</small></small> "},
           {"ref": "43", "kind": "prayer", "node": "amidah.oseh_shalom", "role": "congregation", "voice": "aloud", "gestures": ["three_steps_back"], "en": "Amen", "text": "<small>יפסע שלש פסיעות לאחור<br><b>עוֹשֶׂה</b> שָׁלוֹם בִּמְרוֹמָיו. הוּא בְּרַחֲמָיו יַעֲשֶׂה שָׁלוֹם עָלֵינוּ וְעַל כָּל עַמּוֹ יִשְׂרָאֵל. וְאִמְרוּ אָמֵן. <small>[אָמֵן]</small></small>  "},
           {"ref": "44", "parts": [
-            {"kind": "prayer", "node": "concl.lamnatzeach", "text": "<b>מִזְמ֥וֹר</b> "},
-            {"kind": "instruction", "node": "concl.lamnatzeach", "en": "(Psalms 23:1-2)", "text": "<small>(תהילים כ״ג:א׳-ב׳)</small>"},
-            {"kind": "prayer", "node": "concl.lamnatzeach", "text": " לְדָוִ֑ד יְהֹוָ֥ה רֹ֝עִ֗י לֹ֣א אֶחְסָֽר׃ בִּנְא֣וֹת דֶּ֭שֶׁא יַרְבִּיצֵ֑נִי עַל מֵ֖י מְנֻח֣וֹת יְנַהֲלֵֽנִי׃ נַפְשִׁ֥י יְשׁוֹבֵ֑ב יַֽנְחֵ֥נִי בְמַעְגְּלֵי־צֶ֝֗דֶק לְמַ֣עַן שְׁמֽוֹ׃ גַּ֤ם כִּֽי־אֵלֵ֨ךְ בְּגֵ֪יא צַלְמָ֡וֶת לֹא־אִ֘ירָ֤א רָ֗ע כִּי־אַתָּ֥ה עִמָּדִ֑י שִׁבְטְךָ֥ וּ֝מִשְׁעַנְתֶּ֗ךָ הֵ֣מָּה יְנַֽחֲמֻֽנִי׃ תַּעֲרֹ֬ךְ לְפָנַ֨י ׀ שֻׁלְחָ֗ן נֶ֥גֶד צֹרְרָ֑י דִּשַּׁ֥נְתָּ בַשֶּׁ֥מֶן רֹ֝אשִׁ֗י כּוֹסִ֥י רְוָיָֽה אַ֤ךְ ׀ ט֤וֹב וָחֶ֣סֶד יִ֭רְדְּפוּנִי כׇּל־יְמֵ֣י חַיָּ֑י וְשַׁבְתִּ֥י בְּבֵית־יְ֝הֹוָ֗ה לְאֹ֣רֶךְ יָמִֽים׃"}
+            {"kind": "prayer", "node": "maariv.shir_hamaalot", "text": "<b>מִזְמ֥וֹר</b> "},
+            {"kind": "instruction", "node": "maariv.shir_hamaalot", "en": "(Psalms 23:1-2)", "text": "<small>(תהילים כ״ג:א׳-ב׳)</small>"},
+            {"kind": "prayer", "node": "maariv.shir_hamaalot", "text": " לְדָוִ֑ד יְהֹוָ֥ה רֹ֝עִ֗י לֹ֣א אֶחְסָֽר׃ בִּנְא֣וֹת דֶּ֭שֶׁא יַרְבִּיצֵ֑נִי עַל מֵ֖י מְנֻח֣וֹת יְנַהֲלֵֽנִי׃ נַפְשִׁ֥י יְשׁוֹבֵ֑ב יַֽנְחֵ֥נִי בְמַעְגְּלֵי־צֶ֝֗דֶק לְמַ֣עַן שְׁמֽוֹ׃ גַּ֤ם כִּֽי־אֵלֵ֨ךְ בְּגֵ֪יא צַלְמָ֡וֶת לֹא־אִ֘ירָ֤א רָ֗ע כִּי־אַתָּ֥ה עִמָּדִ֑י שִׁבְטְךָ֥ וּ֝מִשְׁעַנְתֶּ֗ךָ הֵ֣מָּה יְנַֽחֲמֻֽנִי׃ תַּעֲרֹ֬ךְ לְפָנַ֨י ׀ שֻׁלְחָ֗ן נֶ֥גֶד צֹרְרָ֑י דִּשַּׁ֥נְתָּ בַשֶּׁ֥מֶן רֹ֝אשִׁ֗י כּוֹסִ֥י רְוָיָֽה אַ֤ךְ ׀ ט֤וֹב וָחֶ֣סֶד יִ֭רְדְּפוּנִי כׇּל־יְמֵ֣י חַיָּ֑י וְשַׁבְתִּ֥י בְּבֵית־יְ֝הֹוָ֗ה לְאֹ֣רֶךְ יָמִֽים׃"}
           ]},
           {"ref": "45", "kind": "instruction", "en": "And here we say Kaddish 'Yeha Shlama'.", "text": "<small>ואומרים כאן קדיש \"יהא שלמא\"</small> "},
           {"ref": "46", "kind": "prayer", "node": "kaddish.shalem", "role": "congregation", "voice": "aloud", "en": "Amen", "text": "<small><b>תִּתְקַבַּל</b> צְלוֹתָֽנָא וּבָֽעוּתָֽנָא, עִם צְלֽוֹתְהוֹן וּבָעֽוּתְהוֹן דְּכָל־בֵּית יִשְׂרָאֵל, קֳדָם אֲבוּנָא דְּבִשְׁמַיָּא וְאַרְעָא, וְאִמְרוּ אָמֵן. <small>[אָמֵן]</small></small> "},
@@ -540,12 +540,12 @@
             {"kind": "prayer", "node": "kaddish.shalem", "role": "congregation", "voice": "aloud", "en": "Amen", "text": "<small>[אָמֵן]</small></small>  "}
           ]},
           {"ref": "48", "parts": [
-            {"kind": "instruction", "en": "And they say:", "text": "<small>ואומרים:</small>"},
-            {"kind": "prayer", "role": "congregation", "voice": "aloud", "en": "Bless the Lord who blesses:", "text": " <b>בָּרְכוּ</b> אֶת יְהֹוָה הַמְּבֹרָךְ: "}
+            {"kind": "instruction", "node": "barchu", "en": "And they say:", "text": "<small>ואומרים:</small>"},
+            {"kind": "prayer", "node": "barchu", "role": "congregation", "voice": "aloud", "en": "Bless the Lord who blesses:", "text": " <b>בָּרְכוּ</b> אֶת יְהֹוָה הַמְּבֹרָךְ: "}
           ]},
           {"ref": "49", "parts": [
-            {"kind": "instruction", "en": "And they answer:", "text": "<small>ועונים:</small>"},
-            {"kind": "prayer", "text": " <b>בָּרוּךְ</b> יְהֹוָה הַמְּבֹרָךְ לְעוֹלָם וָעֵד: "}
+            {"kind": "instruction", "node": "barchu", "en": "And they answer:", "text": "<small>ועונים:</small>"},
+            {"kind": "prayer", "node": "barchu", "text": " <b>בָּרוּךְ</b> יְהֹוָה הַמְּבֹרָךְ לְעוֹלָם וָעֵד: "}
           ]}
         ]
       }

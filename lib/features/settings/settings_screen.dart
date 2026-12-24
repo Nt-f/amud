@@ -665,7 +665,7 @@ String titleLanguageLabel(TitleLanguage l) => switch (l) {
 
 String _jumpDetailLabel(JumpDetail d) => switch (d) {
       JumpDetail.keyPoints => 'Key points',
-      JumpDetail.parts => 'Main sections',
+      JumpDetail.parts => 'Every prayer',
       JumpDetail.sections => 'Every section',
     };
 

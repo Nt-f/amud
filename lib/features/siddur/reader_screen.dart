@@ -35,6 +35,7 @@ import 'prayer_catalog.dart';
 import 'reader_choices.dart';
 import 'reader_compass.dart';
 import 'reader_jump.dart';
+import 'reader_prayers.dart';
 import '../integrations/prayer_links.dart';
 import '../integrations/hachama_reader.dart';
 import 'package:flutter/services.dart';
@@ -843,7 +844,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with FocusModeReade
     assert(rowItems.length == rows.length);
     _rowItems = rowItems;
     _pageItems = list;
-    return (rows: rows, jumps: jumps);
+    return (rows: rows, jumps: s.jumpDetail == JumpDetail.parts ? tefillahPoints(rowItems) : jumps);
   }
 
   /// The row(s) for one render item, with expanded groups and collapsible

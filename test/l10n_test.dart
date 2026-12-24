@@ -20,6 +20,10 @@ void main() {
     expect(ashkenaziSpelling('Weekday Shacharit'), 'Weekday Shacharis');
     expect(ashkenaziSpelling('Al Naharot · Shir HaMaalot'), 'Al Naharos · Shir HaMaalos');
     expect(ashkenaziSpelling('Techelet'), 'Techeles');
+    expect(ashkenaziSpelling('Ahavat Olam'), 'Ahavas Olam');
+    expect(ashkenaziSpelling('Petichat Eliyahu'), 'Petichas Eliyahu');
+    expect(ashkenaziSpelling('HaAderet VeHaEmunah'), 'HaAderes VeHaEmunah');
+    expect(ashkenaziSpelling('Emet VeYatziv'), 'Emes VeYatziv');
     expect(ashkenaziSpelling('For the conductor, on the Gittit'), 'For the conductor, on the Gittis');
     expect(ashkenaziSpelling("On Yom HaAtzma'ut"), 'On Yom HaAtzmaus');
     expect(ashkenaziSpelling('Parashat Ki Tisa, Ki Tetzeh and Ki Tavo'), 'Parshas Ki Sisa, Ki Seitzei and Ki Savo');

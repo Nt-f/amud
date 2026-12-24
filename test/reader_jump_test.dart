@@ -77,7 +77,7 @@ void main() {
     }
   });
 
-  test('JumpPicker: parts, with the key points inside them, and no Kaddish', () {
+  test('JumpPicker: key points and every section', () {
     List<String> pick(JumpDetail d, List<(String, int, bool)> headings) {
       final p = JumpPicker(d);
       return [
@@ -109,16 +109,6 @@ void main() {
       ('Alenu', 1, true),
     ];
     expect(pick(JumpDetail.keyPoints, shacharit), ['Pesukei DeZimra', 'Shema', 'Shemoneh Esrei', 'Tachanun', 'Torah reading', 'Aleinu']);
-    expect(pick(JumpDetail.parts, shacharit),
-        ['Preparatory Prayers', 'Pesukei Dezimra', 'Blessings of the Shema', 'Shema', 'Amidah', 'Post Amidah', 'Tachanun', 'Torah Reading', 'Alenu']);
-    // The Shema chip goes to the Shema, not the blessing before it.
-    final parts = JumpPicker(JumpDetail.parts);
-    final rows = {
-      for (final (i, (en, level, leaf)) in shacharit.indexed)
-        if (parts.pick(en, en, level: level, leaf: leaf, row: i) case final j?) j.en: j.row,
-    };
-    expect(shacharit[rows['Shema']!].$1, 'Shema');
-    expect(shacharit[rows['Tachanun']!].$1, 'Tachanun');
     expect(pick(JumpDetail.sections, shacharit), [
       'Preparatory Prayers', 'Modeh Ani', 'Korbanot', '| Pesukei Dezimra', 'Ashrei', 'Half Kaddish', '| Blessings of the Shema',
       'First Blessing before Shema', 'Shema',
@@ -126,27 +116,57 @@ void main() {
     ]);
   });
 
-  testWidgets('or the main sections of the service', (t) async {
-    final parts = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts));
-    expect(parts, ['Preparatory Prayers', 'Pesukei Dezimra', 'Blessings of the Shema', 'Shema', 'Amidah', 'Post Amidah', 'Tachanun',
-        'Concluding Prayers', 'Aleinu']);
+  Future<List<String>> prayers(WidgetTester t, String node, {String book = 'Siddur Ashkenaz', HDate? date}) => _chips(
+      t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts),
+      book: book, node: node, date: date);
+
+  testWidgets('or every tefillah by name: no headings that only hold others, no blessings of the Amidah, no Kaddish', (t) async {
+    expect(await prayers(t, 'Weekday/Shacharit'), [
+      'Modeh Ani', 'Netilat Yadayim', 'Asher Yatzar', 'Elokai Neshama', 'Tzitzit', 'Torah Blessings', 'Tallit', 'Tefillin', 'Ma Tovu', //
+      'Adon Olam', 'Yigdal', 'Morning Blessings', 'Akedah', "Le'olam Yehei Adam", 'Korbanot',
+      '| Mizmor Shir', "Barukh She'amar", 'Hodu', 'Mizmor Letoda', 'Yehi Chevod', 'Ashrei', 'Psalms 146-150', 'Barukh Hashem LeOlam',
+      'Vayevarech David', 'Az Yashir', 'Yishtabach',
+      '| Barchu', 'Yotzer Or', 'Ahavah Rabbah', 'Shema', 'Emet VeYatziv',
+      '| Shemoneh Esrei', 'Tachanun', 'Ashrei', "Lamenatze'ach", 'Uva Letzion', 'Aleinu', 'Song of the Day',
+    ]);
   });
 
-  testWidgets('Sefard: the main sections, without each Kaddish between them', (t) async {
-    final sefard = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts),
-        book: 'Siddur Sefard', node: 'Weekday Shacharit');
-    expect(sefard, containsAllInOrder(['Korbanot', 'Pesukei Dezimra', 'Shema', 'Amidah', 'Tachanun', 'Song of the Day', 'Aleinu']));
-    expect(sefard.where((p) => p.contains('Kaddish')), isEmpty);
-    expect(sefard, isNot(contains('Healing')));
+  testWidgets('every tefillah, where a siddur prints many under one heading', (t) async {
+    final friday = HDate(19, Months.cheshvan, 5787);
+    expect(await prayers(t, 'Shabbat Arvit', book: 'Siddur Edot HaMizrach', date: friday), [
+      'Barchu', "HaMa'ariv Aravim", 'Ahavat Olam', 'Shema', 'Emet VeEmunah', 'Hashkiveinu', 'Veshamru', '| Shemoneh Esrei', 'Vayechulu', //
+      'Magen Avot', 'Barchu', 'Aleinu',
+    ]);
   });
 
-  testWidgets('on Rosh Chodesh: Hallel and Musaf once each, at every detail', (t) async {
+  for (final (book, node) in [('Siddur Sefard', 'Shabbat Morning Services'), ('Siddur Edot HaMizrach', 'Shabbat Shacharit')]) {
+    testWidgets('$book: every tefillah of Shabbat morning', (t) async {
+      final bar = await prayers(t, node, book: book, date: HDate(20, Months.cheshvan, 5787));
+      expect(bar, containsAllInOrder(["Barukh She'amar", 'Ashrei', 'Az Yashir', 'Nishmat', 'Shochen Ad', 'Yishtabach', '| Barchu', 'Yotzer Or',
+          'Shema', '| Shemoneh Esrei', 'Torah Reading', 'Haftarah']));
+      final once = bar.where((p) => p != 'Ashrei').toList(); // said again as the Torah is returned
+      expect(once.toSet(), hasLength(once.length), reason: 'nothing twice: $bar');
+    });
+  }
+
+  testWidgets('every tefillah of the Chabad siddur', (t) async {
+    final bar = await prayers(t, 'Shacharit', book: 'Weekday Siddur Chabad');
+    expect(bar, containsAllInOrder(['Modeh Ani', 'Tefillin', 'Korbanot', '| Hodu', "Barukh She'amar", '| Barchu', 'Shema', '| Shemoneh Esrei',
+        'Tachanun', 'Uva Letzion', 'Aleinu']));
+    // The Shema in the korbanot isn't the Shema.
+    expect(bar.where((p) => p == 'Shema'), hasLength(1));
+  });
+
+  testWidgets('opened on the Amidah alone: its blessings', (t) async {
+    expect(await prayers(t, 'Weekday/Shacharit/Amidah'), containsAllInOrder(['Patriarchs', 'Healing', 'Peace']));
+  });
+
+  testWidgets('on Rosh Chodesh: Hallel and Musaf once each', (t) async {
     var rc = HDate(1, Months.kislev, 5787);
     if (rc.getDay() == 6) rc = HDate(30, Months.cheshvan, 5787);
-    final parts = await _chips(t, const AppSettings(titleLanguage: TitleLanguage.english, ashkenaziSpelling: false, jumpDetail: JumpDetail.parts),
-        date: rc);
-    expect(parts, containsAllInOrder(['Amidah', 'Hallel', 'Torah Reading', 'Musaf for Rosh Chodesh', 'Aleinu']));
-    expect(parts.where((p) => p.contains('Musaf')), hasLength(1));
+    final bar = await prayers(t, 'Weekday/Shacharit', date: rc);
+    expect(bar, containsAllInOrder(['| Shemoneh Esrei', 'Hallel', 'Torah Reading', 'Musaf for Rosh Chodesh', 'Aleinu', 'Barchi Nafshi']));
+    expect(bar.where((p) => p.contains('Musaf') || p.contains('Hallel') || p.contains('Shemoneh')), hasLength(3));
   });
 
   testWidgets('on Rosh Chodesh, every section: nothing twice in a row', (t) async {

@@ -89,6 +89,9 @@ const appLocalizationsDelegates = <LocalizationsDelegate<Object?>>[
 /// Sephardi/Israeli → Ashkenazi transliterations, matched as whole words
 /// (case-insensitive, preserving the original capitalization).
 const _ashkenazi = {
+  'ahavat': 'Ahavas',
+  'petichat': 'Petichas',
+  'haaderet': 'HaAderes',
   'shabbat': 'Shabbos',
   'shabbatot': 'Shabbosos',
   'shabbaton': 'Shabboson',
@@ -1219,12 +1222,12 @@ const Map<String, (String, String)> _strings = {
   'Jump bar': ('סרגל ניווט', 'שפרינג־ריי'),
   'Key points': ('נקודות מרכזיות', 'הויפט טיילן'),
   'Every section': ('כל חלק', 'יעדער טייל'),
-  'Main sections': ('חלקי התפילה', 'חלקי התפילה'),
-  'Each part of the service: Pesukei DeZimra, the blessings of the Shema, the Amidah, Tachanun':
-      ('כל חלק של התפילה: פסוקי דזמרה, ברכות קריאת שמע, שמונה עשרה, תחנון', 'יעדער טייל פון דאווענען: פסוקי דזמרה, ברכות קריאת שמע, שמונה עשרה, תחנון'),
+  'Every prayer': ('כל תפילה', 'יעדע תפילה'),
+  "Each tefillah by name: Barukh She'amar, Ashrei, Yishtabach, Shema, Shemoneh Esrei, Tachanun":
+      ('כל תפילה בשמה: ברוך שאמר, אשרי, ישתבח, שמע, שמונה עשרה, תחנון', 'יעדע תפילה מיטן נאמען: ברוך שאמר, אשרי, ישתבח, שמע, שמונה עשרה, תחנון'),
   'Shema, Shemoneh Esrei, Hallel, the Torah reading': ('שמע, שמונה עשרה, הלל, קריאת התורה', 'שמע, שמונה עשרה, הלל, קריאת התורה'),
-  'Each prayer in the service: Tallit, Tefillin, Modeh Ani, each psalm and blessing':
-      ('כל תפילה שבסדר: טלית, תפילין, מודה אני, כל מזמור וכל ברכה', 'יעדע תפילה אין סדר: טלית, תפילין, מודה אני, יעדער מזמור און יעדע ברכה'),
+  'Every heading in the siddur: each psalm, each blessing of the Amidah, each Kaddish':
+      ('כל כותרת שבסידור: כל מזמור, כל ברכה של שמונה עשרה, כל קדיש', 'יעדער קעפל אין סידור: יעדער מזמור, יעדע ברכה פון שמונה עשרה, יעדער קדיש'),
   'Jump to every section': ('קפיצה לכל חלק', 'שפרינגען צו יעדן טייל'),
   'In Text settings, set the jump bar to Every section and it lists each prayer of the service: Tallit, Tefillin, Modeh Ani, each psalm and each blessing of the Amidah.':
       ('בהגדרות הטקסט, בחרו בסרגל הניווט "כל חלק" והוא יציג כל תפילה שבסדר: טלית, תפילין, מודה אני, כל מזמור וכל ברכה של העמידה.',

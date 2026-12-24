@@ -107,9 +107,9 @@ enum NotesLanguage { bilingual, english, hebrew }
 enum TitleLanguage { auto, english, hebrew, both }
 
 /// What the reader's jump bar offers: [keyPoints] (Shema, Shemoneh Esrei,
-/// Hallel…), [parts], each part of the service (Pesukei DeZimra, the
-/// Amidah…) and the key points in them, or [sections], every section of the
-/// prayer (Tallit, Tefillin, Modeh Ani…). See `JumpPicker`.
+/// Hallel…), [parts], each tefillah by name (Modeh Ani, Ashrei, Yotzer Or,
+/// Shemoneh Esrei…; see `tefillahPoints`), or [sections], every heading
+/// (each psalm, each blessing of the Amidah). See `JumpPicker`.
 enum JumpDetail { keyPoints, parts, sections }
 
 /// A colour theme: a seed for the interface, the page's tint, and the color
