@@ -96,7 +96,8 @@ jobs:
   look:
     needs: [dart, shell]
     runs-on: xcode-27
-    timeout-minutes: 45
+    # On a slow day the whole tour takes over 45 minutes.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
