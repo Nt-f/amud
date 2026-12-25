@@ -1,5 +1,6 @@
-# UIKit's calendar in its own sheet, opened and closed again and again from
+# The calendar sheet, opened and closed again and again from
 # Zmanim: with a day chosen, cancelled, and swiped away.
+# Then the reader's (Pray as of…).
 appId: page.amud
 ---
 - runScript: {file: ../open.js, env: {URL: "amud:///zmanim?scene=book:ashkenaz;at:2027-02-08T09:41"}}
@@ -24,3 +25,11 @@ appId: page.amud
     - swipe: {start: "50%,50%", end: "50%,98%", duration: 300}
     - runScript: {file: ../pause.js}
 - takeScreenshot: "date-picker-end"
+- runScript: {file: ../open.js, env: {URL: "amud:///pray/shacharit?scene=book:ashkenaz;at:2027-02-08T09:41"}}
+- waitForAnimationToEnd: {timeout: 15000}
+- tapOn: {text: "Date"}
+- runScript: {file: ../pause.js}
+- takeScreenshot: "date-picker-reader"
+- tapOn: "Done"
+- runScript: {file: ../pause.js}
+- takeScreenshot: "date-picker-reader-done"

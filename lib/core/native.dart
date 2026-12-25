@@ -3,23 +3,22 @@
 /// it's named for, with the same arguments. Screens use these rather than
 /// `FilledButton`, `Switch.adaptive`, `showDialog` and so on.
 ///
-/// What UIKit shows over the page (menus, alerts, action sheets, the date
-/// picker's sheet) is UIKit's own. What's in the page is drawn by Flutter:
-/// each UIKit view in a page is composited apart from it on every frame, and
-/// a dozen of them made scrolling and page transitions stutter. The tab bar
-/// (app.dart) is the only one. Don't embed others.
+/// What UIKit shows over the page (menus, alerts, action sheets) is UIKit's
+/// own. Everything else is drawn by Flutter, the tab bar ([GlassTabBar]) and
+/// the sheets ([GlassSheetRoute]) too: a UIKit view in a page is composited
+/// apart from it on every frame, and made scrolling and page transitions
+/// stutter. Don't embed any.
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:cupertino_native_better/utils/native_context_menu.dart' show showNativeContextMenu;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import 'l10n.dart';
+import 'day_picker.dart';
+import 'glass_sheet.dart';
 import 'theme.dart';
 
 export 'theme.dart' show useNativeControls;
@@ -129,18 +128,18 @@ Color filledTint(Color accent) {
 InputBorder? get fieldOutline => useNativeControls ? null : const OutlineInputBorder();
 
 /// Answers a touch as UIKit's glass does: it swells a little and dims.
-class _Press extends StatefulWidget {
+class GlassPress extends StatefulWidget {
   final VoidCallback? onPressed;
   final String? label;
   final bool? selected;
   final Widget child;
-  const _Press({required this.onPressed, this.label, this.selected, required this.child});
+  const GlassPress({super.key, required this.onPressed, this.label, this.selected, required this.child});
 
   @override
-  State<_Press> createState() => _PressState();
+  State<GlassPress> createState() => _GlassPressState();
 }
 
-class _PressState extends State<_Press> {
+class _GlassPressState extends State<GlassPress> {
   bool _down = false;
 
   void _set(bool v) {
@@ -240,7 +239,7 @@ class NativeButton extends StatelessWidget {
     final color = filled ? Colors.white : scheme.primary;
     final data = _iconIn(icon);
     final size = bare ? 16.0 : 17.0;
-    return _Press(
+    return GlassPress(
       onPressed: onPressed,
       child: DecoratedBox(
         decoration: bare ? const BoxDecoration() : glassPiece(context, fill: filled ? filledTint(scheme.primary) : null),
@@ -298,7 +297,7 @@ class NativeIconButton extends StatelessWidget {
     final tint = color ?? (shown is Icon ? shown.color : null) ?? (marked ? theme.colorScheme.primary : IconTheme.of(context).color ?? theme.colorScheme.onSurface);
     final size = math.min(iconSize ?? 21, 24.0);
     final glyph = Icon(_drawn(data), size: size, color: tint);
-    return _Press(
+    return GlassPress(
       onPressed: onPressed,
       label: tooltip,
       selected: isSelected,
@@ -516,7 +515,7 @@ class NativeDropdown<T> extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final shown = items.where((i) => i.$1 == value).firstOrNull?.$2 ?? '';
     final menu = Builder(
-      builder: (context) => _Press(
+      builder: (context) => GlassPress(
         label: [?label, shown].join(', '),
         onPressed: onChanged == null
             ? null
@@ -605,7 +604,7 @@ class NativeMenuButton extends StatelessWidget {
     final data = icon ?? Icons.more_vert;
     final color = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
     return Builder(
-      builder: (context) => _Press(
+      builder: (context) => GlassPress(
         label: tooltip ?? MaterialLocalizations.of(context).showMenuTooltip,
         onPressed: () async {
           final i = await _openMenu(context, [
@@ -823,8 +822,8 @@ void showNoticeOn(ScaffoldMessengerState messenger, NavigatorState navigator, St
   }
 }
 
-/// A sheet from the bottom: on iOS 26 a sheet of Liquid Glass with the
-/// page showing through, as UIKit's partial sheets are.
+/// A sheet from the bottom: on iOS 26 one that moves as UIKit's do
+/// ([GlassSheetRoute]).
 /// [controllers] are the sheet's own, disposed once it's gone: not when this
 /// returns, while its fields are still on their way off the screen.
 Future<T?> showNativeSheet<T>({
@@ -836,16 +835,13 @@ Future<T?> showNativeSheet<T>({
   bool? showDragHandle,
 }) =>
     useNativeControls
-        ? showModalBottomSheet<T>(
-            context: context,
-            isScrollControlled: true,
-            useRootNavigator: useRootNavigator,
-            useSafeArea: true,
-            showDragHandle: false,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            builder: (ctx) => _GlassSheet(full: isScrollControlled, child: _Owner(controllers: controllers, builder: builder)),
-          )
+        // Over the tab bar, whichever navigator [context] is in.
+        ? Navigator.of(context, rootNavigator: true).push(GlassSheetRoute<T>(
+            themes: InheritedTheme.capture(from: context, to: Navigator.of(context, rootNavigator: true).context),
+            barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+            maxHeight: isScrollControlled ? 0.92 : 0.6,
+            builder: (_) => _Owner(controllers: controllers, builder: builder),
+          ))
         : showModalBottomSheet<T>(
             context: context,
             isScrollControlled: isScrollControlled,
@@ -875,49 +871,6 @@ class _OwnerState extends State<_Owner> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context);
-}
-
-class _GlassSheet extends StatelessWidget {
-  final bool full;
-  final Widget child;
-  const _GlassSheet({required this.full, required this.child});
-
-  static const _radius = 34.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final solid = MediaQuery.highContrastOf(context);
-    final body = Material(
-        // Enough of the page's colour that text on the glass reads over
-        // whatever is behind it.
-        color: scheme.surfaceContainerHigh.withValues(alpha: solid ? 1 : 0.82),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Semantics(
-            label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-            button: true,
-            onTap: () => Navigator.maybePop(context),
-            child: Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 12),
-              child: Container(
-                  width: 36, height: 5, decoration: ShapeDecoration(shape: const StadiumBorder(), color: scheme.onSurface.withValues(alpha: 0.28))),
-            ),
-          ),
-          Flexible(child: child),
-        ]),
-    );
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * (full ? 0.92 : 0.6)),
-      child: Padding(
-        // Off the screen's edges, as a partial sheet sits on iOS 26.
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        child: ClipRSuperellipse(
-          borderRadius: BorderRadius.circular(_radius),
-          child: solid ? body : BackdropFilter(filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24), child: body),
-        ),
-      ),
-    );
-  }
 }
 
 /// A button of a [NativeDialog].
@@ -979,39 +932,14 @@ Future<T?> showNativeDialog<T>({required BuildContext context, required WidgetBu
         ? showNativeSheet<T>(context: context, isScrollControlled: true, useRootNavigator: true, controllers: controllers, builder: builder)
         : showDialog<T>(context: context, builder: (_) => _Owner(controllers: controllers, builder: builder));
 
-/// Picks a day: UIKit's calendar in its own sheet on iOS 26
-/// (ios/Runner/IntegrationBridge.swift), Material's elsewhere.
+/// Picks a day: iOS's calendar in a sheet on iOS 26, Material's elsewhere.
 Future<DateTime?> showNativeDatePicker({
   required BuildContext context,
   required DateTime initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
   String? helpText,
-}) async {
-  if (useNativeControls) {
-    final theme = Theme.of(context);
-    FocusManager.instance.primaryFocus?.unfocus();
-    try {
-      final d = await const MethodChannel('amud/date_picker').invokeMethod<String>('show', {
-        // Days, not moments: no time zone or change of clocks moves them.
-        'day': _dayText(initialDate),
-        'first': _dayText(firstDate),
-        'last': _dayText(lastDate),
-        'title': helpText ?? context.tr('Choose date'),
-        'cancel': context.tr('Cancel'),
-        'done': context.tr('Done'),
-        'locale': Localizations.localeOf(context).toLanguageTag(),
-        'dark': theme.brightness == Brightness.dark,
-        // UIKit fills Done with it, under white words.
-        'tint': filledTint(theme.colorScheme.primary).toARGB32(),
-      });
-      return d == null ? null : DateTime.parse(d);
-    } on MissingPluginException catch (_) {
-      // A test: Material's.
-    } on PlatformException catch (_) {}
-    if (!context.mounted) return null;
-  }
-  return showDatePicker(context: context, initialDate: initialDate, firstDate: firstDate, lastDate: lastDate, helpText: helpText);
-}
-
-String _dayText(DateTime d) => '${'${d.year}'.padLeft(4, '0')}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
+}) =>
+    useNativeControls
+        ? showGlassDayPicker(context, initial: initialDate, first: firstDate, last: lastDate, title: helpText)
+        : showDatePicker(context: context, initialDate: initialDate, firstDate: firstDate, lastDate: lastDate, helpText: helpText);

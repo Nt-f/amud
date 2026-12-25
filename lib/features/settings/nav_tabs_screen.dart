@@ -9,6 +9,7 @@ import '../../core/l10n.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/glass.dart';
+import '../../core/glass_tab_bar.dart';
 import '../../core/native.dart';
 
 /// A tab the navigation bar can show: its id in [AppSettings.navTabs], its
@@ -38,20 +39,13 @@ const navShortcuts = <NavShortcut>[
   ('personal-dates', Icons.event_repeat, CupertinoIcons.calendar_badge_plus, 'Dates', '/personal-dates'),
 ];
 
-/// Each item's SF Symbols on the Liquid Glass tab bar (iOS 26), outlined
-/// and selected.
-const navSymbols = <String, (String, String)>{
-  'home': ('square.grid.2x2', 'square.grid.2x2.fill'),
-  'siddur': ('book', 'book.fill'),
-  'zmanim': ('sunrise', 'sunrise.fill'),
-  'torah': ('books.vertical', 'books.vertical.fill'),
-  'shiurim': ('ruler', 'ruler.fill'),
-  'settings': ('gearshape', 'gearshape.fill'),
-  'calendar': ('calendar', 'calendar'),
-  'tehillim': ('book.closed', 'book.closed.fill'),
-  'learning': ('graduationcap', 'graduationcap.fill'),
-  'alerts': ('bell', 'bell.fill'),
-  'personal-dates': ('calendar.badge.plus', 'calendar.badge.plus'),
+/// Each item's icons on the glass tab bar (iOS 26), outlined and selected.
+const _glassIcons = <String, (IconData, IconData)>{
+  'home': (CupertinoIcons.square_grid_2x2, CupertinoIcons.square_grid_2x2_fill),
+  'siddur': (CupertinoIcons.book, CupertinoIcons.book_fill),
+  'zmanim': (CupertinoIcons.sunrise, CupertinoIcons.sunrise_fill),
+  'settings': (CupertinoIcons.gear_alt, CupertinoIcons.gear_alt_fill),
+  'alerts': (CupertinoIcons.bell, CupertinoIcons.bell_fill),
 };
 
 /// The most items the bar has room for on this screen, tabs and shortcuts
@@ -98,8 +92,12 @@ class NavItem {
   final String? route;
   const NavItem._(this.id, this.outlined, this.selected, this.cupertino, this.label, {this.branch, this.route});
 
-  /// Its SF Symbols, outlined and selected (see [navSymbols]).
-  (String, String) get symbols => navSymbols[id] ?? ('circle', 'circle.fill');
+  /// Its icon on the glass tab bar.
+  Widget glassIcon({bool selected = false}) {
+    if (id == 'torah') return BooksIcon(filled: selected);
+    final (o, s) = _glassIcons[id] ?? (outlined, this.selected);
+    return Icon(selected ? s : o);
+  }
 
   /// The item for [id], or null for one this version doesn't know.
   static NavItem? of(String id) {
