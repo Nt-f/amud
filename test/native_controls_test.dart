@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:amud/core/adaptive.dart';
+import 'package:amud/core/glass_sheet.dart';
+import 'package:amud/core/glass_tab_bar.dart';
 import 'package:amud/core/l10n.dart';
 import 'package:amud/core/native.dart';
 import 'package:amud/core/providers.dart';
@@ -77,7 +79,7 @@ Widget _opens(void Function(BuildContext, WidgetRef) open) => Scaffold(
 
 /// No Material control left on the page, and no view of UIKit's in it: each
 /// one is composited apart from the page on every frame, and a page full of
-/// them stutters. (The tab bar is outside these pages.)
+/// them stutters.
 void _onlyNative() {
   for (final type in [FilledButton, OutlinedButton, IconButton, Switch, Slider, SnackBar, AlertDialog, FloatingActionButton, TabBar, ActionChip, FilterChip, Checkbox]) {
     expect(find.byType(type), findsNothing, reason: '$type');
@@ -142,7 +144,7 @@ void main() {
         await t.pump();
         await t.pump(const Duration(milliseconds: 500));
         expect(t.takeException(), isNull);
-        expect(find.byType(BackdropFilter), findsWidgets);
+        expect(ModalRoute.of(t.element(find.byWidgetPredicate((w) => w is SingleChildScrollView || w is ListView).last)), isA<GlassSheetRoute<dynamic>>());
         _onlyNative();
         await t.pumpWidget(const SizedBox());
         await t.pump(const Duration(seconds: 20));
@@ -159,8 +161,7 @@ void main() {
     expect(find.byType(NativeDialog), findsOneWidget);
     _onlyNative();
     await t.tap(find.text('Cancel'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
+    await t.pumpAndSettle();
     expect(find.byType(NativeDialog), findsNothing);
   });
 
@@ -257,27 +258,119 @@ void main() {
     await t.pump(const Duration(seconds: 20));
   });
 
-  testWidgets('a date: UIKit is asked for a day and answers with one, or with none', variant: _iOS, (t) async {
-    const channel = MethodChannel('amud/date_picker');
-    Map<Object?, Object?>? asked;
-    String? answer = '2026-03-08';
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-      asked = call.arguments as Map<Object?, Object?>;
-      return answer;
+  for (final (width, lang) in [(402.0, UiLanguage.en), (320.0, UiLanguage.en), (320.0, UiLanguage.yi)]) {
+    testWidgets('a date at ${width}dp in ${lang.name}: a day picked, a month stepped to, one far off, and none', variant: _iOS, (t) async {
+      Object? got = 'nothing';
+      await _phone(t, width, lang: lang, _opens((c, _) async => got = await showNativeDatePicker(
+          context: c, initialDate: DateTime(2026, 12, 18, 23, 30), firstDate: DateTime(1800), lastDate: DateTime(2200))));
+      final done = lang == UiLanguage.en ? 'Done' : AppText.of(t.element(find.text('open'))).tr('Done');
+      Future<void> open() async {
+        await t.tap(find.text('open'));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+
+      await open();
+      _onlyNative();
+      await t.tap(find.text('8'));
+      await t.pump();
+      await t.tap(find.text(done));
+      await t.pumpAndSettle();
+      expect(got, DateTime(2026, 12, 8));
+
+      await open();
+      await t.tap(find.byIcon(CupertinoIcons.chevron_back));
+      await t.pumpAndSettle();
+      await t.tap(find.text('30'));
+      await t.tap(find.text(done));
+      await t.pumpAndSettle();
+      expect(got, DateTime(2026, 11, 30));
+
+      await open();
+      final wheels = find.byType(CupertinoDatePicker);
+      await t.tap(find.byIcon(CupertinoIcons.chevron_forward).first);
+      await t.pumpAndSettle();
+      expect(wheels, findsOneWidget);
+      t.widget<CupertinoDatePicker>(wheels).onDateTimeChanged(DateTime(1950, 2));
+      await t.pump();
+      await t.tap(find.text(done));
+      await t.pumpAndSettle();
+      expect(got, DateTime(1950, 2, 18));
+
+      // Pulled away by the calendar itself.
+      await open();
+      await t.fling(find.text('15'), const Offset(0, 200), 1500);
+      await t.pumpAndSettle();
+      expect(got, isNull);
+      expect(find.text(done), findsNothing);
+      expect(t.takeException(), isNull);
     });
-    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
-    DateTime? got;
-    await _phone(t, 360, _opens((c, _) async => got = await showNativeDatePicker(
-        context: c, initialDate: DateTime(2026, 12, 18, 23, 30), firstDate: DateTime(1800), lastDate: DateTime(2200))));
-    await t.tap(find.text('open'));
+  }
+
+  testWidgets('a sheet follows a finger anywhere on it; its list scrolls first', variant: _iOS, (t) async {
+    await _phone(t, 402, _opens((c, _) => showNativeSheet<void>(
+        context: c,
+        isScrollControlled: true,
+        builder: (_) => ListView(shrinkWrap: true, children: [for (var i = 0; i < 60; i++) SizedBox(height: 40, child: Text('row $i'))]))));
+    Future<void> open() async {
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      expect(find.text('row 1'), findsOneWidget);
+    }
+
+    await open();
+    final top = t.getTopLeft(find.text('row 1')).dy;
+    // The list moves up, not the sheet.
+    await t.drag(find.text('row 9'), const Offset(0, -200));
+    await t.pumpAndSettle();
+    expect(find.text('row 1').hitTestable(), findsNothing);
+    // Down again to its start: the sheet stays.
+    await t.drag(find.text('row 9'), const Offset(0, 200));
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(find.text('row 1')).dy, closeTo(top, 1));
+    // From there the sheet comes with the finger, and a small pull is let back.
+    final g = await t.startGesture(t.getCenter(find.text('row 5')));
+    await g.moveBy(const Offset(0, 30));
+    await g.moveBy(const Offset(0, 90));
     await t.pump();
-    expect((asked!['day'], asked!['first'], asked!['last']), ('2026-12-18', '1800-01-01', '2200-01-01'));
-    expect(got, DateTime(2026, 3, 8));
-    answer = null;
-    await t.tap(find.text('open'));
+    expect(t.getTopLeft(find.text('row 1')).dy, greaterThan(top + 80));
+    // Up past the top: what's left scrolls the list.
+    await g.moveBy(const Offset(0, -200));
     await t.pump();
-    expect(got, isNull);
-    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('row 0').hitTestable(), findsNothing);
+    await g.moveBy(const Offset(0, 300));
+    await t.pump(const Duration(milliseconds: 300));
+    await g.moveBy(const Offset(0, -150));
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(t.getTopLeft(find.text('row 1')).dy, closeTo(top, 1));
+    // A flick sends it away.
+    await t.fling(find.text('row 5'), const Offset(0, 150), 1200);
+    await t.pumpAndSettle();
+    expect(find.text('row 1'), findsNothing);
+    // So does a long slow pull, by the edge of the sheet as well.
+    await open();
+    await t.timedDragFrom(Offset(200, t.getTopLeft(find.text('row 0')).dy - 6), const Offset(0, 500), const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect(find.text('row 1'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the tab bar: every name whole on a narrow phone, and a tap opens the tab', variant: _iOS, (t) async {
+    for (final (width, lang) in [(360.0, UiLanguage.en), (320.0, UiLanguage.yi)]) {
+      int? went;
+      await _phone(t, width, lang: lang, Builder(builder: (context) => Scaffold(
+          extendBody: true,
+          bottomNavigationBar: GlassTabBar(selected: 1, labels: true, onTap: (i) => went = i, items: [
+            for (final id in ['home', 'siddur', 'zmanim', 'torah', 'settings', 'personal-dates'])
+              (icon: NavItem.of(id)!.glassIcon(), selectedIcon: NavItem.of(id)!.glassIcon(selected: true), label: context.tr(NavItem.of(id)!.label)),
+          ]))));
+      expect(t.takeException(), isNull);
+      await t.tap(find.byType(BooksIcon));
+      expect(went, 3);
+      await t.pumpAndSettle();
+    }
   });
 
   testWidgets('elsewhere the controls are Material\'s', (t) async {
