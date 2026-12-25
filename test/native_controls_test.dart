@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:amud/core/adaptive.dart';
@@ -12,12 +13,15 @@ import 'package:amud/core/storage.dart';
 import 'package:amud/core/text_report.dart';
 import 'package:amud/core/theme.dart';
 import 'package:amud/features/alerts/alert_editor.dart';
+import 'package:amud/features/alerts/alerts.dart';
 import 'package:amud/features/alerts/alerts_screen.dart';
+import 'package:amud/features/alerts/notification_backend.dart';
 import 'package:amud/features/calendar/calendar_screen.dart';
 import 'package:amud/features/home/card_registry.dart';
 import 'package:amud/features/home/cards/builtin_cards.dart';
 import 'package:amud/features/home/home_screen.dart';
 import 'package:amud/features/integrations/seasonal_windows.dart';
+import 'package:amud/features/personal_dates/personal_dates.dart';
 import 'package:amud/features/personal_dates/personal_dates_screen.dart';
 import 'package:amud/features/settings/font_gallery_screen.dart';
 import 'package:amud/features/settings/nav_tabs_screen.dart';
@@ -40,7 +44,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 // iOS 26's controls on phones.
 
-Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {double height = 900, UiLanguage lang = UiLanguage.en}) async {
+Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {double height = 900, UiLanguage lang = UiLanguage.en, List<Override> more = const []}) async {
   t.view.physicalSize = Size(width, height);
   t.view.devicePixelRatio = 1;
   t.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -59,6 +63,7 @@ Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {do
     storageProvider.overrideWithValue(storage),
     nowProvider.overrideWith((ref) => Stream.value(tz.TZDateTime(tz.getLocation('America/New_York'), 2026, 12, 18, 10))),
     cardRegistryProvider.overrideWithValue(registry),
+    ...more,
   ]);
   addTearDown(c.dispose);
   await t.pumpWidget(UncontrolledProviderScope(
@@ -71,6 +76,21 @@ Future<ProviderContainer> _phone(WidgetTester t, double width, Widget child, {do
   ));
   await t.pump(const Duration(milliseconds: 100));
   return c;
+}
+
+/// iOS asks, and nobody answers.
+class _Unanswered implements NotificationBackend {
+  bool asked = false;
+  @override
+  Future<bool> requestPermission({bool exact = false}) {
+    asked = true;
+    return Completer<bool>().future;
+  }
+
+  @override
+  Future<void> replaceAll(List<PlannedNotification> plan, {bool exact = false}) async {}
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 Widget _opens(void Function(BuildContext, WidgetRef) open) => Scaffold(
@@ -163,6 +183,21 @@ void main() {
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
     expect(find.byType(NativeDialog), findsNothing);
+  });
+
+  testWidgets('a personal date is saved before the question about notifications is answered', variant: _iOS, (t) async {
+    final backend = _Unanswered();
+    final c = await _phone(t, 360, const PersonalDatesScreen(), more: [notificationBackendProvider.overrideWithValue(backend)]);
+    await t.tap(find.byType(NativeFab));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, 'Test');
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(backend.asked, isTrue);
+    expect(c.read(personalDatesProvider).single.name, 'Test');
+    expect(find.text('Test'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    c.dispose();
   });
 
   for (final native in [true, false]) {

@@ -110,8 +110,8 @@ class _AlertEditorState extends ConsumerState<_AlertEditor> {
                   setState(() => _whenError = '$e');
                   return;
                 }
-                final backend = ref.read(notificationBackendProvider);
-                await backend.requestPermission(exact: ref.read(settingsProvider).exactAlarms);
+                final backend = ref.read(notificationBackendProvider), scheduler = ref.read(alertSchedulerProvider);
+                final exact = ref.read(settingsProvider).exactAlarms;
                 final a = ZmanAlert(
                   id: widget.existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
                   title: _title.text.trim().isEmpty ? names.name(zmanKey) : _title.text.trim(),
@@ -121,7 +121,11 @@ class _AlertEditorState extends ConsumerState<_AlertEditor> {
                   enabled: widget.existing?.enabled ?? true,
                 );
                 ref.read(alertsProvider.notifier).upsert(a);
-                if (context.mounted) Navigator.pop(context);
+                Navigator.pop(context);
+                // Asked once it's saved, so a question left unanswered never
+                // loses it, and planned again now that it may show.
+                await backend.requestPermission(exact: exact);
+                await scheduler.reschedule();
               },
               child: Text(context.tr('Save alert')),
             ),

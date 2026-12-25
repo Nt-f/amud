@@ -263,12 +263,16 @@ class PersonalDatesScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (saved == null) return;
+    if (saved == null || !context.mounted) return;
+    // Saved first: a question left unanswered never loses the date.
+    ref.read(personalDatesProvider.notifier).upsert(saved);
     if (saved.reminder) {
+      final scheduler = ref.read(alertSchedulerProvider);
       await ref
           .read(notificationBackendProvider)
           .requestPermission(exact: ref.read(settingsProvider).exactAlarms);
+      // Now that it may show them.
+      await scheduler.reschedule();
     }
-    ref.read(personalDatesProvider.notifier).upsert(saved);
   }
 }
