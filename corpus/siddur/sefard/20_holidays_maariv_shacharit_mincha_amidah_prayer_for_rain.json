@@ -383,8 +383,11 @@
           {"ref": "38", "kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": "<small><small><b>יִתְגַּדַּל</b> וְיִתְקַדַּשׁ שְׁמֵהּ רַבָּא. בְּעָלְמָא דִּי בְרָא כִרְעוּתֵהּ וְיַמְלִיךְ מַלְכוּתֵה, וְיַצְמַח פֻּרְקָנֵה, וִיקָרֵב מְשִׁיחֵהּ. בְּחַיֵּיכוֹן וּבְיוֹמֵיכוֹן וּבְחַיֵּי דְכָל בֵּית יִשְׂרָאֵל, בַּעֲגָלָא וּבִזְמַן קָרִיב, וְאִמְרוּ אָמֵן. </small></small>"},
           {"ref": "39", "parts": [
             {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": "<small><b>יְהֵא שְׁמֵהּ רַבָּא מְבָרַךְ לְעָלַם וּלְעָלְמֵי עָלְמַיָּא. יִתְבָּרַךְ.</b> וְיִשְׁתַּבַּח. וְיִתְפָּאַר. וְיִתְרוֹמַם. וְיִתְנַשֵּׂא. וְיִתְהַדָּר. וְיִתְעַלֶּה. וְיִתְהַלָּל שְׁמֵהּ דְּקֻדְשָׁא,"},
-            {"kind": "instruction", "node": "kaddish.half", "en": "(during the Ten Days of Repentance: and higher than all)", "gloss": "Added during Aseret Yemei Teshuva", "text": " בְּרִיךְ הוּא. לְעֵלָּא <small>( בעשי\"ת וּלְעֵלָּא מִכָּל)</small>"},
-            {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " מִן כָּל בִּרְכָתָא וְשִׁירָתָא,"},
+            {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " בְּרִיךְ הוּא. לְעֵלָּא "},
+            {"kind": "instruction", "when": "aseretYemeiTeshuva", "node": "kaddish.half", "en": "During the Ten Days of Repentance:", "text": "<small>בעשי\"ת</small>"},
+            {"kind": "prayer", "when": "aseretYemeiTeshuva", "alt": "leela", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " (וּלְעֵלָּא מִכָּל)"},
+            {"kind": "prayer", "when": "!aseretYemeiTeshuva", "alt": "leela", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " מִן כָּל"},
+            {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " בִּרְכָתָא וְשִׁירָתָא,"},
             {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " תֻּשְׁבְּחָתָא וְנֶחֱמָתָא,"},
             {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " דַּאֲמִירָן בְּעָלְמָא,"},
             {"kind": "prayer", "node": "kaddish.half", "role": "chazzan", "voice": "aloud", "text": " וְאִמְרוּ אָמֵן:</small>"}

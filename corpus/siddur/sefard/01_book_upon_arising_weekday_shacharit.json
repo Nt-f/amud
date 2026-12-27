@@ -27,37 +27,9 @@
           {"ref": "2", "translates": ["2"], "text": "I give thanks to You living and everlasting King for You have restored my soul with mercy. Great is Your faithfulness."},
           {"ref": "3", "translates": ["3"], "text": "<i>After washing your hands, say:</i>"},
           {"ref": "4", "translates": ["4"], "text": "The beginning of wisdom is fear of Adonoy, good understanding to all who perform [His commandments], His praise endures forever. Blessed [is His] Name, Whose glorious kingdom is forever and ever."},
-          {"ref": "5", "translates": ["5"], "parts": [
-            {"kind": "instruction", "he": "לפני הנחת", "text": "<i>Before putting on your </i>"},
-            {"kind": "prayer", "text": "tallis katan"},
-            {"kind": "instruction", "he": "אמור:", "text": "<i> say:</i>"}
-          ]},
-          {"ref": "6", "translates": ["6"], "parts": [
-            {"kind": "prayer", "text": "Blessed are You,"},
-            {"kind": "prayer", "text": " Adonoy our God,"},
-            {"kind": "prayer", "text": " King of the Universe Who sanctified us with His commandments and commanded us concerning the "},
-            {"kind": "instruction", "he": "מצווה", "text": "<i>mitzva</i>"},
-            {"kind": "prayer", "text": " of "},
-            {"kind": "instruction", "he": "ציצית", "text": "<i>tzitzis</i>"},
-            {"kind": "prayer", "text": " (fringes)."}
-          ]},
-          {"ref": "7", "translates": ["7"], "parts": [
-            {"kind": "prayer", "text": "May it be Your will Adonoy,"},
-            {"kind": "prayer", "text": " my God,"},
-            {"kind": "prayer", "text": " and God of my fathers,"},
-            {"kind": "prayer", "text": " to consider [my fulfillment of] the "},
-            {"kind": "instruction", "he": "מצווה", "text": "<i>mitzva</i>"},
-            {"kind": "prayer", "text": " of "},
-            {"kind": "instruction", "he": "ציצית", "text": "<i>tzitzis</i>"},
-            {"kind": "prayer", "text": " before You as though I had fulfilled it in every detail,"},
-            {"kind": "prayer", "text": " accurately and with full intent,"},
-            {"kind": "prayer", "text": " and the 613<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "גימטריה של המילה צִיצִית היא 600, אשר יחד עם 8 הפסוקיות ו-5 הקשרים של הצִיצִית עצמה, יוצרים 613, כמניין המצוות.", "text": "<i class=\"footnote\">The numerical value of the word צִיצִית is 600 which, with the 8 threads and 5 knots of the צִיצִית itself, makes 613, the exact number of the <i>mitzvos</i>"},
-            {"kind": "prayer", "text": " of the Torah. This symbolizes the Talmudic statement (Maseches Nedarim 25a) that the wearing of "},
-            {"kind": "instruction", "he": "ציצית", "text": "<i>tzitzis</i>"},
-            {"kind": "prayer", "text": " equals the observance of the whole Torah.</i> commandments that depend on it. Amein,"},
-            {"kind": "prayer", "text": " Selah."}
-          ]}
+          {"ref": "5", "translates": ["5"], "text": "<i>Before putting on your </i>tallis katan<i> say:</i>"},
+          {"ref": "6", "translates": ["6"], "text": "Blessed are You, Adonoy our God, King of the Universe Who sanctified us with His commandments and commanded us concerning the <i>mitzva</i> of <i>tzitzis</i> (fringes)."},
+          {"ref": "7", "translates": ["7"], "text": "May it be Your will Adonoy, my God, and God of my fathers, to consider [my fulfillment of] the <i>mitzva</i> of <i>tzitzis</i> before You as though I had fulfilled it in every detail, accurately and with full intent, and the 613<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">The numerical value of the word צִיצִית is 600 which, with the 8 threads and 5 knots of the צִיצִית itself, makes 613, the exact number of the <i>mitzvos</i> of the Torah. This symbolizes the Talmudic statement (Maseches Nedarim 25a) that the wearing of <i>tzitzis</i> equals the observance of the whole Torah.</i> commandments that depend on it. Amein, Selah."}
         ]
       }
     },
@@ -81,43 +53,12 @@
       "en": {
         "version": "Translation based on the Metsudah linear siddur, by Avrohom Davis, 1981",
         "segs": [
-          {"ref": "1", "translates": ["1"], "parts": [
-            {"kind": "instruction", "he": "בעת בחינת ציצות ה-", "text": "<i>While examining the fringes of the </i>"},
-            {"kind": "prayer", "text": "tallis"},
-            {"kind": "instruction", "he": "אמור:", "text": "<i> say:</i>"}
-          ]},
-          {"ref": "2", "translates": ["2"], "parts": [
-            {"kind": "prayer", "text": "My soul,"},
-            {"kind": "prayer", "text": " bless Adonoy,"},
-            {"kind": "prayer", "text": " Adonoy,"},
-            {"kind": "prayer", "text": " my God,"},
-            {"kind": "prayer", "text": " You are greatly exalted. With beauty and splendor are You clothed enwrapped in light,"},
-            {"kind": "prayer", "text": " garment-like;"},
-            {"kind": "prayer", "text": " You spread out the heavens like a curtain.<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "תהילים קא, א-ב.", "text": "<i class=\"footnote\">Psalms 104:1,2.</i>"}
-          ]},
+          {"ref": "1", "translates": ["1"], "text": "<i>While examining the fringes of the </i>tallis<i> say:</i>"},
+          {"ref": "2", "translates": ["2"], "text": "My soul, bless Adonoy, Adonoy, my God, You are greatly exalted. With beauty and splendor are You clothed enwrapped in light, garment-like; You spread out the heavens like a curtain.<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">Psalms 104:1,2.</i>"},
           {"ref": "3", "translates": ["3"], "comment": "Amud translation", "text": "For the sake of the unification of the Holy One, blessed is He, and His Shechinah, in fear and love, to unify the Name Yud-Heh with Vav-Heh in perfect unity, in the name of all Israel: behold, I enwrap my body in the tzitzit. As my body is enwrapped, so may my soul and my 248 limbs and 365 sinews be enwrapped in the light of the tzitzit, which amounts to 613. And as I cover myself with the tallit in this world, so may I merit the scholars’ robe and a beautiful tallit in the World to Come, in the Garden of Eden. And through the mitzvah of tzitzit may my soul, my spirit, my higher soul and my prayer be saved from the outside forces; and may the tallit spread its wings over them and save them, as an eagle rouses its nest, hovers over its young. And may the mitzvah of tzitzit be considered before the Holy One, blessed is He, as though I had fulfilled it in all its details, its fine points and its intentions, and the 613 commandments that depend on it. Amein, Selah."},
-          {"ref": "4", "translates": ["4"], "parts": [
-            {"kind": "prayer", "text": "Blessed are You,"},
-            {"kind": "prayer", "text": " Adonoy our God,"},
-            {"kind": "prayer", "text": " King of the Universe,"},
-            {"kind": "prayer", "text": " Who sanctified us with His commandments and commanded us to enwrap ourselves with "},
-            {"kind": "instruction", "he": "ציצית.", "text": "<i>tzitzis.</i>"}
-          ]},
-          {"ref": "5", "translates": ["5"], "parts": [
-            {"kind": "instruction", "he": "כיסה את ראשך ב-", "text": "<i>Cover your head with the </i>"},
-            {"kind": "prayer", "text": "tallis"},
-            {"kind": "instruction", "he": "ואמרו:", "text": "<i> and say:</i>"}
-          ]},
-          {"ref": "6", "translates": ["6"], "parts": [
-            {"kind": "prayer", "text": "How precious is Your kindness,"},
-            {"kind": "prayer", "text": " God;"},
-            {"kind": "prayer", "text": " the children of men take refuge in the shadow of Your wings. They will be filled from the abundance of Your House,"},
-            {"kind": "prayer", "text": " and from the stream of Your delights You will give them to drink. For with You is the source of life,"},
-            {"kind": "prayer", "text": " in Your light shall we see light. Extend Your kindness to those who know You,"},
-            {"kind": "prayer", "text": " and Your righteousness to the upright in heart.<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "תהילים לו, ח-יא.", "text": "<i class=\"footnote\">Psalms 36:8-11.</i>"}
-          ]}
+          {"ref": "4", "translates": ["4"], "text": "Blessed are You, Adonoy our God, King of the Universe, Who sanctified us with His commandments and commanded us to enwrap ourselves with <i>tzitzis.</i>"},
+          {"ref": "5", "translates": ["5"], "text": "<i>Cover your head with the </i>tallis<i> and say:</i>"},
+          {"ref": "6", "translates": ["6"], "text": "How precious is Your kindness, God; the children of men take refuge in the shadow of Your wings. They will be filled from the abundance of Your House, and from the stream of Your delights You will give them to drink. For with You is the source of life, in Your light shall we see light. Extend Your kindness to those who know You, and Your righteousness to the upright in heart.<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">Psalms 36:8-11.</i>"}
         ]
       }
     },
@@ -163,95 +104,18 @@
         "segs": [
           {"ref": "1", "translates": ["1"], "comment": "Amud translation", "text": "For the sake of the unification of the Holy One, blessed is He, and His Shechinah, in fear and love, to unify the Name Yud-Heh with Vav-Heh in perfect unity, in the name of all Israel: behold, I am prepared to put on tefillin, to fulfill the mitzvah of my Creator, Who commanded us to put on tefillin, as it is written in His Torah: “And you shall bind them as a sign upon your arm, and they shall be as frontlets between your eyes.” These are the four passages: Shema, VeHayah Im Shamoa, Kadesh Li and VeHayah Ki Yeviacha, which contain His unity and oneness, blessed be His Name, in the world; that we should remember the miracles and wonders He did for us when He brought us out of Egypt; and that His are the power and the dominion over the upper and the lower beings, to do with them as He wills. And He commanded us to place the tefillin on the arm in remembrance of the outstretched arm, and that it be opposite the heart, to subjugate thereby the desires and thoughts of our heart to His service, blessed be His Name; and on the head, opposite the brain, so that the soul that is in my brain, together with my other senses and powers, may all be subjugated to His service, blessed be His Name. And from the abundance of the mitzvah of tefillin may there be drawn out upon me long life, an abundance of holiness and holy thoughts, without any thought of sin or iniquity at all, and may the evil inclination not entice us nor provoke us, but let it leave us to serve Adonoy as is in our hearts. And may it be Your will, Adonoy our God and God of our fathers, that the mitzvah of putting on tefillin be considered before the Holy One, blessed is He, as though I had fulfilled it in all its details, its fine points and its intentions, and the 613 commandments that depend on it. Amein, Selah."},
           {"ref": "2", "translates": ["2"], "text": "<i>Place the \"tefillin of the arm\" on the muscle of your left arm, and before tightening it, say:</i>"},
-          {"ref": "3", "translates": ["3"], "parts": [
-            {"kind": "prayer", "text": "Blessed are You,"},
-            {"kind": "prayer", "text": " Adonoy our God,"},
-            {"kind": "prayer", "text": " King of the Universe,"},
-            {"kind": "prayer", "text": " Who sanctified us with His commandments and commanded us to put on "},
-            {"kind": "instruction", "he": "תפילין.", "text": "<i>tefillin.</i>"}
-          ]},
+          {"ref": "3", "translates": ["3"], "text": "Blessed are You, Adonoy our God, King of the Universe, Who sanctified us with His commandments and commanded us to put on <i>tefillin.</i>"},
           {"ref": "4", "translates": ["4"], "text": "<i>Wrap the strap around your arm 7 times and then place the \"tefillin of the head\" on your head above the region between your eyes, and say:</i>"},
-          {"ref": "5", "translates": ["5"], "parts": [
-            {"kind": "prayer", "text": "Blessed are You,"},
-            {"kind": "prayer", "text": " Adonoy our God,"},
-            {"kind": "prayer", "text": " King of the Universe,"},
-            {"kind": "prayer", "text": " Who sanctified us with His commandments,"},
-            {"kind": "prayer", "text": " and commanded us concerning the "},
-            {"kind": "instruction", "he": "מצווה", "text": "<i>mitzvoh</i>"},
-            {"kind": "prayer", "text": " of "},
-            {"kind": "instruction", "he": "תפילין.", "text": "<i>tefillin.</i>"}
-          ]},
+          {"ref": "5", "translates": ["5"], "text": "Blessed are You, Adonoy our God, King of the Universe, Who sanctified us with His commandments, and commanded us concerning the <i>mitzvoh</i> of <i>tefillin.</i>"},
           {"ref": "6", "translates": ["6"], "text": "<i>Then say immediately:</i>"},
           {"ref": "7", "translates": ["7"], "text": "Blessed [is His] Name, Whose glorious kingdom is forever and ever."},
           {"ref": "8", "translates": ["8"], "text": "<i>With the \"tefillin of the head\" in place, say:</i>"},
           {"ref": "9", "translates": ["9"], "text": "And from Your wisdom, most high Almighty, may You impart to me; and from Your understanding, give me understanding. With Your lovingkindness, do great things with me. With Your merit, cut off my enemies and opponents. Pour bountiful oil upon the seven branches of the menorah, in order to cause goodness to flow to Your creatures. Open Your hand and satisfy the desire of every living thing."},
           {"ref": "10", "translates": ["10"], "text": "<i>When wrapping the strap around the middle finger of your left hand, say:</i>"},
-          {"ref": "11", "translates": ["11"], "parts": [
-            {"kind": "prayer", "text": "And I will betrothe you to me forever;"},
-            {"kind": "prayer", "text": " and I will betrothe you to me in righteousness,"},
-            {"kind": "prayer", "text": " in justice,"},
-            {"kind": "prayer", "text": " in kindliness,"},
-            {"kind": "prayer", "text": " and in mercy. And I will betrothe you to me in faithfulness and you shall know Adonoy.<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "הושע ב, כא-כב.", "text": "<i class=\"footnote\">Hosea 2:21-22.</i>"}
-          ]},
+          {"ref": "11", "translates": ["11"], "text": "And I will betrothe you to me forever; and I will betrothe you to me in righteousness, in justice, in kindliness, and in mercy. And I will betrothe you to me in faithfulness and you shall know Adonoy.<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">Hosea 2:21-22.</i>"},
           {"ref": "12", "translates": ["12"], "text": "<small>The following chapters, found in Exodus 13:1-16, are recited while wearing the tefillin, since they make direct reference to the mitzvah of tefillin.</small>"},
-          {"ref": "13", "translates": ["13"], "parts": [
-            {"kind": "prayer", "text": "Adonoy spoke to Moses,"},
-            {"kind": "prayer", "text": " saying: \"Sanctify unto me all the firstborn whatsoever opens the womb among the Children of Israel,"},
-            {"kind": "prayer", "text": " both of man and beast is Mine.\" And Moses said to the people: \"Remember this day on which you came out of Egypt,"},
-            {"kind": "prayer", "text": " out of the house of bondage,"},
-            {"kind": "prayer", "text": " for with a strong hand Adonoy brought you out from here,"},
-            {"kind": "prayer", "text": " and [therefore] you must not eat "},
-            {"kind": "instruction", "he": "חמץ.", "text": "<i>chametz.</i>"},
-            {"kind": "prayer", "text": " This day you are departing,"},
-            {"kind": "prayer", "text": " in the month of springtime. And it will be when Adonoy will bring you to the land of the Canaanites and the Hittites,"},
-            {"kind": "prayer", "text": " and the Emorites,"},
-            {"kind": "prayer", "text": " and the Hivites,"},
-            {"kind": "prayer", "text": " and the Jebusites,"},
-            {"kind": "prayer", "text": " which He swore to your fathers to give you,"},
-            {"kind": "prayer", "text": " a land flowing with milk and honey,"},
-            {"kind": "prayer", "text": " you shall perform this service in this month. Seven days,"},
-            {"kind": "prayer", "text": " you shall eat matzos,"},
-            {"kind": "prayer", "text": " and on the seventh day there shall be a festival [dedicated] to Adonoy. Matzos shall be eaten during these seven days,"},
-            {"kind": "prayer", "text": " and no "},
-            {"kind": "instruction", "he": "חמץ", "text": "<i>chametz</i>"},
-            {"kind": "prayer", "text": " and no leaven shall be seen in your possession within all your boundaries. And you shall relate to your son on that day,"},
-            {"kind": "prayer", "text": " saying: ‘Because of this Adonoy acted on my behalf when I came out of Egypt. And it shall be for a sign upon your arm<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "נהוג כאן לגעת בתפילין של יד בעזרת הטלית או ביד. לאחר מכן נוהגים לנשק את הטלית או היד מחיוב מצווה", "text": "<i class=\"footnote\">It is customary here, to touch the tefillin of the arm with the tallis or hand. Some then kiss the tallis or hand as an act of <i>chivuv mitzvah</i>"},
-            {"kind": "prayer", "text": ","},
-            {"kind": "prayer", "text": " affection for the mitzvah.</i> and for a reminder between your eyes<sup class=\"footnote-marker\">3</sup>"},
-            {"kind": "instruction", "he": "נהוג כאן לגעת בתפילין של ראש. רם הערה קודמת.", "text": "<i class=\"footnote\">It is customary here, to touch the tefillin of the head. See previous note.</i>"},
-            {"kind": "prayer", "text": " so that Adonoy's teaching will be [the words of] your mouth;"},
-            {"kind": "prayer", "text": " for with a strong hand Adonoy brought you out of Egypt. And you shall keep this ordinance in its appointed time from year to year."}
-          ]},
-          {"ref": "14", "translates": ["14"], "parts": [
-            {"kind": "prayer", "text": "And it will be,"},
-            {"kind": "prayer", "text": " when Adonoy will bring you to the land of the Canaanites as He swore unto you and to your fathers,"},
-            {"kind": "prayer", "text": " and will have given it to you. Then you shall bring to Adonoy every one that opens the womb,"},
-            {"kind": "prayer", "text": " and every firstling that is dropped by cattle that belong to you,"},
-            {"kind": "prayer", "text": " the males shall belong to Adonoy,"},
-            {"kind": "prayer", "text": " The firstling of a donkey you shall redeem with a lamb;"},
-            {"kind": "prayer", "text": " and if you do not redeem it,"},
-            {"kind": "prayer", "text": " then you must kill it by breaking its neck. You must redeem every firstborn of man among your children. And it will be when your son asks you in future times,"},
-            {"kind": "prayer", "text": " saying: ‘What is this?' You shall say to him: ‘With a strong hand Adonoy brought us out of Egypt,"},
-            {"kind": "prayer", "text": " out of the house of bondage. And it was when Pharaoh unyieldingly refused to let us go,"},
-            {"kind": "prayer", "text": " that Adonoy killed all the firstborn in the land of Egypt,"},
-            {"kind": "prayer", "text": " from the firstborn of man,"},
-            {"kind": "prayer", "text": " to the firstborn of beast;"},
-            {"kind": "prayer", "text": " therefore I sacrifice to Adonoy all that opens the womb that are males,"},
-            {"kind": "prayer", "text": " and every firstborn of my sons,"},
-            {"kind": "prayer", "text": " I redeem.' And it shall be a sign upon your arm,"},
-            {"kind": "prayer", "text": "<sup class=\"footnote-marker\">4</sup>"},
-            {"kind": "instruction", "he": "נהוג כאן לגעת בתפילין של יד בעזרת הטלית או ביד. לאחר מכן נוהגים לנשק את הטלית או היד מחיוב מצווה", "text": "<i class=\"footnote\">It is customary here, to touch the tefillin of the arm with the tallis or hand. Some then kiss the tallis or hand as an act of <i>chivuv mitzvah</i>"},
-            {"kind": "prayer", "text": ","},
-            {"kind": "prayer", "text": " affection for the mitzvah.</i> and for "},
-            {"kind": "instruction", "he": "תוספות", "text": "<i>totafos</i>"},
-            {"kind": "prayer", "text": " between your eyes,"},
-            {"kind": "prayer", "text": "<sup class=\"footnote-marker\">5</sup>"},
-            {"kind": "instruction", "he": "נהוג כאן לגעת בתפילין של ראש. רם הערה קודמת.", "text": "<i class=\"footnote\">It is customary here, to touch the tefillin of the head. See previous note.</i>"},
-            {"kind": "prayer", "text": " for with a strong hand,"},
-            {"kind": "prayer", "text": " Adonoy brought us out of Egypt."}
-          ]}
+          {"ref": "13", "translates": ["13"], "text": "Adonoy spoke to Moses, saying: \"Sanctify unto me all the firstborn whatsoever opens the womb among the Children of Israel, both of man and beast is Mine.\" And Moses said to the people: \"Remember this day on which you came out of Egypt, out of the house of bondage, for with a strong hand Adonoy brought you out from here, and [therefore] you must not eat <i>chametz.</i> This day you are departing, in the month of springtime. And it will be when Adonoy will bring you to the land of the Canaanites and the Hittites, and the Emorites, and the Hivites, and the Jebusites, which He swore to your fathers to give you, a land flowing with milk and honey, you shall perform this service in this month. Seven days, you shall eat matzos, and on the seventh day there shall be a festival [dedicated] to Adonoy. Matzos shall be eaten during these seven days, and no <i>chametz</i> and no leaven shall be seen in your possession within all your boundaries. And you shall relate to your son on that day, saying: ‘Because of this Adonoy acted on my behalf when I came out of Egypt. And it shall be for a sign upon your arm<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">It is customary here, to touch the tefillin of the arm with the tallis or hand. Some then kiss the tallis or hand as an act of <i>chivuv mitzvah</i>, affection for the mitzvah.</i> and for a reminder between your eyes<sup class=\"footnote-marker\">3</sup><i class=\"footnote\">It is customary here, to touch the tefillin of the head. See previous note.</i> so that Adonoy's teaching will be [the words of] your mouth; for with a strong hand Adonoy brought you out of Egypt. And you shall keep this ordinance in its appointed time from year to year."},
+          {"ref": "14", "translates": ["14"], "text": "And it will be, when Adonoy will bring you to the land of the Canaanites as He swore unto you and to your fathers, and will have given it to you. Then you shall bring to Adonoy every one that opens the womb, and every firstling that is dropped by cattle that belong to you, the males shall belong to Adonoy, The firstling of a donkey you shall redeem with a lamb; and if you do not redeem it, then you must kill it by breaking its neck. You must redeem every firstborn of man among your children. And it will be when your son asks you in future times, saying: ‘What is this?' You shall say to him: ‘With a strong hand Adonoy brought us out of Egypt, out of the house of bondage. And it was when Pharaoh unyieldingly refused to let us go, that Adonoy killed all the firstborn in the land of Egypt, from the firstborn of man, to the firstborn of beast; therefore I sacrifice to Adonoy all that opens the womb that are males, and every firstborn of my sons, I redeem.' And it shall be a sign upon your arm,<sup class=\"footnote-marker\">4</sup><i class=\"footnote\">It is customary here, to touch the tefillin of the arm with the tallis or hand. Some then kiss the tallis or hand as an act of <i>chivuv mitzvah</i>, affection for the mitzvah.</i> and for <i>totafos</i> between your eyes,<sup class=\"footnote-marker\">5</sup><i class=\"footnote\">It is customary here, to touch the tefillin of the head. See previous note.</i> for with a strong hand, Adonoy brought us out of Egypt."}
         ]
       }
     },
@@ -441,30 +305,7 @@
           {"ref": "1", "translates": ["1"], "text": "<i>Before beginning the Morning Prayers you should say the following:</i>"},
           {"ref": "2", "translates": ["2"], "text": "I hereby accept upon myself the positive commandment to love my fellow Jew."},
           {"ref": "3", "translates": ["3"], "text": "<small>The following verses from Scriptures are recited upon entering the synagogue, as though asking permission of God to enter and pray in His Holy place.</small>"},
-          {"ref": "4", "translates": ["4"], "parts": [
-            {"kind": "prayer", "text": "How good are your tents,"},
-            {"kind": "prayer", "text": " Jacob: your dwelling places,"},
-            {"kind": "prayer", "text": " Israel.<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "מספרים 24:5. התלמוד (מסכת שבת 105א) מספר שפסוק זה מכיל רמז נבואתיו של בלעם לבתי המדרש ובתי התפילה של ישראל.", "text": "<i class=\"footnote\">Numbers 24:5. The Talmud (Maseches Sanhedrin 105a) relates that this verse contains Billam’s prophetic allusion to Jewish houses of study and worship.</i>"},
-            {"kind": "prayer", "text": " As for me,"},
-            {"kind": "prayer", "text": " through Your abundant kindness I will enter Your House;"},
-            {"kind": "prayer", "text": " I will prostrate myself toward Your Holy Sanctuary in awe of You.<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "תהילים ה, ח.", "text": "<i class=\"footnote\">Psalms 5:8.</i>"},
-            {"kind": "prayer", "text": " Adonoy,"},
-            {"kind": "prayer", "text": " I love the Dwelling,"},
-            {"kind": "prayer", "text": " Your House,"},
-            {"kind": "prayer", "text": " and the place where Your glory resides.<sup class=\"footnote-marker\">3</sup>"},
-            {"kind": "instruction", "he": "תהילים כו, ח.", "text": "<i class=\"footnote\">Psalms 26:8.</i>"},
-            {"kind": "prayer", "text": " I will prostrate myself,"},
-            {"kind": "prayer", "text": " and bow,"},
-            {"kind": "prayer", "text": " I will kneel<sup class=\"footnote-marker\">4</sup>"},
-            {"kind": "instruction", "he": "אלו שלוש דרגות שונות של עבודה, המייצגות רמות שונות של הכנעה לפני ה'.", "text": "<i class=\"footnote\">These are three distinct degrees of worship, representing various levels of subjugation before God.</i>"},
-            {"kind": "prayer", "text": " before Adonoy,"},
-            {"kind": "prayer", "text": " my Maker. May my prayer to You Adonoy be at a favorable time;"},
-            {"kind": "prayer", "text": " God,"},
-            {"kind": "prayer", "text": " in the abundance of Your kindness answer me with the truth of Your deliverance.<sup class=\"footnote-marker\">5</sup>"},
-            {"kind": "instruction", "he": "תהילים סט, יד.", "text": "<i class=\"footnote\">Psalms 69:14.</i>"}
-          ]},
+          {"ref": "4", "translates": ["4"], "text": "How good are your tents, Jacob: your dwelling places, Israel.<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">Numbers 24:5. The Talmud (Maseches Sanhedrin 105a) relates that this verse contains Billam’s prophetic allusion to Jewish houses of study and worship.</i> As for me, through Your abundant kindness I will enter Your House; I will prostrate myself toward Your Holy Sanctuary in awe of You.<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">Psalms 5:8.</i> Adonoy, I love the Dwelling, Your House, and the place where Your glory resides.<sup class=\"footnote-marker\">3</sup><i class=\"footnote\">Psalms 26:8.</i> I will prostrate myself, and bow, I will kneel<sup class=\"footnote-marker\">4</sup><i class=\"footnote\">These are three distinct degrees of worship, representing various levels of subjugation before God.</i> before Adonoy, my Maker. May my prayer to You Adonoy be at a favorable time; God, in the abundance of Your kindness answer me with the truth of Your deliverance.<sup class=\"footnote-marker\">5</sup><i class=\"footnote\">Psalms 69:14.</i>"},
           {"ref": "5", "translates": ["5"], "text": "<small>This hymn has been attributed to R' Shlomo ibn Gabirol who lived in Spain during the eleventh century. While praising God's omnipotence and providence, it clarifies the meaning of the name Adonoy so that before proceeding to pray, each worshiper understands the significance of the God he is addressing.</small>"},
           {"ref": "6", "translates": ["6"], "text": "Master of the Universe Who reigned before any creature was created."},
           {"ref": "7", "translates": ["7"], "text": "At the time when all was made by His will, then was His Name proclaimed King."},
@@ -473,88 +314,35 @@
           {"ref": "10", "translates": ["10"], "text": "He is One, and there is no second to compare to Him, to associate [with Him]."},
           {"ref": "11", "translates": ["11"], "text": "Without beginning, without end, power and dominion are His."},
           {"ref": "12", "translates": ["12"], "text": "He is my God and my ever-living Redeemer, the Rock of my destiny in times of distress."},
-          {"ref": "13", "translates": ["13"], "parts": [
-            {"kind": "prayer", "text": "He is my flag<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "אליו אקרא ובו אשתאה.—עץ יוסף", "text": "<i class=\"footnote\">It is to Him that I rally and through Him that I am identified.—<i>Etz Yosef</i>"},
-            {"kind": "prayer", "text": "</i> and my refuge;"},
-            {"kind": "prayer", "text": " He is the portion of my cup on the day I call.<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "הוא עונה לי.", "text": "<i class=\"footnote\">He answers me.</i>"}
-          ]},
+          {"ref": "13", "translates": ["13"], "text": "He is my flag<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">It is to Him that I rally and through Him that I am identified.—<i>Etz Yosef</i></i> and my refuge; He is the portion of my cup on the day I call.<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">He answers me.</i>"},
           {"ref": "14", "translates": ["14"], "text": "Into His hand I entrust my spirit [both] when I sleep and when I awaken."},
           {"ref": "15", "translates": ["15"], "text": "And with my spirit my body [too], Adonoy is with me, I shall not fear."},
           {"ref": "16", "translates": ["16"], "text": "<small>This hymn, written by Daniel ben Yehuda, who was a Dayan in Rome about 1300, is based on Maimonides' 13 principles of Judaism. According to Maimonides, failure to believe in a single one of these principles places one outside the pale of Judaism.</small>"},
-          {"ref": "17", "translates": ["17"], "parts": [
-            {"kind": "prayer", "text": "<b>1) "},
-            {"kind": "instruction", "he": "وجود השם", "text": "<i>the existence of God</i></b>"}
-          ]},
+          {"ref": "17", "translates": ["17"], "text": "<b>1) <i>the existence of God</i></b>"},
           {"ref": "18", "translates": ["18"], "text": "Exalted is the living God, and praised He exists, and His existence transcends time."},
-          {"ref": "19", "translates": ["19"], "parts": [
-            {"kind": "prayer", "text": "<b>2) "},
-            {"kind": "instruction", "he": "ה' אחד", "text": "<i>God is One</i></b>"}
-          ]},
+          {"ref": "19", "translates": ["19"], "text": "<b>2) <i>God is One</i></b>"},
           {"ref": "20", "translates": ["20"], "text": "He is One, and there is no unity like His, He is invisible, His unity is infinitive."},
-          {"ref": "21", "translates": ["21"], "parts": [
-            {"kind": "prayer", "text": "<b>3) "},
-            {"kind": "instruction", "he": "אין לו גוף", "text": "<i>God is uncorporeal</i></b>"}
-          ]},
-          {"ref": "22", "translates": ["22"], "parts": [
-            {"kind": "prayer", "text": "He is unlike the corporeal or even the non-corporeal,"},
-            {"kind": "prayer", "text": "<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "אין להשוות את הקדוש ברוך הוא למלאכים.", "text": "<i class=\"footnote\">God can also not be compared to the angels.</i>"},
-            {"kind": "prayer", "text": " His holiness is beyond comparison."}
-          ]},
-          {"ref": "23", "translates": ["23"], "parts": [
-            {"kind": "prayer", "text": "<b>4) "},
-            {"kind": "instruction", "he": "האל נצחי", "text": "<i>God is Eternal</i></b>"}
-          ]},
+          {"ref": "21", "translates": ["21"], "text": "<b>3) <i>God is uncorporeal</i></b>"},
+          {"ref": "22", "translates": ["22"], "text": "He is unlike the corporeal or even the non-corporeal,<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">God can also not be compared to the angels.</i> His holiness is beyond comparison."},
+          {"ref": "23", "translates": ["23"], "text": "<b>4) <i>God is Eternal</i></b>"},
           {"ref": "24", "translates": ["24"], "text": "He preceded every being that was created, He was First, and there was no genesis to His beginning."},
-          {"ref": "25", "translates": ["25"], "parts": [
-            {"kind": "prayer", "text": "<b>5) "},
-            {"kind": "instruction", "he": "רק לקדוש ברוך הוא יש לעבוד", "text": "<i>God alone must be worshipped</i></b>"}
-          ]},
+          {"ref": "25", "translates": ["25"], "text": "<b>5) <i>God alone must be worshipped</i></b>"},
           {"ref": "26", "translates": ["26"], "text": "He is Master of the Universe to every creature, (all) proclaim His greatness and His majesty."},
-          {"ref": "27", "translates": ["27"], "parts": [
-            {"kind": "prayer", "text": "<b>6) "},
-            {"kind": "instruction", "he": "אמת הנבואה", "text": "<i>Truth of Divine Prophecy</i></b>"}
-          ]},
+          {"ref": "27", "translates": ["27"], "text": "<b>6) <i>Truth of Divine Prophecy</i></b>"},
           {"ref": "28", "translates": ["28"], "text": "The fullness of His prophecy, He bestowed on those He treasured, and in whom He gloried."},
-          {"ref": "29", "translates": ["29"], "parts": [
-            {"kind": "prayer", "text": "<b>7) "},
-            {"kind": "instruction", "he": "משה היה גדול מכל הנביאים", "text": "<i>Moses was the greatest of all prophets</i></b>"}
-          ]},
+          {"ref": "29", "translates": ["29"], "text": "<b>7) <i>Moses was the greatest of all prophets</i></b>"},
           {"ref": "30", "translates": ["30"], "text": "There never arose in Israel another like Moses, a prophet who beheld God's image."},
-          {"ref": "31", "translates": ["31"], "parts": [
-            {"kind": "prayer", "text": "<b>8) "},
-            {"kind": "instruction", "he": "מעמד הר סיני", "text": "<i>Divine revelation of the Torah</i></b>"}
-          ]},
+          {"ref": "31", "translates": ["31"], "text": "<b>8) <i>Divine revelation of the Torah</i></b>"},
           {"ref": "32", "translates": ["32"], "text": "The Torah of truth the Almighty gave to His people through His prophet, the trusted one of His house."},
-          {"ref": "33", "translates": ["33"], "parts": [
-            {"kind": "prayer", "text": "<b>9) "},
-            {"kind": "instruction", "he": "התורה אינה משתנה", "text": "<i>The Torah is immutable</i></b>"}
-          ]},
+          {"ref": "33", "translates": ["33"], "text": "<b>9) <i>The Torah is immutable</i></b>"},
           {"ref": "34", "translates": ["34"], "text": "The Almighty will not exchange nor alter His Law. Never will He offer any alternative."},
-          {"ref": "35", "translates": ["35"], "parts": [
-            {"kind": "prayer", "text": "<b>10) "},
-            {"kind": "instruction", "he": "האל יודע מעשי וא고요עי אדם", "text": "<i>God knows the acts and thoughts of man</i></b>"}
-          ]},
+          {"ref": "35", "translates": ["35"], "text": "<b>10) <i>God knows the acts and thoughts of man</i></b>"},
           {"ref": "36", "translates": ["36"], "text": "He scrutinizes and knows our secrets. He beholds the end of a thing at its beginning."},
-          {"ref": "37", "translates": ["37"], "parts": [
-            {"kind": "prayer", "text": "<b>11) "},
-            {"kind": "instruction", "he": "שכר ועונש", "text": "<i>Divine reward and punishment</i></b>"}
-          ]},
-          {"ref": "38", "translates": ["38"], "parts": [
-            {"kind": "prayer", "text": "He rewards man with kindness according to his deeds. He sends evil to the wicked according to his wickedness.<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "המילה 'מעשה' אינה נאמרת לרשע. מכיוון ששכר ועונש ניתנים במידת החסד, אדם מקבל שכר לא רק על מעשהו, שגם אם הוא זעיר, אלא גם על השפעת מעשהו לטווח ארוך. אולם הוא נענש רק על מעשה הרע שלו, ולא על השלכות מעשיו — עץ יוסף.", "text": "<i class=\"footnote\">The word “deed” is not applied to the wicked man. Since Divine reward and punishment are distributed with kindness, reward is granted to man not only for his deed, which may itself be insignificant, but also for the long range effect of that deed. He is punished, however, only for his act of wickedness, not for the consequences of his deed.—<i>Etz Yosef</i></i>"}
-          ]},
-          {"ref": "39", "translates": ["39"], "parts": [
-            {"kind": "prayer", "text": "<b>12) "},
-            {"kind": "instruction", "he": "אמונה בביאת המשיח", "text": "<i>Belief in the coming of the Messiah</i></b>"}
-          ]},
+          {"ref": "37", "translates": ["37"], "text": "<b>11) <i>Divine reward and punishment</i></b>"},
+          {"ref": "38", "translates": ["38"], "text": "He rewards man with kindness according to his deeds. He sends evil to the wicked according to his wickedness.<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">The word “deed” is not applied to the wicked man. Since Divine reward and punishment are distributed with kindness, reward is granted to man not only for his deed, which may itself be insignificant, but also for the long range effect of that deed. He is punished, however, only for his act of wickedness, not for the consequences of his deed.—<i>Etz Yosef</i></i>"},
+          {"ref": "39", "translates": ["39"], "text": "<b>12) <i>Belief in the coming of the Messiah</i></b>"},
           {"ref": "40", "translates": ["40"], "text": "He will send our Messiah at the end of days, to redeem all who await His final deliverance."},
-          {"ref": "41", "translates": ["41"], "parts": [
-            {"kind": "prayer", "text": "<b>13) "},
-            {"kind": "instruction", "he": "תחיית המתים", "text": "<i>Divine resurrection of the dead</i></b>"}
-          ]},
+          {"ref": "41", "translates": ["41"], "text": "<b>13) <i>Divine resurrection of the dead</i></b>"},
           {"ref": "42", "translates": ["42"], "text": "The Almighty will revive the dead because of His abundant kindness: Blessed forever is His praised Name."}
         ]
       }
