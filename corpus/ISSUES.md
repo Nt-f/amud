@@ -1,17 +1,17 @@
 # Corpus issues
 
-665 issues the taggers reported in the Sefaria text (October 2026), to work through by editing `corpus/siddur` (see `corpus/SCHEMA.md`). Each id is `<leaf path>:<ref>` (in a list of Hebrew or English segments). This list is no longer generated; delete entries as they're fixed.
+664 issues the taggers reported in the Sefaria text (October 2026), to work through by editing `corpus/siddur` (see `corpus/SCHEMA.md`). Each id is `<leaf path>:<ref>` (in a list of Hebrew or English segments). This list is no longer generated; delete entries as they're fixed.
 
 | Siddur | Missing text in the source | Misplaced text | Duplicated text | Wrong vowels | Risks for the engine | Ambiguous tagging | English alignment gaps | Variables the taggers needed | Customs the taggers needed |
 |---|---|---|---|---|---|---|---|---|---|
-| ashkenaz | 24 | 14 | 8 | 17 | 68 | 61 | 27 | 15 | 34 |
+| ashkenaz | 23 | 14 | 8 | 17 | 68 | 61 | 27 | 15 | 34 |
 | chabad | 0 | 2 | 0 | 0 | 6 | 10 | 1 | 8 | 4 |
 | edot_hamizrach | 16 | 2 | 0 | 6 | 44 | 67 | 31 | 12 | 5 |
 | sefard | 13 | 1 | 2 | 0 | 24 | 106 | 9 | 11 | 17 |
 
 ## ashkenaz
 
-### Missing text in the source (24)
+### Missing text in the source (23)
 
 - `Weekday/Shacharit/Preparatory Prayers/Torah Study:3`: Segment :2 is absent from both Hebrew and English (ids run 1, 3). The text reads on continuously from Birkat Kohanim to "Eilu devarim", so probably nothing is lost, but the numbering gap is odd.
 - `Weekday/Shacharit/Torah Reading/Reading from Sefer/Prayers for Welfare of the People`: This leaf (titled "Yehi Ratzon") is empty in both languages; the Yehi Ratzon prayers and Achenu are instead in the leaf "Raising the Torah" (segments 4-9), and no Mi Sheberach / prayers for the community, government or State appear in this chunk.
@@ -21,7 +21,6 @@
 - `Weekday/Maariv/Additions for Motza'ei Shabbat/Veyiten Lekha`: The Veyiten Lecha leaf is empty in both Hebrew and English (title only). The text of Veyiten Lecha is missing.
 - `Shabbat/Kabbalat Shabbat/Bameh Madlikin:9`: Bameh Madlikin (Hebrew, Shabbat ch. 2) is empty; only the English of the closing paragraph (Rabbi Elazar said in the name of Rabbi Chanina...) is present, with no Hebrew. Bameh Madlikin is omitted when Yom Tov falls on Shabbat; the leaf has no Hebrew to attach that condition to.
 - `Shabbat/Shacharit/Preparatory Prayers/Morning Blessings:19`: Birkot HaTorah (Asher bachar banu / La'asok / VeHa'arev na and Eilu devarim) is absent from this chunk; the id sequence of the Morning Blessings leaf jumps from 19 to 21.
-- `Shabbat/Shacharit/Pesukei Dezimra/Barukh She'amar:2`: The text reads "ונזכיר שמך מלכנו" where the weekday leaf (the Metsudah text) has "ונזכיר שמך ונמליכך מלכנו". The English is the Metsudah one and includes "and proclaim You". The Hebrew is unchanged: it needs a decision.
 - `Shabbat/Shacharit/Pesukei Dezimra/Mizmor Letoda:1`: The Mizmor LeToda leaf has no text at all in this Shabbat file (it is not said on Shabbat); tagged weekday-only. The app should not expect segments here.
 - `Shabbat/Shacharit/Amidah/Holiness of God`: Leaf has no segments; its text (Atah Kadosh) was placed at the end of the Kedushah leaf.
 - `Shabbat/Shacharit/Torah Reading/Reading from Sefer/Mi Sheberach/Bat Mitzvah`: Bat Mitzvah Mi Sheberach leaf is empty.
