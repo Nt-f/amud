@@ -5,6 +5,9 @@
     app_store.py submit 0.16.0     create or update that version and send it
                                    to review
 
+    app_store.py resubmit 0.16.0   withdraw it from the review queue and submit
+                                   it with the build of its own tag
+
 Run by .github/workflows/store.yml, which has the key: ASC_KEY_ID,
 ASC_ISSUER_ID and ASC_KEY_P8 (base64 of the .p8 file).
 """
@@ -13,6 +16,7 @@ import hashlib
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import time
 
@@ -95,6 +99,7 @@ def status():
         print('version', a['versionString'], state(v), a.get('releaseType'), a['createdDate'])
     v = versions(app)
     if v:
+        print('build of', v[0]['attributes']['versionString'] + ':', attached_build(v[0]['id']))
         for loc in call('GET', f"/v1/appStoreVersions/{v[0]['id']}/appStoreVersionLocalizations")['data']:
             a = loc['attributes']
             print('locale', a['locale'], "| what's new:", bool(a.get('whatsNew')), '| description:', len(a.get('description') or ''))
@@ -140,12 +145,26 @@ def description(locale):
     return m[1].strip()
 
 
+def build_number(version):
+    """The build made on the version's tag (its commit count, as in apple.yml).
+    TestFlight builds carry the same version before a release, so the newest
+    build Apple has finished with may be one of those."""
+    return subprocess.run(['git', 'rev-list', '--count', f'v{version}'], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def attached_build(vid):
+    b = call('GET', f'/v1/appStoreVersions/{vid}/build').get('data')
+    return b and b['attributes']['version']
+
+
 def wait_for_build(app, version, minutes=60):
+    number = build_number(version)
     for _ in range(minutes):
         found = call('GET', '/v1/builds', **{'filter[app]': app, 'filter[preReleaseVersion.version]': version,
-                                             'filter[preReleaseVersion.platform]': 'IOS', 'sort': '-uploadedDate', 'limit': 1})['data']
+                                             'filter[preReleaseVersion.platform]': 'IOS', 'filter[version]': number, 'limit': 1})['data']
         st = found[0]['attributes']['processingState'] if found else 'not uploaded'
-        print('build:', st, flush=True)
+        print('build', number, st, flush=True)
         if st == 'VALID':
             return found[0]
         if st in ('INVALID', 'FAILED'):
@@ -195,6 +214,32 @@ def upload_shots(loc, parent='appStoreVersionLocalization', folders=None):
         print('screenshots', kind, len(ids), flush=True)
 
 
+def resubmit(version):
+    """Withdraws a version that waits for review with the wrong build, and
+    submits it again with its own."""
+    app = app_id()
+    mine = next((v for v in versions(app) if v['attributes']['versionString'] == version), None)
+    if not mine or state(mine) != 'WAITING_FOR_REVIEW':
+        sys.exit(f'{version} is not waiting for review: {mine and state(mine)}')
+    had, number = attached_build(mine['id']), build_number(version)
+    print('attached build', had, '| the release is', number, flush=True)
+    if had == number:
+        return print('Nothing to change.')
+    wait_for_build(app, version)  # before giving up the place in the queue
+    for s in call('GET', '/v1/reviewSubmissions', **{'filter[app]': app, 'filter[platform]': 'IOS', 'filter[state]': 'WAITING_FOR_REVIEW'})['data']:
+        items = call('GET', f"/v1/reviewSubmissions/{s['id']}/items", include='appStoreVersion')['data']
+        if any((i.get('relationships', {}).get('appStoreVersion', {}).get('data') or {}).get('id') == mine['id'] for i in items):
+            call('PATCH', f"/v1/reviewSubmissions/{s['id']}", data('reviewSubmissions', {'canceled': True}, id=s['id']))
+            print('withdrawn', s['id'], flush=True)
+    for _ in range(40):
+        now = state(next(v for v in versions(app) if v['id'] == mine['id']))
+        if now in EDITABLE:
+            return submit(version)
+        print('version:', now, flush=True)
+        time.sleep(15)
+    sys.exit('The version never became editable; run submit when it does.')
+
+
 def submit(version):
     app = app_id()
     all_versions = versions(app)
@@ -240,7 +285,7 @@ def submit(version):
         call('POST', '/v1/reviewSubmissionItems', data('reviewSubmissionItems', None,
              reviewSubmission=('reviewSubmissions', sub['id']), appStoreVersion=('appStoreVersions', vid)))
     done = call('PATCH', f"/v1/reviewSubmissions/{sub['id']}", data('reviewSubmissions', {'submitted': True}, id=sub['id']))
-    print('submitted:', done['data']['attributes'])
+    print('submitted:', done['data']['attributes'], 'with build', attached_build(vid))
 
 
 if __name__ == '__main__':
@@ -248,5 +293,7 @@ if __name__ == '__main__':
         status()
     elif len(sys.argv) == 3 and sys.argv[1] == 'submit':
         submit(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == 'resubmit':
+        resubmit(sys.argv[2])
     else:
         sys.exit(__doc__)

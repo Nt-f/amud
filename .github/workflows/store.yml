@@ -6,6 +6,8 @@ name: Store
 #   submit  creates or updates the App Store version (what's new from
 #           release-notes/, description and screenshots from store/app-store/), attaches the
 #           build and submits it for review
+#   resubmit  for a version that waits for review with another build than
+#           its tag's: withdraws it and submits it again
 #   pages-status, pages-submit  the same for the custom product pages
 #           (store/app-store/custom-pages.md); pages-replace also overwrites
 #           a draft that has content
@@ -14,7 +16,7 @@ on:
     inputs:
       action:
         type: choice
-        options: [status, submit, pages-status, pages-submit, pages-replace]
+        options: [status, submit, resubmit, pages-status, pages-submit, pages-replace]
         default: status
       version:
         description: For submit, like 0.16.0
@@ -31,6 +33,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # a version's build number is its tag's commit count
       - run: python3 -m pip install --quiet 'pyjwt[crypto]' requests google-auth
       - name: App Store
         if: ${{ !startsWith(inputs.action, 'pages') }}
