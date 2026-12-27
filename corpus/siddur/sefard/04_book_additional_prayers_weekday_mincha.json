@@ -28,64 +28,19 @@
       "en": {
         "version": "Translation based on the Metsudah linear siddur, by Avrohom Davis, 1981",
         "segs": [
-          {"ref": "1", "translates": ["1"], "parts": [
-            {"kind": "prayer", "text": "<small>According to some authorities it is a "},
-            {"kind": "instruction", "he": "מצווה", "text": "<i>mitzvah</i>"},
-            {"kind": "prayer", "text": " to recite these six verses of remembrance every day. Those who do so are assured of a share in the World-to-Come.</small>"}
-          ]},
+          {"ref": "1", "translates": ["1"], "text": "<small>According to some authorities it is a <i>mitzvah</i> to recite these six verses of remembrance every day. Those who do so are assured of a share in the World-to-Come.</small>"},
           {"ref": "2", "translates": ["2"], "text": "<b><i>The Exodus</i></b>"},
-          {"ref": "3", "translates": ["3"], "parts": [
-            {"kind": "prayer", "text": "...in order that you remember the day you came out of the land of Egypt all the days of your life.<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "דברים טז, ג.", "text": "<i class=\"footnote\">Deuteronomy 16:3.</i>"}
-          ]},
+          {"ref": "3", "translates": ["3"], "text": "...in order that you remember the day you came out of the land of Egypt all the days of your life.<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">Deuteronomy 16:3.</i>"},
           {"ref": "4", "translates": ["4"], "text": "<b><i>The Revelation at Mount Sinai</i></b>"},
-          {"ref": "5", "translates": ["5"], "parts": [
-            {"kind": "prayer", "text": "Only beware,"},
-            {"kind": "prayer", "text": " and guard you soul diligently,"},
-            {"kind": "prayer", "text": " lest you forget the things which your eyes have seen;"},
-            {"kind": "prayer", "text": " lest they be removed from your heart all the days of your life;"},
-            {"kind": "prayer", "text": " and make them known to your children and to your children's children. [That what you witnessed] the day you stood before Adonoy your God at Chorev.<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "דברים ד, ט-י", "text": "<i class=\"footnote\">Deuteronomy 4:9-10.</i>"}
-          ]},
+          {"ref": "5", "translates": ["5"], "text": "Only beware, and guard you soul diligently, lest you forget the things which your eyes have seen; lest they be removed from your heart all the days of your life; and make them known to your children and to your children's children. [That what you witnessed] the day you stood before Adonoy your God at Chorev.<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">Deuteronomy 4:9-10.</i>"},
           {"ref": "6", "translates": ["6"], "text": "<b><i>The Attack of Amalek</i></b>"},
-          {"ref": "7", "translates": ["7"], "parts": [
-            {"kind": "prayer", "text": "Remember what Amalek did to you on the way,"},
-            {"kind": "prayer", "text": " as you came out of Egypt! How he encountered you on the way,"},
-            {"kind": "prayer", "text": " and he cut off all the weak ones [who were straggling] behind you,"},
-            {"kind": "prayer", "text": " when you were weary and exhausted;"},
-            {"kind": "prayer", "text": " and he did not fear God.<sup class=\"footnote-marker\">3</sup>"},
-            {"kind": "instruction", "he": "פרשנים אחרים אומרים שדברים אלו מתייחסים לעם ישראל, שלא יראו אלוהים.", "text": "<i class=\"footnote\">Other commentators say that these words refer to the Jewish people, who did not fear God.</i>"},
-            {"kind": "prayer", "text": " When Adonoy,"},
-            {"kind": "prayer", "text": " Your God,"},
-            {"kind": "prayer", "text": " will relieve you from all your enemies around you,"},
-            {"kind": "prayer", "text": " in the land which Adonoy,"},
-            {"kind": "prayer", "text": " your God,"},
-            {"kind": "prayer", "text": " gives you as a possession to inherit;"},
-            {"kind": "prayer", "text": " you shall eradicate the memory of Amalek from beneath the heavens. Do not forget.<sup class=\"footnote-marker\">4</sup>"},
-            {"kind": "instruction", "he": "דברים כה, יז-יט.", "text": "<i class=\"footnote\">Deuteronomy 25:17-19.</i>"}
-          ]},
+          {"ref": "7", "translates": ["7"], "text": "Remember what Amalek did to you on the way, as you came out of Egypt! How he encountered you on the way, and he cut off all the weak ones [who were straggling] behind you, when you were weary and exhausted; and he did not fear God.<sup class=\"footnote-marker\">3</sup><i class=\"footnote\">Other commentators say that these words refer to the Jewish people, who did not fear God.</i> When Adonoy, Your God, will relieve you from all your enemies around you, in the land which Adonoy, your God, gives you as a possession to inherit; you shall eradicate the memory of Amalek from beneath the heavens. Do not forget.<sup class=\"footnote-marker\">4</sup><i class=\"footnote\">Deuteronomy 25:17-19.</i>"},
           {"ref": "8", "translates": ["8"], "text": "<b><i>The Sin of the Golden Calf</i></b>"},
-          {"ref": "9", "translates": ["9"], "parts": [
-            {"kind": "prayer", "text": "Remember,"},
-            {"kind": "prayer", "text": " do not forget,"},
-            {"kind": "prayer", "text": " how you provoked Adonoy,"},
-            {"kind": "prayer", "text": " Your God,"},
-            {"kind": "prayer", "text": " in the desert.<sup class=\"footnote-marker\">5</sup>"},
-            {"kind": "instruction", "he": "דברים ט, ז.", "text": "<i class=\"footnote\">Deuteronomy 9:7.</i>"}
-          ]},
+          {"ref": "9", "translates": ["9"], "text": "Remember, do not forget, how you provoked Adonoy, Your God, in the desert.<sup class=\"footnote-marker\">5</sup><i class=\"footnote\">Deuteronomy 9:7.</i>"},
           {"ref": "10", "translates": ["10"], "text": "<b><i>What Happened to Miriam</i></b>"},
-          {"ref": "11", "translates": ["11"], "parts": [
-            {"kind": "prayer", "text": "Remember what Adonoy,"},
-            {"kind": "prayer", "text": " your God,"},
-            {"kind": "prayer", "text": " did to Miriam on the way,"},
-            {"kind": "prayer", "text": " when you came out of Egypt.<sup class=\"footnote-marker\">6</sup>"},
-            {"kind": "instruction", "he": "דברים כד, ט", "text": "<i class=\"footnote\">Deuteronomy 24:9.</i>"}
-          ]},
+          {"ref": "11", "translates": ["11"], "text": "Remember what Adonoy, your God, did to Miriam on the way, when you came out of Egypt.<sup class=\"footnote-marker\">6</sup><i class=\"footnote\">Deuteronomy 24:9.</i>"},
           {"ref": "12", "translates": ["12"], "text": "<b><i>The Sabbath</i></b>"},
-          {"ref": "13", "translates": ["13"], "parts": [
-            {"kind": "prayer", "text": "Remember the Sabbath day to sanctify it.<sup class=\"footnote-marker\">7</sup>"},
-            {"kind": "instruction", "he": "שמות כ, ח", "text": "<i class=\"footnote\">Exodus 20:8.</i>"}
-          ]}
+          {"ref": "13", "translates": ["13"], "text": "Remember the Sabbath day to sanctify it.<sup class=\"footnote-marker\">7</sup><i class=\"footnote\">Exodus 20:8.</i>"}
         ]
       }
     },
@@ -117,28 +72,7 @@
       "en": {
         "version": "Translation based on the Metsudah linear siddur, by Avrohom Davis, 1981",
         "segs": [
-          {"ref": "1", "translates": ["1"], "parts": [
-            {"kind": "prayer", "text": "<small>Many great medieval scholars formulated articles of faith,"},
-            {"kind": "prayer", "text": " among them Rav Saadya Gaon,"},
-            {"kind": "prayer", "text": " Rav Yehuda Halevi,"},
-            {"kind": "prayer", "text": " Rabbeinu Bachya. Maimonides,"},
-            {"kind": "prayer", "text": " the foremost of them all,"},
-            {"kind": "prayer", "text": " formulated thirteen principles that have attained wide recognition and enduring fame.<sup class=\"footnote-marker\">1</sup>"},
-            {"kind": "instruction", "he": "בחיבור מרתק, ראש אמונה,", "text": "<i class=\"footnote\">In a fascinating work, <i>Rosh Amana,</i>"},
-            {"kind": "prayer", "text": " Don Isaac Abarbanel enumerates all the attacks on each and all of Maimonides’ principles,"},
-            {"kind": "prayer", "text": " adding his own incisive questions to those of his predecessors,"},
-            {"kind": "prayer", "text": " and then proceeds to vindicate Maimonides’ principles,"},
-            {"kind": "prayer", "text": " and their precise formulation.</i> The thirteen principles fall into three groups: The first five declare the existence of God as the Creator,"},
-            {"kind": "prayer", "text": " One,"},
-            {"kind": "prayer", "text": " incorporeal,"},
-            {"kind": "prayer", "text": " eternal and alone worthy of man's worship. The next four deal with the Divine revelation of the Torah,"},
-            {"kind": "prayer", "text": " the authenticity of prophecy,"},
-            {"kind": "prayer", "text": " particularly that of Moses,"},
-            {"kind": "prayer", "text": " and the immutability of the Torah. The last four deal with God in history,"},
-            {"kind": "prayer", "text": " reward and punishment,"},
-            {"kind": "prayer", "text": " belief in the coming of Messiah,"},
-            {"kind": "prayer", "text": " and the resurrection of the dead.</small>"}
-          ]},
+          {"ref": "1", "translates": ["1"], "text": "<small>Many great medieval scholars formulated articles of faith, among them Rav Saadya Gaon, Rav Yehuda Halevi, Rabbeinu Bachya. Maimonides, the foremost of them all, formulated thirteen principles that have attained wide recognition and enduring fame.<sup class=\"footnote-marker\">1</sup><i class=\"footnote\">In a fascinating work, <i>Rosh Amana,</i> Don Isaac Abarbanel enumerates all the attacks on each and all of Maimonides’ principles, adding his own incisive questions to those of his predecessors, and then proceeds to vindicate Maimonides’ principles, and their precise formulation.</i> The thirteen principles fall into three groups: The first five declare the existence of God as the Creator, One, incorporeal, eternal and alone worthy of man's worship. The next four deal with the Divine revelation of the Torah, the authenticity of prophecy, particularly that of Moses, and the immutability of the Torah. The last four deal with God in history, reward and punishment, belief in the coming of Messiah, and the resurrection of the dead.</small>"},
           {"ref": "2", "translates": ["2"], "text": "1. I believe with complete faith that the Creator, blessed is His Name, is the Creator and Guide of all created things, and He alone has made, does make, and will make all things."},
           {"ref": "3", "translates": ["3"], "text": "2. I believe with complete faith that the Creator, blessed is His Name, is unique, and there is no uniqueness like His in any manner; and that He alone is our God, Who was, is, and will ever be."},
           {"ref": "4", "translates": ["4"], "text": "3. I believe with complete faith that the Creator, blessed is His Name, is not corporeal, and that He is beyond all corporeal concepts, and there is nothing at all comparable to Him."},
@@ -148,16 +82,7 @@
           {"ref": "8", "translates": ["8"], "text": "7. I believe with complete faith that the prophecy of our teacher, Moses, may he rest in peace, was true, and that he was the father of all prophets, —of those who preceded him, and of those who followed him."},
           {"ref": "9", "translates": ["9"], "text": "8. I believe with complete faith that the entire Torah which is now in our possession, is the very one that was given to our teacher Moses, may he rest in peace."},
           {"ref": "10", "translates": ["10"], "text": "9. I believe with complete faith that this Torah will not be exchanged, and that no additional Torah [will be given] by the Creator, blessed is His Name."},
-          {"ref": "11", "translates": ["11"], "parts": [
-            {"kind": "prayer", "text": "10. I believe with complete faith that the Creator,"},
-            {"kind": "prayer", "text": " blessed is His Name,"},
-            {"kind": "prayer", "text": " knows all the deeds of men and all their thoughts,"},
-            {"kind": "prayer", "text": " as it is said,"},
-            {"kind": "prayer", "text": "<sup class=\"footnote-marker\">2</sup>"},
-            {"kind": "instruction", "he": "תהילים לג, טו", "text": "<i class=\"footnote\">Psalms 33:15.</i>"},
-            {"kind": "prayer", "text": " He Who forms all their hearts as one,"},
-            {"kind": "prayer", "text": " Who comprehends all their deeds."}
-          ]},
+          {"ref": "11", "translates": ["11"], "text": "10. I believe with complete faith that the Creator, blessed is His Name, knows all the deeds of men and all their thoughts, as it is said,<sup class=\"footnote-marker\">2</sup><i class=\"footnote\">Psalms 33:15.</i> He Who forms all their hearts as one, Who comprehends all their deeds."},
           {"ref": "12", "translates": ["12"], "text": "11. I believe with complete faith that the Creator, blessed is His Name, rewards those who keep His commandments, and punishes those who transgress His commandments."},
           {"ref": "13", "translates": ["13"], "text": "12. I believe with complete faith in the coming of the Messiah and even though he may tarry, nevertheless, I yearn every day for his coming."},
           {"ref": "14", "translates": ["14"], "text": "13. I believe with complete faith that there will be a resurrection of the dead at a time that pleases the Creator, blessed is His Name, and His Name will be exalted forever and to all eternity."},
@@ -184,17 +109,7 @@
         "segs": [
           {"ref": "1", "translates": ["1"], "text": "<small>Deuteronomy 10:12-11:9</small><br>And now Israel, what does Adonoy, your God, require of you, but to fear Adonoy, your God, to walk in all His ways, and to love Him and to serve Adonoy, your God, with all your heart and with all your soul. To keep the commandments of Adonoy and His decrees, which I command you this day. Behold, the heaven and the highest of heavens belong to Adonoy, your God, the earth and all that is in it. Yet only in your fathers did Adonoy delight, to love them, and He chose their offspring after them, even you among all the peoples as [it is] this day. Circumcise the barrier of your heart, and be stiffnecked no longer. For Adonoy, your God, is God of all powers and the Master of all masters, the Almighty, the Great, the Powerful, the Awesome, Who has no regard for personages and takes no bribes. Who does justice for the orphan and the widow, and loves the stranger, giving him food and clothing. You must love the stranger for you were strangers in the land of Egypt. You must fear Adonoy, your God, serve Him, cleave to Him, and swear by His Name. He is your praise, and He is your God, Who did with you all these great and awesome things that your eyes have seen. With seventy people your fathers descended to Egypt, and now Adonoy, your God, has made you as abundant as the stars of heaven. [Therefore] you shall love Adonoy, your God, and keep His trust, His decrees, His statutes, and His commandments all the days. And you should know this day, that it is not with your children who have not known and who did not experience the chastisement of Adonoy, your God, His mighty hand, and His outstretched arm. His signs and His deeds that He performed in the midst of Egypt, to Pharaoh, the king of Egypt, and to all his land. And what He did to the army of Egypt, to their horses, and to their chariots; how He made the water of the Sea of Reeds drown them as they pursued you, and Adonoy destroyed them to this very day. And what He did for you in the wilderness, until you came into this place. And what He did unto Dathan and Aviram, the sons of Eliav, son of Reuben, when the earth opened her mouth, and swallowed them, and their households, their tents and all the substance that was in their possession in the midst of all Israel. But your eyes have seen all the great deeds of Adonoy, that He performed. You should [therefore] keep all the commandments which I command you this day, so you will be strong, and go in and possess the land, to which you are passing over to possess it. And in order to prolong your days upon the land Adonoy swore to your fathers to give to them and to their offspring; a land flowing with milk and honey."},
           {"ref": "2", "translates": ["2"], "text": "<small>The following prayer is omitted on Shabbos and Yom Tov</small>"},
-          {"ref": "3", "translates": ["3"], "parts": [
-            {"kind": "prayer", "text": "May it be Your will Adonoy,"},
-            {"kind": "prayer", "text": " my God,"},
-            {"kind": "prayer", "text": " and the God of my fathers,"},
-            {"kind": "prayer", "text": " to implant Your love and fear of You in my heart and in the heart of all Israel,"},
-            {"kind": "prayer", "text": " Your people,"},
-            {"kind": "prayer", "text": " to fear Your Great,"},
-            {"kind": "prayer", "text": " Mighty and Awesome Name with all our heart and with all our soul,"},
-            {"kind": "prayer", "text": " for You are great and Your Name is awesome. Amein. "},
-            {"kind": "instruction", "he": "סלה.", "text": "<i>Selah.</i>"}
-          ]}
+          {"ref": "3", "translates": ["3"], "text": "May it be Your will Adonoy, my God, and the God of my fathers, to implant Your love and fear of You in my heart and in the heart of all Israel, Your people, to fear Your Great, Mighty and Awesome Name with all our heart and with all our soul, for You are great and Your Name is awesome. Amein. <i>Selah.</i>"}
         ]
       }
     },
@@ -217,17 +132,7 @@
         "segs": [
           {"ref": "1", "translates": ["1"], "text": "<small>Deuteronomy 30:1-11</small><br>And it will come to pass when all these things come upon you, the blessing and the curse which I have set before you, that you will take it to heart in the midst of all the nations to which Adonoy, your God, has driven you. Then you will return unto Adonoy, your God, and obey His voice according to everything that I command you this day, you and your children, with all your heart and with all your soul. And then Adonoy, your God, will return your captivity and have compassion upon you; and He will return and gather you from among all the peoples where Adonoy, your God, has scattered you. Even if your scattered ones will be dispersed unto the outermost parts of heaven, from there Adonoy, your God, will gather you, and from there, He will take you. And Adonoy, your God, will bring you into the land which your forefathers possessed, and you will possess it; and He will do good to you and increase you even more than your fathers. Adonoy, your God, will circumcise your heart, and the hearts of your descendants, to love Adonoy, your God, with all your heart and with all your soul, that you may live. Then Adonoy, your God, will set all these curses upon your enemies, and upon those who hate you, who have pursued you. But you will repent and listen to the voice of Adonoy, and perform all His commandments that I command you this day. And Adonoy, your God, will cause you to prosper in all your activities, in the fruit of your womb, in the fruit of your cattle, and the fruit of your soil, for good; for Adonoy will rejoice over you for goodness as He rejoiced over your fathers. For you will then obey the voice of Adonoy, your God, to observe His commandments and His decrees that are written in this Seifer Torah; for you will then return to Adonoy, your God, with all your heart and with all your soul."},
           {"ref": "2", "translates": ["2"], "text": "<small>(The following prayer is not recited on Shabbos and Yom Tov.)</small>"},
-          {"ref": "3", "translates": ["3"], "parts": [
-            {"kind": "prayer", "text": "May it be Your will Adonoy,"},
-            {"kind": "prayer", "text": " my God,"},
-            {"kind": "prayer", "text": " and the God of my fathers,"},
-            {"kind": "prayer", "text": " to construct a passage beneath Your Throne of Glory in order to bring back in perfect repentance all the transgressors of Your people,"},
-            {"kind": "prayer", "text": " the House of Israel. And among them,"},
-            {"kind": "prayer", "text": " bring me back unto You in perfect repentance,"},
-            {"kind": "prayer", "text": " for Your right hand is outstretched to receive those who repent,"},
-            {"kind": "prayer", "text": " for You desire repentance. Amein. "},
-            {"kind": "instruction", "he": "סלה.", "text": "<i>Selah.</i>"}
-          ]}
+          {"ref": "3", "translates": ["3"], "text": "May it be Your will Adonoy, my God, and the God of my fathers, to construct a passage beneath Your Throne of Glory in order to bring back in perfect repentance all the transgressors of Your people, the House of Israel. And among them, bring me back unto You in perfect repentance, for Your right hand is outstretched to receive those who repent, for You desire repentance. Amein. <i>Selah.</i>"}
         ]
       }
     },
@@ -259,65 +164,9 @@
           {"ref": "3", "translates": ["3"], "text": "<small>Exodus 16:4-36</small><br>And Adonoy said to Moses, \"See, I will make bread rain down from heaven for you; and the people will go out and gather it for each day['s needs], so that I may test them to see if they will live according to My Torah or not. On the sixth day, they shall prepare what they bring [home], and it will be twice as much as they gather every day.\" Then Moses and Aaron said to all the Children of Israel, \"When evening comes you will know that it was Adonoy Who brought you out of Egypt. And in the morning you will see the glory of Adonoy, since He has heard your complaints against Adonoy. But we—what are we that you should complain against us?\""},
           {"ref": "4", "translates": ["4"], "text": "And Moses said, \"When Adonoy gives us meat to eat in the evening and a satisfying meal of bread in the morning, Adonoy will have heard your complaints, which you are addressing to Him. What are we? Your complaints are not against us, but against Adonoy.\" Then Moses said to Aaron, \"Tell the entire community of the Children of Israel, ‘Come near before Adonoy, for He has heard your complaints.'\" When Adonoy spoke to the entire community of the Children of Israel, they turned toward the wilderness, and behold, the glory of Adonoy appeared in the cloud."},
           {"ref": "5", "translates": ["5"], "text": "Adonoy spoke to Moses saying, \"I have heard the complaints of the Children of Israel; speak to them, saying, ‘In the afternoon you will eat meat, and in the morning you will have your fill of bread; and you will know that I am Adonoy, your God.'\" And it was in the evening that flocks of quail rose and covered the encampment; and in the morning there was a layer of dew around the encampment."},
-          {"ref": "6", "translates": ["6"], "parts": [
-            {"kind": "prayer", "text": "The layer of dew evaporated,"},
-            {"kind": "prayer", "text": " and behold on the surface of the wilderness were thin flakes,"},
-            {"kind": "prayer", "text": " as fine as frost on the ground. The Children of Israel saw it and said to one another,"},
-            {"kind": "prayer", "text": " \"What is this?\" For they did not know what it was. Moses said to them,"},
-            {"kind": "prayer", "text": " \"This is the bread that Adonoy is giving you to eat.\" \"This is what Adonoy has commanded: Every man shall take as much as he needs for food,"},
-            {"kind": "prayer", "text": " an "},
-            {"kind": "instruction", "he": "עומר", "text": "<i>omer</i>"},
-            {"kind": "prayer", "text": " per person;"},
-            {"kind": "prayer", "text": " according to the number of your souls let each man take for the individuals in his tent.\" The Children of Israel did so;"},
-            {"kind": "prayer", "text": " they gathered it,"},
-            {"kind": "prayer", "text": " some more,"},
-            {"kind": "prayer", "text": " some less. But when then they measured it with an "},
-            {"kind": "instruction", "he": "עומר,", "text": "<i>omer,</i>"},
-            {"kind": "prayer", "text": " the one who took more did not have extra,"},
-            {"kind": "prayer", "text": " and the one who took less was not lacking. Each one had gathered according to his required nourishment. Moses said to them,"},
-            {"kind": "prayer", "text": " \"Let no one leave any of it over until morning.\" But some did not listen to Moses and left part of it over until the morning. It turned wormy and became putrid;"},
-            {"kind": "prayer", "text": " and Moses was angry at them;"},
-            {"kind": "prayer", "text": " they gathered it each morning,"},
-            {"kind": "prayer", "text": " every man according to what he needed. The sun then became hot and it melted."}
-          ]},
-          {"ref": "7", "translates": ["7"], "parts": [
-            {"kind": "prayer", "text": "On the sixth day [of the week] they gathered a double portion of food,"},
-            {"kind": "prayer", "text": " two "},
-            {"kind": "instruction", "he": "עומרים", "text": "<i>omers</i>"},
-            {"kind": "prayer", "text": " for each person. All the leaders of the community came and reported it to Moses. He said to them,"},
-            {"kind": "prayer", "text": " \"This is what Adonoy has [already] spoken: tomorrow is a day of rest,"},
-            {"kind": "prayer", "text": " Adonoy's holy Shabbos. Bake what you want to bake,"},
-            {"kind": "prayer", "text": " and cook what you want to cook and whatever is left over,"},
-            {"kind": "prayer", "text": " put away carefully until morning. They put it away until morning as Moses commanded,"},
-            {"kind": "prayer", "text": " and it did not become putrid,"},
-            {"kind": "prayer", "text": " and there were no worms in it. Then Moses said,"},
-            {"kind": "prayer", "text": " \"Eat it today,"},
-            {"kind": "prayer", "text": " for today is Adonoy's Shabbos. Today you will not find [manna] in the field. Six days you shall gather it,"},
-            {"kind": "prayer", "text": " but the seventh day is Shabbos;"},
-            {"kind": "prayer", "text": " there will be no [manna] on that day.\" But it happened on the seventh day that some of the people went out to gather [manna] but they found nothing."}
-          ]},
-          {"ref": "8", "translates": ["8"], "parts": [
-            {"kind": "prayer", "text": "Adonoy said to Moses,"},
-            {"kind": "prayer", "text": " \"How long will you refuse to keep My commandments and My teachings? Look,"},
-            {"kind": "prayer", "text": " Adonoy has given you the Shabbos;"},
-            {"kind": "prayer", "text": " that is why on the sixth day He gave you food for two days. Every man must remain in his place;"},
-            {"kind": "prayer", "text": " no man may leave his designated place on the seventh day.\" So the people rested on the seventh day. The House of Israel named the food "},
-            {"kind": "instruction", "he": "מן.", "text": "<i>manna.</i>"},
-            {"kind": "prayer", "text": " It was like white coriander seed and it tasted like dough kneaded with honey. Moses said,"},
-            {"kind": "prayer", "text": " \"This is what Adonoy has commanded,"},
-            {"kind": "prayer", "text": " ‘Fill an "},
-            {"kind": "instruction", "he": "עומר", "text": "<i>omer</i>"},
-            {"kind": "prayer", "text": " measure with it as a keepsake for your generations,"},
-            {"kind": "prayer", "text": " so they will see the food with which I fed you in the wilderness when I took you out of Egypt.\" Moses said to Aaron,"},
-            {"kind": "prayer", "text": " \"Take a jar and place an "},
-            {"kind": "instruction", "he": "עומר", "text": "<i>omer</i>"},
-            {"kind": "prayer", "text": " full of manna in it,"},
-            {"kind": "prayer", "text": " and place it before Adonoy as a keepsake for your generations.\" As Adonoy commanded Moses,"},
-            {"kind": "prayer", "text": " so did Aaron place it before the Testimony as a keepsake. The Children of Israel ate the manna for forty years until they came to an inhabited land. They ate the manna until they came to the edge of the land of Canaan. The "},
-            {"kind": "instruction", "he": "עומר", "text": "<i>omer</i>"},
-            {"kind": "prayer", "text": " is one-tenth of a "},
-            {"kind": "instruction", "he": "אפה.", "text": "<i>ephah.</i>"}
-          ]},
+          {"ref": "6", "translates": ["6"], "text": "The layer of dew evaporated, and behold on the surface of the wilderness were thin flakes, as fine as frost on the ground. The Children of Israel saw it and said to one another, \"What is this?\" For they did not know what it was. Moses said to them, \"This is the bread that Adonoy is giving you to eat.\" \"This is what Adonoy has commanded: Every man shall take as much as he needs for food, an <i>omer</i> per person; according to the number of your souls let each man take for the individuals in his tent.\" The Children of Israel did so; they gathered it, some more, some less. But when then they measured it with an <i>omer,</i> the one who took more did not have extra, and the one who took less was not lacking. Each one had gathered according to his required nourishment. Moses said to them, \"Let no one leave any of it over until morning.\" But some did not listen to Moses and left part of it over until the morning. It turned wormy and became putrid; and Moses was angry at them; they gathered it each morning, every man according to what he needed. The sun then became hot and it melted."},
+          {"ref": "7", "translates": ["7"], "text": "On the sixth day [of the week] they gathered a double portion of food, two <i>omers</i> for each person. All the leaders of the community came and reported it to Moses. He said to them, \"This is what Adonoy has [already] spoken: tomorrow is a day of rest, Adonoy's holy Shabbos. Bake what you want to bake, and cook what you want to cook and whatever is left over, put away carefully until morning. They put it away until morning as Moses commanded, and it did not become putrid, and there were no worms in it. Then Moses said, \"Eat it today, for today is Adonoy's Shabbos. Today you will not find [manna] in the field. Six days you shall gather it, but the seventh day is Shabbos; there will be no [manna] on that day.\" But it happened on the seventh day that some of the people went out to gather [manna] but they found nothing."},
+          {"ref": "8", "translates": ["8"], "text": "Adonoy said to Moses, \"How long will you refuse to keep My commandments and My teachings? Look, Adonoy has given you the Shabbos; that is why on the sixth day He gave you food for two days. Every man must remain in his place; no man may leave his designated place on the seventh day.\" So the people rested on the seventh day. The House of Israel named the food <i>manna.</i> It was like white coriander seed and it tasted like dough kneaded with honey. Moses said, \"This is what Adonoy has commanded, ‘Fill an <i>omer</i> measure with it as a keepsake for your generations, so they will see the food with which I fed you in the wilderness when I took you out of Egypt.\" Moses said to Aaron, \"Take a jar and place an <i>omer</i> full of manna in it, and place it before Adonoy as a keepsake for your generations.\" As Adonoy commanded Moses, so did Aaron place it before the Testimony as a keepsake. The Children of Israel ate the manna for forty years until they came to an inhabited land. They ate the manna until they came to the edge of the land of Canaan. The <i>omer</i> is one-tenth of a <i>ephah.</i>"},
           {"ref": "9", "translates": ["9"], "comment": "Amud translation", "text": "You alone are Adonoy; You made the heavens, the highest heavens and all their host, the earth and all that is on it, the seas and all that is in them, and You give life to all of them. And You are the One Who constantly did miracles and great wonders with our fathers. In the wilderness, too, You rained bread from heaven upon them and brought forth water for them from the flinty rock, and You also gave them all their needs, and their garments did not wear out upon them. So too, in Your abundant mercy and Your mighty kindness, may You feed us, sustain us and provide for us, and supply all our needs and the many needs of Your people, the House of Israel, plentifully and with ease, without toil or great effort, from Your generous hand and not from the hand of flesh and blood."},
           {"ref": "10", "translates": ["10"], "comment": "Amud translation", "text": "May it be Your will, Adonoy, my God and God of my fathers, that You prepare for me and the members of my household all that we lack; that for every hour of our hours You give us enough for our needs, and for every bone of our bones enough for our sustenance, according to Your good and generous hand, and not according to the paucity of our deeds, the shortness of our kindness and the smallness of our merits. And may my sustenance and the sustenance of the members of my household, of my children and my children's children, be placed in Your hand and not in the hand of flesh and blood."}
         ]

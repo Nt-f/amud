@@ -91,7 +91,7 @@
           ]},
           {"ref": "8", "parts": [
             {"kind": "speaker", "when": "shacharit", "role": "congregation_then_chazzan", "amidah": "repetition", "minyan": true, "en": "Congregation, then chazzan:", "clean": "קו\"ח:", "text": "קו\"ח - "},
-            {"kind": "prayer", "when": "shacharit", "role": "congregation_then_chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "gestures": ["rise_on_toes"], "text": "יִמְלךְ ה' לְעולָם אֱלהַיִךְ צִיּון לְדר וָדר הַלְלוּיָהּ: "}
+            {"kind": "prayer", "when": "shacharit", "role": "congregation_then_chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "gestures": ["rise_on_toes"], "text": "יִמְלךְ ה' לְעולָם אֱלהַיִךְ צִיּון לְדור וָדור הַלְלוּיָהּ: "}
           ]},
           {"ref": "10", "kind": "instruction", "when": "mincha", "amidah": "repetition", "minyan": true, "en": "At Mincha:", "clean": "למנחה:", "text": "למנחה: "},
           {"ref": "11", "kind": "prayer", "when": "mincha", "role": "congregation_then_chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "gestures": ["feet_together"], "text": "נְקַדֵּשׁ אֶת שִׁמְךָ בָּעולָם. כְּשֵׁם שֶׁמַּקְדִּישִׁים אותו בִּשְׁמֵי מָרום. כַּכָּתוּב עַל יַד נְבִיאֶךָ וְקָרָא זֶה אֶל זֶה וְאָמַר: "},
@@ -529,7 +529,7 @@
           ]},
           {"ref": "22", "parts": [
             {"kind": "speaker", "when": "yomTov || hoshanaRaba || cholHamoed && shabbat", "role": "congregation_then_chazzan", "amidah": "repetition", "minyan": true, "en": "Congregation, then chazzan:", "clean": "קו\"ח:", "text": "קו\"ח - "},
-            {"kind": "prayer", "when": "yomTov || hoshanaRaba || cholHamoed && shabbat", "role": "congregation_then_chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "gestures": ["rise_on_toes"], "text": "יִמְלךְ ה' לְעולָם אֱלהַיִךְ צִיּון לְדר וָדר הַלְלוָּיהּ: "}
+            {"kind": "prayer", "when": "yomTov || hoshanaRaba || cholHamoed && shabbat", "role": "congregation_then_chazzan", "voice": "aloud", "amidah": "repetition", "minyan": true, "gestures": ["rise_on_toes"], "text": "יִמְלךְ ה' לְעולָם אֱלהַיִךְ צִיּון לְדור וָדור הַלְלוּיָהּ: "}
           ]},
           {"ref": "23", "parts": [
             {"kind": "speaker", "role": "chazzan", "amidah": "repetition", "minyan": true, "en": "Chazzan:", "clean": "חזן:", "text": "חזן - "},
